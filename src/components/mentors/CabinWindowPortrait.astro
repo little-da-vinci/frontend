@@ -1,0 +1,26 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+}
+
+const { src, alt } = Astro.props;
+---
+
+<div class="relative self-center grid justify-items-center">
+  <div class="relative rounded-[48%_48%_45%_45%/29%_29%_29%_29%] p-[9px] max-[1100px]:p-[7px] max-[420px]:p-[5px] bg-[linear-gradient(135deg,#e7e7f1,#aaa5c5_47%,#fdfcff_73%)] border border-[#a49dbd] shadow-cabin-window max-w-full">
+    <div class="w-[100px] h-[119px] max-[1100px]:w-[82px] max-[1100px]:h-[100px] max-[420px]:w-16 max-[420px]:h-[83px] rounded-[45%_45%_42%_42%/28%_28%_28%_28%] overflow-hidden border-[3px] border-[#64617d] bg-[#d7dbf5] m-0 shadow-cabin-portrait p-0">
+      <img
+        src={src}
+        alt={alt}
+        width="98"
+        height="98"
+        class="w-full h-full object-cover object-center block"
+      />
+    </div>
+  </div>
+  <div
+    class="h-[5px] w-[93px] max-[1100px]:w-[75px] max-[420px]:w-[62px] rounded-full bg-[#c6bfd9] shadow-[0_3px_4px_#4b3c7e18] mt-2"
+    aria-hidden="true"
+  ></div>
+</div>

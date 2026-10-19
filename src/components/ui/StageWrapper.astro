@@ -1,0 +1,68 @@
+---
+import Container from './Container.astro';
+import LandingPad from './LandingPad.astro';
+import StageNextButton from './StageNextButton.astro';
+
+export type StageTheme =
+  | 'hero'
+  | 'violet'
+  | 'white'
+  | 'deep-mentors'
+  | 'soft-programs'
+  | 'deep-conclude';
+
+interface Props {
+  id: string;
+  stopNumber: string;
+  stopBadge: string;
+  nextId?: string;
+  theme?: StageTheme;
+  class?: string;
+}
+
+const {
+  id,
+  stopNumber,
+  stopBadge,
+  nextId,
+  theme = 'white',
+  class: className = '',
+} = Astro.props;
+
+const themeClasses: Record<StageTheme, string> = {
+  hero: 'bg-[radial-gradient(ellipse_at_85%_27%,#e5e0ff_0,transparent_54%),#faf9ff] max-[780px]:min-h-[calc(100svh-var(--header))]',
+  violet: 'bg-brand-violet text-white',
+  white: 'bg-white',
+  'deep-mentors':
+    'bg-[radial-gradient(ellipse_at_90%_0,#3b2674,transparent_60%),#17112d] text-white',
+  'soft-programs': 'bg-brand-soft',
+  'deep-conclude': 'bg-brand-navy text-white',
+};
+
+const nextButtonVariant: Record<StageTheme, 'light' | 'violet' | 'deep'> = {
+  hero: 'light',
+  violet: 'violet',
+  white: 'light',
+  'deep-mentors': 'deep',
+  'soft-programs': 'light',
+  'deep-conclude': 'deep',
+};
+---
+
+<section
+  id={id}
+  data-stop={stopBadge}
+  class:list={[
+    'stage min-h-[calc(100svh-var(--header))] max-[780px]:min-h-0 flex items-center relative isolate overflow-hidden pt-[70px] pb-[88px] max-[780px]:pt-[55px] max-[780px]:pb-[75px] max-[520px]:pt-[56px] max-[520px]:pb-[70px] border-b border-brand-line scroll-mt-[var(--header)]',
+    "before:content-[''] before:absolute before:inset-[auto_auto_0_0] before:w-full before:h-[160px] before:bg-[linear-gradient(180deg,transparent,rgba(62,30,249,0.03))] before:z-0",
+    'after:content-[attr(data-stop)] after:absolute after:bottom-5 after:right-[max(30px,calc((100vw-1160px)/2))] after:text-[10px] max-[520px]:after:text-[9px] after:tracking-[2px] after:font-black after:text-[#abb0bf]',
+    themeClasses[theme],
+    className,
+  ]}
+>
+  <Container class="relative z-[2]">
+    <slot />
+    <LandingPad stopNumber={stopNumber} dark={theme === 'deep-mentors'} />
+  </Container>
+  {nextId && <StageNextButton targetId={nextId} variant={nextButtonVariant[theme]} />}
+</section>

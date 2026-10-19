@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: string;
+  bodyClass?: string;
+}
+
+const {
+  title = 'Little Da Vinci Tech Academy | Hành trình khám phá',
+  description = 'Little Da Vinci Tech Academy – không gian công nghệ để trẻ khám phá, thử nghiệm và sáng tạo; kết nối với phụ huynh và đối tác giáo dục.',
+  lang = 'vi',
+  bodyClass = 'is-home bg-brand-paper text-brand-ink font-sans leading-[1.6] antialiased',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3E1EF9" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <script>
+      import htmx from 'htmx.org';
+      (window as any).htmx = htmx;
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

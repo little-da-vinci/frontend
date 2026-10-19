@@ -1,0 +1,51 @@
+---
+interface FloatingCard {
+  text: string;
+  variant: 'light' | 'lime';
+}
+
+interface Props {
+  ariaLabel: string;
+  imageSrc: string;
+  imageAlt: string;
+  indexBadge: string;
+  floatingCards: readonly FloatingCard[];
+}
+
+const { ariaLabel, imageSrc, imageAlt, indexBadge, floatingCards } = Astro.props;
+---
+
+<div
+  role="img"
+  aria-label={ariaLabel}
+  class:list={[
+    'relative h-[490px] max-[1100px]:h-[420px] max-[780px]:h-[340px] max-[520px]:h-[270px]',
+    'max-[780px]:mt-2.5 max-[780px]:mr-[13px] max-[780px]:mb-[15px]',
+    'rounded-[44%_44%_22px_22px] bg-brand-violet overflow-visible shadow-hero-lime',
+    "after:content-[''] after:absolute after:inset-[-21px_-19px_38px_36px] max-[780px]:after:inset-[-10px_-10px_30px_25px] after:border after:border-dashed after:border-brand-violet after:rounded-[45%] after:-z-10",
+  ]}
+>
+  <img
+    src={imageSrc}
+    alt={imageAlt}
+    class="w-full h-full object-cover rounded-[inherit] block"
+  />
+  <span class="absolute bottom-[18px] right-[18px] bg-brand-violet text-white px-3 py-1.5 rounded-[20px] text-[10px] max-[520px]:text-[8px] font-extrabold tracking-[1px]">
+    {indexBadge}
+  </span>
+
+  {
+    floatingCards[0] && (
+      <div class="absolute left-[-25px] max-[780px]:left-[-6px] bottom-[12%] bg-white text-brand-ink rounded-[15px] px-[18px] py-[13px] max-[520px]:px-[11px] max-[520px]:py-[9px] shadow-floating font-extrabold text-[13px] max-[520px]:text-[10px]">
+        {floatingCards[0].text}
+      </div>
+    )
+  }
+  {
+    floatingCards[1] && (
+      <div class="absolute right-[-18px] max-[780px]:right-[-8px] top-[23%] bg-brand-lime text-brand-ink rounded-[15px] px-[18px] py-[13px] max-[520px]:px-[11px] max-[520px]:py-[9px] shadow-floating font-extrabold text-[13px] max-[520px]:text-[10px]">
+        {floatingCards[1].text}
+      </div>
+    )
+  }
+</div>

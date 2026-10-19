@@ -1,0 +1,18 @@
+---
+interface Props {
+  label: string;
+  variant?: 'default' | 'partner' | 'deep';
+}
+
+const { label, variant = 'default' } = Astro.props;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  default: 'border border-[#ddd9fb] bg-[#f6f5ff] text-brand-violet',
+  partner: 'border-0 bg-white/50 text-brand-ink',
+  deep: 'border border-[#515077] bg-[#252549] text-[#d8ddff]',
+};
+---
+
+<span class:list={['inline-block rounded-[50px] px-3 py-1.5 font-bold text-xs', variantClasses[variant]]}>
+  {label}
+</span>

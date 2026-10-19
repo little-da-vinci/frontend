@@ -1,0 +1,93 @@
+---
+import Container from '../ui/Container.astro';
+import { navLinks } from '../../data/navigation';
+
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = '/' } = Astro.props;
+---
+
+<header class="sticky top-0 z-40 bg-[#ffffffed] backdrop-blur-[14px] border-b border-brand-line">
+  <Container class="h-[var(--header)] flex items-center gap-5 max-[780px]:gap-2">
+    <a
+      href="#/"
+      class="flex items-center gap-2.5 mr-auto min-w-[66px]"
+      aria-label="Little Da Vinci Tech Academy, trang chủ"
+    >
+      <img
+        src="/images/brand-logo.png"
+        alt="Little Da Vinci Tech Academy"
+        class="w-[60px] h-[70px] max-[780px]:w-[50px] max-[780px]:h-[56px] object-contain"
+      />
+    </a>
+
+    <nav
+      id="navlinks"
+      class:list={[
+        'flex items-center gap-5 max-[1100px]:gap-[13px] text-[14px] max-[1100px]:text-xs max-[780px]:text-[14px] font-bold text-[#333b4a]',
+        'max-[780px]:hidden max-[780px]:[&.open]:flex max-[780px]:absolute max-[780px]:left-0 max-[780px]:right-0 max-[780px]:top-[var(--header)] max-[780px]:bg-white max-[780px]:shadow-[0_14px_28px_rgba(17,17,34,0.09)] max-[780px]:border-b max-[780px]:border-brand-line max-[780px]:px-5 max-[780px]:py-[15px] max-[780px]:flex-col max-[780px]:items-stretch max-[780px]:gap-0',
+      ]}
+      aria-label="Điều hướng chính"
+    >
+      {
+        navLinks.map((item) => {
+          const isActive = item.path === activePath;
+          return (
+            <a
+              href={`#${item.path}`}
+              class:list={[
+                'relative whitespace-nowrap hover:text-brand-violet max-[780px]:py-3 max-[780px]:px-1.5',
+                isActive &&
+                  'text-brand-violet after:content-[""] after:h-[3px] after:bg-brand-lime after:absolute after:-bottom-2 after:left-0 after:right-0 max-[780px]:after:hidden',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <button
+      id="menuBtn"
+      type="button"
+      class="hidden max-[780px]:block bg-[#f1f1f6] border-0 rounded-[10px] px-[13px] py-2.5 font-extrabold text-brand-ink cursor-pointer"
+      aria-expanded="false"
+      aria-controls="navlinks"
+      aria-label="Mở menu"
+    >
+      ☰ Menu
+    </button>
+  </Container>
+</header>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const navLinksEl = document.getElementById('navlinks');
+
+  function setMenu(open: boolean) {
+    if (!menuBtn || !navLinksEl) return;
+    navLinksEl.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.textContent = open ? '✕ Đóng' : '☰ Menu';
+  }
+
+  menuBtn?.addEventListener('click', () => {
+    const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+    setMenu(!isOpen);
+  });
+
+  navLinksEl?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) {
+      setMenu(false);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target as HTMLElement).closest('header')) {
+      setMenu(false);
+    }
+  });
+</script>

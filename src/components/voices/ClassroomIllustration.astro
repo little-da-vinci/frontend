@@ -1,0 +1,18 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+}
+
+const { src, alt } = Astro.props;
+---
+
+<div class="h-full">
+  <figure class="m-0 relative rounded-[30px] overflow-hidden shadow-brand h-full min-h-[320px] max-[780px]:min-h-0 max-[780px]:h-[285px]">
+    <img
+      src={src}
+      alt={alt}
+      class="w-full h-full min-h-[320px] max-h-[400px] max-[780px]:min-h-0 max-[780px]:h-[285px] object-cover block"
+    />
+  </figure>
+</div>

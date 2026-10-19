@@ -1,0 +1,5 @@
+creation_rules:
+  - path_regex: .*\.enc\.ya?ml$
+    # Replace with your age public recipient key (generated via: age-keygen -o key.txt)
+    # e.g.: age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p
+    age: "age1placeholderyourkeyhere0000000000000000000000000000000000000000"

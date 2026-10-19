@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@config "../../tailwind.config.mjs";
+
+:root {
+  --header: 84px;
+}
+
+@media (max-width: 780px) {
+  :root {
+    --header: 70px;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #3E1EF9;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

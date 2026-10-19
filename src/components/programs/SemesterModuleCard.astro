@@ -1,0 +1,80 @@
+---
+import ModuleCourseItem from './ModuleCourseItem.astro';
+import type { SemesterModule, SemesterVariant } from '../../data/programs';
+
+interface Props {
+  module: SemesterModule;
+}
+
+const { module } = Astro.props;
+
+const cardStyle: Record<SemesterVariant, string> = {
+  violet: 'bg-brand-violet text-white',
+  white: 'bg-white text-brand-ink',
+  lime: 'bg-brand-lime text-brand-ink',
+};
+
+const numberStyle: Record<SemesterVariant, string> = {
+  violet: 'text-brand-lime',
+  white: 'text-[#c8bdfd]',
+  lime: 'text-brand-violet',
+};
+
+const accentTextStyle: Record<SemesterVariant, string> = {
+  violet: 'text-brand-lime',
+  white: 'text-brand-violet',
+  lime: 'text-brand-violet',
+};
+
+const listStyle: Record<SemesterVariant, string> = {
+  violet: 'text-[#e7e1ff]',
+  white: 'text-[#606978]',
+  lime: 'text-[#343b13]',
+};
+---
+
+<article
+  class:list={[
+    'border-0 rounded-[24px] min-h-0 p-5 pb-[18px] max-[520px]:p-5 shadow-brand-module relative flex flex-col [@media(min-width:1024px)_and_(max-height:850px)]:p-4',
+    cardStyle[module.variant],
+  ]}
+>
+  <div
+    class:list={[
+      'text-[48px] max-[520px]:text-[44px] [@media(min-width:1024px)_and_(max-height:850px)]:text-[40px] font-black leading-none tracking-[-3px]',
+      numberStyle[module.variant],
+    ]}
+  >
+    {module.numberLabel}
+  </div>
+
+  <div
+    class:list={[
+      'text-[10px] font-black tracking-[1.4px] mt-2',
+      accentTextStyle[module.variant],
+    ]}
+  >
+    {module.termLabel}
+  </div>
+
+  <h3 class="text-[23px] leading-[1.25] tracking-[-0.025em] font-bold mt-1 mb-[9px]">
+    {module.name}
+  </h3>
+
+  <ul class:list={['p-0 m-0 list-none text-xs', listStyle[module.variant]]}>
+    {
+      module.courses.map((course) => (
+        <ModuleCourseItem course={course} variant={module.variant} />
+      ))
+    }
+  </ul>
+
+  <div
+    class:list={[
+      'mt-auto pt-3 text-[11px] font-extrabold',
+      accentTextStyle[module.variant],
+    ]}
+  >
+    {module.countLabel}
+  </div>
+</article>

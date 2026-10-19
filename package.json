@@ -1,0 +1,35 @@
+{
+  "name": "irregular-ice",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "dev:sops": "sops exec-env secrets.enc.yaml \"astro dev\"",
+    "build": "astro build",
+    "build:sops": "sops exec-env secrets.enc.yaml \"astro build\"",
+    "preview": "astro preview",
+    "astro": "astro",
+    "secrets:edit": "sops secrets.enc.yaml",
+    "secrets:decrypt": "sops -d --output-type dotenv secrets.enc.yaml",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.4.1",
+    "better-auth": "^1.7.10",
+    "drizzle-orm": "^0.45.4",
+    "htmx.org": "^2.0.11",
+    "postgres": "^3.4.9",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "drizzle-kit": "^0.31.11",
+    "wrangler": "^4.151.1"
+  }
+}
