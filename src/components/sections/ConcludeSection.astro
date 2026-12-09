@@ -14,13 +14,34 @@ const stop = journeyStops[6];
   stopBadge={stop.stopBadge}
   theme="deep-conclude"
 >
-  <SectionKicker text="Một hành trình mới bắt đầu" variant="lime" />
-  <h2 class="text-[clamp(32px,3.6vw,54px)] leading-[1.14] tracking-[-0.04em] mt-3 mb-[17px] font-bold">
-    Cùng mở ra <span class="text-brand-lime">không gian khám phá</span> cho trẻ.
-  </h2>
-  <p class="text-[clamp(16px,1.45vw,19px)] text-[#ddd7ef] max-w-[620px] mt-0 mb-6">
-    Dù là phụ huynh mong con học bằng trải nghiệm hay đối tác muốn cùng phát triển chương trình công nghệ, Little Da Vinci luôn sẵn sàng kết nối.
-  </p>
+  <div class="flex items-end justify-between gap-6 max-[780px]:flex-col max-[780px]:items-start mb-6">
+    <div>
+      <SectionKicker text="Một hành trình mới bắt đầu" variant="lime" />
+      <h2 class="text-[clamp(32px,3.6vw,54px)] leading-[1.14] tracking-[-0.04em] mt-3 mb-[17px] font-bold">
+        Cùng mở ra <span class="text-brand-lime">không gian khám phá</span> cho trẻ.
+      </h2>
+      <p class="text-[clamp(16px,1.45vw,19px)] text-[#ddd7ef] max-w-[620px] mt-0 mb-0">
+        Dù là phụ huynh mong con học bằng trải nghiệm hay đối tác muốn cùng phát triển chương trình công nghệ, Little Da Vinci luôn sẵn sàng kết nối.
+      </p>
+    </div>
+
+    <div
+      class="relative shrink-0 w-[260px] max-[780px]:w-full max-[780px]:max-w-[280px] h-[74px] max-[520px]:h-[58px] flex items-center justify-end pr-2 max-[780px]:self-end motion-reduce:hidden"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute left-0 right-[62px] top-1/2 -translate-y-1/2 h-[2px] bg-[repeating-linear-gradient(90deg,rgba(202,242,0,0.45)_0_10px,transparent_10px_20px)] [mask-image:linear-gradient(90deg,transparent_0%,#000_38%,#000_100%)]"
+      ></div>
+      <span
+        id="plane-land-beacon"
+        class="absolute right-[12px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-brand-lime shadow-[0_0_0_6px_rgba(202,242,0,0.18)] transition-all duration-500 [&.is-landed]:scale-125 [&.is-landed]:shadow-[0_0_0_12px_rgba(202,242,0,0.28)]"
+      ></span>
+      <div
+        id="plane-land"
+        class="relative w-[124px] max-[520px]:w-[90px] h-[64px] max-[520px]:h-[50px] mr-[14px]"
+      ></div>
+    </div>
+  </div>
 
   <div class="grid grid-cols-2 max-[780px]:grid-cols-1 gap-[23px]">
     {ctaPanels.map((panel) => <CtaPanel panel={panel} />)}
