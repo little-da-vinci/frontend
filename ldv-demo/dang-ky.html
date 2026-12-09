@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3E1EF9">
+  <meta name="description" content="Đăng ký buổi học thử cho con tại Little Da Vinci. Con làm một sản phẩm nhỏ; phụ huynh nhận tư vấn lộ trình phù hợp.">
+  <title>Đăng ký học thử | Little Da Vinci Tech Academy</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="dang-ky">
+  <a href="#main" class="skip">Đến nội dung chính</a>
+  <div class="topline" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="Little Da Vinci Tech Academy, trang chủ">
+        <img src="assets/brand-logo.png" alt="" width="54" height="60">
+        <span class="brand__name">Little Da Vinci<small>Tech Academy</small></span>
+      </a>
+      <nav id="navlinks" class="nav" aria-label="Điều hướng chính">
+        <a data-page="ve-chung-toi" href="ve-chung-toi.html">Về chúng tôi</a>
+        <a data-page="phuong-phap" href="phuong-phap.html">Phương pháp</a>
+        <a data-page="doi-ngu" href="doi-ngu.html">Đội ngũ</a>
+        <a data-page="khoa-hoc" href="khoa-hoc.html">Khóa học</a>
+        <a data-page="cam-nhan" href="cam-nhan.html">Cảm nhận</a>
+        <a data-page="hop-tac" href="hop-tac.html">Hợp tác</a>
+        <a class="btn btn--primary nav__cta" href="hop-tac.html#lien-he-hop-tac">Kết nối cùng chúng tôi</a>
+      </nav>
+      <a class="btn btn--primary btn--sm header__cta" href="hop-tac.html#lien-he-hop-tac">Kết nối cùng chúng tôi</a>
+      <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="navlinks">
+        <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        Menu
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <ol class="crumbs"><li><a href="index.html">Trang chủ</a></li><li aria-current="page">Đăng ký học thử</li></ol>
+        <p class="eyebrow">Đăng ký học thử</p>
+        <h1>Một buổi học để con <span class="accent">tự tay làm</span> sản phẩm đầu tiên</h1>
+        <p class="lead">Điền thông tin dưới đây. Chúng tôi gọi lại trong <span class="fill" title="Cần xác nhận cam kết">24 giờ</span> để xếp lịch phù hợp.</p>
+      </div>
+      <svg class="page-hero__route" viewBox="0 0 260 160" aria-hidden="true">
+      <path d="M12 140 C 60 140, 70 40, 140 50 S 220 120, 236 36"/>
+      <circle cx="12" cy="140" r="7" fill="#CAF200" stroke="#17112D" stroke-width="2"/>
+      <g transform="translate(236 36) rotate(-58) translate(-28 -28)"><svg width="56" height="56" viewBox="0 0 64 64"><path d="M38 29.5 25 5h-6l7 24.5zM38 34.5 25 59h-6l7-24.5z" fill="#3E1EF9" stroke="#17112D" stroke-width="1.2" stroke-linejoin="round"/><path d="M15 29.5 9 19H5.5l2.5 10.5zM15 34.5 9 45H5.5L8 34.5z" fill="#3E1EF9" stroke="#17112D" stroke-width="1.2"/><path d="M7 32c0-2.3 1.6-3.6 4.2-3.6h36.3c5.4 0 11 2.1 13.5 3.6-2.5 1.5-8.1 3.6-13.5 3.6H11.2C8.6 35.6 7 34.3 7 32z" fill="#fff" stroke="#17112D" stroke-width="1.4"/><ellipse cx="52" cy="32" rx="3.4" ry="1.6" fill="#CAF200"/></svg></g>
+    </svg>
+    </section>
+
+    <section class="section">
+      <div class="container reg">
+        <div>
+          <form class="form" data-form id="form-dang-ky">
+            <h3>Thông tin đăng ký</h3>
+            <p>Các trường có dấu * là bắt buộc.</p>
+            <div class="fields">
+              <div class="field"><label for="r-parent">Tên phụ huynh *</label><input id="r-parent" name="parent" autocomplete="name" required aria-describedby="r-parent-err"><span class="field__error" id="r-parent-err" aria-live="polite"></span></div>
+              <div class="field"><label for="r-phone">Số điện thoại / Zalo *</label><input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-phone aria-describedby="r-phone-err"><span class="field__error" id="r-phone-err" aria-live="polite"></span></div>
+              <div class="field"><label for="r-child">Tên của con <span class="opt">(không bắt buộc)</span></label><input id="r-child" name="child"></div>
+              <div class="field"><label for="r-age">Tuổi của con *</label><select id="r-age" name="age" required aria-describedby="r-age-err"><option value="">Chọn tuổi</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15+</option></select><span class="field__error" id="r-age-err" aria-live="polite"></span></div>
+              <div class="field field--full"><label for="r-course">Con quan tâm</label><select id="r-course" name="course" data-courses><option value="">Chưa rõ, cần tư vấn</option></select></div>
+              <div class="field"><label for="r-exp">Con đã học lập trình chưa?</label><select id="r-exp" name="exp"><option>Chưa từng</option><option>Đã học Scratch hoặc tương tự</option><option>Đã làm game, app hoặc robot</option></select></div>
+              <div class="field"><label for="r-time">Thời gian phù hợp</label><select id="r-time" name="time"><option>Sáng thứ Bảy</option><option>Chiều thứ Bảy</option><option>Sáng Chủ nhật</option><option>Chiều Chủ nhật</option><option>Linh hoạt</option></select></div>
+              <div class="field field--full"><label for="r-note">Ghi chú <span class="opt">(không bắt buộc)</span></label><textarea id="r-note" name="note" placeholder="Ví dụ: con thích vẽ, thích Minecraft…"></textarea></div>
+              <label class="check field--full"><input type="checkbox" id="r-ok" name="consent" required aria-describedby="r-ok-err"><span>Tôi đồng ý để Little Da Vinci liên hệ tư vấn qua điện thoại/Zalo.</span></label>
+              <span class="field__error field--full" id="r-ok-err" aria-live="polite"></span>
+            </div>
+            <button class="btn btn--primary" type="submit">Đăng ký học thử</button>
+            <p class="form__note">Thông tin chỉ dùng để liên hệ tư vấn, không chia sẻ cho bên thứ ba.</p>
+          </form>
+          <div class="form form__success" hidden>
+            <span class="info__icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></span>
+            <h3>Cảm ơn <span data-name>anh/chị</span>!</h3>
+            <p>Chúng tôi sẽ gọi lại trong <span class="fill" title="Cần xác nhận">24 giờ</span> để xếp lịch học thử. Cần gấp? Gọi <a href="tel:+84337399579">0337 399 579</a>.</p>
+            <div class="actions" style="justify-content:center"><a class="btn btn--outline" href="khoa-hoc.html">Xem trước các khóa học</a></div>
+          </div>
+        </div>
+        <div>
+          <h2>Sau khi đăng ký</h2>
+          <ol class="steps mt-5" style="--n:1">
+            <li><h3>Xác nhận lịch</h3><p>Chúng tôi gọi hoặc nhắn Zalo để chọn buổi học thử phù hợp.</p></li>
+            <li><h3>Con học thử</h3><p>Con làm một sản phẩm nhỏ cùng mentor và các bạn; phụ huynh có thể ngồi xem.</p></li>
+            <li><h3>Tư vấn lộ trình</h3><p>Mentor chia sẻ nhận xét và gợi ý khóa học phù hợp. Không bắt buộc đăng ký.</p></li>
+          </ol>
+          <ul class="contact-list light mt-6">
+            <li><a href="tel:+84337399579"><span class="info__icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span><small>Hotline</small><b>0337 399 579</b></span></a></li>
+            <li><a href="https://zalo.me/0337399579" rel="noopener"><span class="info__icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span><small>Zalo</small><b class="fill" title="Cần xác nhận">0337 399 579</b></span></a></li>
+            <li><span class="contact-item"><span class="info__icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span><small>Địa chỉ</small><b class="fill" title="Cần điền">[Địa chỉ cơ sở]</b></span></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer on-dark">
+    <div class="container">
+      <div class="footer__grid footer__grid--v2">
+        <div>
+          <p class="footer__brand">LITTLE DA VINCI TECH ACADEMY</p>
+          <p>Khơi gợi tò mò · Nuôi dưỡng tư duy chủ động · Cùng trẻ kiến tạo tương lai.</p>
+          <ul class="footer__contact">
+            <li><a href="tel:+84337399579"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> 0337 399 579</a></li>
+            <li><a href="https://zalo.me/0337399579" rel="noopener"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> Zalo: <span class="fill" title="Cần xác nhận số Zalo">0337 399 579</span></a></li>
+            <li><a href="mailto:hello@littledavinci.tech"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> <span class="fill" title="Cần xác nhận email">hello@littledavinci.tech</span></a></li>
+            <li><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> <span class="fill" title="Cần điền địa chỉ">[Địa chỉ cơ sở]</span></span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Chương trình</h3>
+          <ul>
+            <li><a href="phuong-phap.html">Phương pháp</a></li>
+            <li><a href="khoa-hoc.html">Lộ trình &amp; khóa học</a></li>
+            <li><a href="hoc-phi.html">Học phí &amp; lịch học</a></li>
+            <li><a href="hoc-phi.html#faq">Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Little Da Vinci</h3>
+          <ul>
+            <li><a href="ve-chung-toi.html">Về chúng tôi</a></li>
+            <li><a href="doi-ngu.html">Đội ngũ</a></li>
+            <li><a href="cam-nhan.html">Cảm nhận &amp; sản phẩm</a></li>
+            <li><a href="hop-tac.html">Hợp tác &amp; đồng hành</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Kết nối</h3>
+          <ul>
+            <li><a href="hop-tac.html#lien-he-hop-tac">Kết nối cùng chúng tôi</a></li>
+            <li><a href="dang-ky.html">Phụ huynh: đăng ký học thử</a></li>
+            <li><a href="https://facebook.com/" rel="noopener"><span class="fill" title="Cần link Facebook">Facebook</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer__bottom">© <span data-year>2026</span> Little Da Vinci Tech Academy</p>
+    </div>
+  </footer>
+
+</body>
+</html>

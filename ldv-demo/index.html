@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi" class="snap">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3E1EF9">
+  <meta name="description" content="Little Da Vinci là dự án giáo dục công nghệ nuôi dưỡng đam mê, sự tò mò và tính chủ động của trẻ. Cùng chúng tôi đồng hành xây dựng không gian khám phá cho thế hệ tiếp theo.">
+  <title>Little Da Vinci Tech Academy | Không chỉ học công nghệ, học cách khám phá thế giới</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+  <script src="flight.js" defer></script>
+</head>
+<body data-page="home" class="has-mobile-cta">
+  <a href="#main" class="skip">Đến nội dung chính</a>
+  <div class="topline" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="Little Da Vinci Tech Academy, trang chủ">
+        <img src="assets/brand-logo.png" alt="" width="54" height="60">
+        <span class="brand__name">Little Da Vinci<small>Tech Academy</small></span>
+      </a>
+      <nav id="navlinks" class="nav" aria-label="Điều hướng chính">
+        <a data-page="ve-chung-toi" href="ve-chung-toi.html">Về chúng tôi</a>
+        <a data-page="phuong-phap" href="phuong-phap.html">Phương pháp</a>
+        <a data-page="doi-ngu" href="doi-ngu.html">Đội ngũ</a>
+        <a data-page="khoa-hoc" href="khoa-hoc.html">Khóa học</a>
+        <a data-page="cam-nhan" href="cam-nhan.html">Cảm nhận</a>
+        <a data-page="hop-tac" href="hop-tac.html">Hợp tác</a>
+        <a class="btn btn--primary nav__cta" href="hop-tac.html#lien-he-hop-tac">Kết nối cùng chúng tôi</a>
+      </nav>
+      <a class="btn btn--primary btn--sm header__cta" href="hop-tac.html#lien-he-hop-tac">Kết nối cùng chúng tôi</a>
+      <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="navlinks">
+        <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        Menu
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 01 · KHỞI HÀNH: slogan, keyword, hình ảnh (brief: section 1) -->
+    <section id="hero" class="stage" data-stage="Khởi hành" data-park="logo">
+      <div class="container hero">
+        <div class="hero__copy">
+          <p class="eyebrow">Little Da Vinci Tech Academy · Hành trình khám phá</p>
+          <h1 class="hero__title--v2">Không chỉ học công nghệ. <span class="accent">Học cách <span class="hl">khám phá</span> thế giới.</span></h1>
+          <p class="lead">Một không gian để trẻ nuôi dưỡng đam mê, giữ trọn sự tò mò và hình thành thói quen chủ động, bắt đầu từ những trải nghiệm công nghệ gần gũi.</p>
+          <ul class="chips chips--values" aria-label="Ba giá trị cốt lõi"><li>Đam mê</li><li>Tò mò</li><li>Chủ động</li></ul>
+          <div class="actions">
+            <button class="btn btn--primary" type="button" data-next>Bắt đầu hành trình <span class="arrow" aria-hidden="true">↓</span></button>
+            <a class="btn btn--outline" href="hop-tac.html">Đồng hành cùng chúng tôi</a>
+          </div>
+          <ul class="trust">
+            <li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg><span>Cố vấn từ NUS, MIT, DBS, Bosch</span></li>
+            <li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>Mô hình khởi nguồn từ lớp học công nghệ tại Anh Quốc</span></li>
+          </ul>
+        </div>
+        <div class="hero__visual">
+          <figure class="hero__photo">
+            <img src="assets/hero-classroom.webp" width="1200" height="940" alt="Mentor cùng nhóm học sinh khám phá bo mạch micro:bit" fetchpriority="high">
+            <span class="tag tag--lime">✳ Khám phá cùng bạn bè</span>
+            <span class="tag tag--white">✦ Học qua thực nghiệm</span>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · TRĂN TRỞ: pain point + video (brief: section 2) -->
+    <section id="tran-tro" class="stage stage--soft" data-stage="Trăn trở" data-park="tr">
+      <div class="container split">
+        <div class="pad" data-pad><span class="pad__label">Điểm đáp 02</span><span class="pad__ring"></span></div>
+        <div>
+          <p class="eyebrow">Trăn trở của chúng tôi</p>
+          <h2>Con đang học cách <span class="accent">tìm lời giải</span>, hay chỉ học cách làm theo đáp án?</h2>
+          <p class="lead mt-5">Chúng tôi từng là những học sinh như thế:</p>
+          <ul class="pains">
+            <li>Chạy đua điểm số nhiều hơn hiểu bản chất vấn đề</li>
+            <li>Nhìn dấu hiệu, ráp công thức thay vì tự tư duy tìm lời giải</li>
+            <li>Ít thực nghiệm, ít được thử và sai</li>
+            <li>Góc nhìn khác chuẩn thường bị xem là sai</li>
+            <li>Học để làm hài lòng người lớn, chưa biết mình muốn trở thành ai</li>
+          </ul>
+          <p>Little Da Vinci ra đời để góp một phần nhỏ thay đổi điều đó: giúp trẻ trở thành <b>những người khám phá</b>, không chỉ là người làm theo.</p>
+        </div>
+        <div class="story-v2">
+          <div class="media-slot" role="group" aria-label="Video: đâu là cách học tốt hơn">
+            <div><svg class="story-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg><b>Video: Đâu là cách học tốt hơn, ý nghĩa hơn?</b>Đang được hoàn thiện, sẽ ra mắt sớm.</div>
+          </div>
+          <a class="link-more" href="ve-chung-toi.html">Câu chuyện hình thành dự án <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · PHƯƠNG PHÁP: 3 giá trị cốt lõi + điểm khác biệt (brief: section 3) -->
+    <section id="phuong-phap" class="stage stage--paper stage--padleft" data-stage="Phương pháp" data-park="tl">
+      <div class="container">
+        <div class="pad pad--left" data-pad><span class="pad__label">Điểm đáp 03</span><span class="pad__ring"></span></div>
+        <div class="section-head">
+          <p class="eyebrow">Phương pháp</p>
+          <h2>Ba giá trị cốt lõi, <span class="accent">một vòng tuần hoàn.</span></h2>
+          <p class="lead">Được lồng ghép vào giáo án của mọi khóa học.</p>
+        </div>
+        <ol class="cycle">
+          <li><span class="cycle__word">Đam mê</span><p>Động cơ bền vững thay cho điểm số. Con bắt đầu từ trải nghiệm gần gũi để tìm thấy điều mình yêu thích.</p></li>
+          <li><span class="cycle__word">Tò mò</span><p>Biểu hiện của đam mê thật sự: không ngừng hỏi “Vì sao?”, “Nếu không có nó thì sao?”.</p></li>
+          <li><span class="cycle__word">Chủ động</span><p>Tự đặt giả thuyết, thực nghiệm, phản biện và tìm lời giải. Mỗi khám phá lại nuôi thêm đam mê.</p></li>
+        </ol>
+        <p class="cycle__loop">↺ Thành tựu nuôi dưỡng đam mê, và vòng tuần hoàn tiếp tục</p>
+        <div class="grid-3 mt-5">
+          <div class="info info--flat"><h3>Lớp học như câu lạc bộ</h3><p>Một sân chơi khám phá, không ngồi nghe giảng làm theo mà không hiểu mình đang làm gì.</p></div>
+          <div class="info info--flat"><h3>Khám phá, không nhồi nhét</h3><p>Con khám phá công cụ và cách nó ứng dụng vào đời sống, vào bất kỳ ngành nghề nào.</p></div>
+          <div class="info info--flat"><h3>Phát hiện thế mạnh khác</h3><p>Qua trò chơi và thử thách: giải đố, chiến thuật, nghệ thuật, ghi nhớ, tưởng tượng, diễn đạt.</p></div>
+        </div>
+        <a class="link-more" href="phuong-phap.html">Tìm hiểu phương pháp <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- 04 · ĐỘI NGŨ: phóng to vào một đoạn thân máy bay (nhìn ngang), 4 ghế cửa sổ ở 4 góc -->
+    <section id="doi-ngu" class="stage stage--cabin on-dark" data-stage="Đội ngũ" data-park="cabin">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="cl" viewBox="0 0 200 80"><path d="M22 74a21 21 0 0 1 6-41 30 30 0 0 1 55-9 25 25 0 0 1 43 13 22 22 0 0 1 36 12 20 20 0 0 1 4 25z"/></symbol></svg>
+      <div class="cabin__sky" aria-hidden="true"><span class="cloud cloud--bg" style="--y:6%;--sc:1.6;--d:90s;--dl:-10s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud cloud--bg" style="--y:30%;--sc:1.2;--d:110s;--dl:-70s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud cloud--bg" style="--y:62%;--sc:1.5;--d:100s;--dl:-40s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud cloud--bg" style="--y:88%;--sc:1.8;--d:120s;--dl:-95s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span></div>
+      <div class="cabin__scene">
+        <div class="container cabin__head">
+          <p class="eyebrow">Những người dẫn đường</p>
+          <h2>Mỗi hành trình cần <span class="accent">người dẫn đường.</span></h2>
+          <p class="lead">Cố vấn từ NUS, MIT, DBS, Bosch, cùng những người trẻ nhiệt huyết với giáo dục. Nhiều người trong chúng tôi đi lên từ xuất phát điểm khó khăn, nhờ niềm đam mê tri thức.</p>
+        </div>
+        <div class="hull">
+          <div class="hull__livery container" aria-hidden="true"><span class="hull__brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Little Da Vinci</span><span class="hull__dash"><i></i><i class="on"></i><i class="on"></i><i></i></span><span>Đội ngũ đồng hành</span></div>
+          <div class="container seats-viewport" data-seats>
+            <div class="seats-track">
+              <ol class="seats" aria-label="Các cố vấn chương trình đào tạo">
+              <li class="seat">
+                <div class="port"><div class="port__glass"><span class="cloud " style="--y:8%;--sc:0.7;--d:14s;--dl:-3s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud " style="--y:44%;--sc:0.5;--d:19s;--dl:-9s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><img src="assets/mentors/pham-minh-khang.png" width="98" height="98" alt="Chân dung MSc. Phạm Minh Khang" loading="lazy"><span class="cloud cloud--front" style="--y:80%;--sc:0.8;--d:11s;--dl:-5s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span></div></div>
+                <div class="seat__info"><span class="seat__tag">Ghế 1A</span><h3>MSc. Phạm Minh Khang</h3><p class="seat__role">Cố vấn chương trình đào tạo</p><ul class="seat__list"><li>Thạc sĩ Trí tuệ Nhân tạo – NUS</li><li>Giám đốc – ComputerXplorers Southwark (Anh Quốc)</li><li>5 năm nghiên cứu công nghệ xe tự hành, hơn 1 năm đào tạo công nghệ cho trẻ</li></ul></div>
+              </li>
+              <li class="seat">
+                <div class="port"><div class="port__glass"><span class="cloud " style="--y:8%;--sc:0.7;--d:17s;--dl:-7s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud " style="--y:44%;--sc:0.5;--d:21s;--dl:-12s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><img src="assets/mentors/nguyen-ngoc-ha.png" width="98" height="98" alt="Chân dung MSc. Nguyễn Ngọc Hà" loading="lazy"><span class="cloud cloud--front" style="--y:80%;--sc:0.8;--d:13s;--dl:-7s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span></div></div>
+                <div class="seat__info"><span class="seat__tag">Ghế 1D</span><h3>MSc. Nguyễn Ngọc Hà</h3><p class="seat__role">Cố vấn chương trình đào tạo</p><ul class="seat__list"><li>Thạc sĩ Công nghệ Phần mềm – NUS</li><li>Quản lý cấp trung – DBS Bank (Singapore)</li><li>Hơn 20 năm kinh nghiệm phát triển phần mềm, hệ thống CNTT</li></ul></div>
+              </li>
+              <li class="seat">
+                <div class="port"><div class="port__glass"><span class="cloud " style="--y:8%;--sc:0.7;--d:20s;--dl:-11s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud " style="--y:44%;--sc:0.5;--d:23s;--dl:-15s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><img src="assets/mentors/lam-chi-thanh.png" width="98" height="98" alt="Chân dung PhD. Lâm Chí Thành" loading="lazy"><span class="cloud cloud--front" style="--y:80%;--sc:0.8;--d:15s;--dl:-9s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span></div></div>
+                <div class="seat__info"><span class="seat__tag">Ghế 2A</span><h3>PhD. Lâm Chí Thành</h3><p class="seat__role">Cố vấn chương trình đào tạo</p><ul class="seat__list"><li>Tiến sĩ Trí tuệ Nhân tạo – chương trình hợp tác NUS &amp; MIT</li><li>Chuyên viên nghiên cứu – Citadel Securities (Hoa Kỳ)</li><li>7 năm nghiên cứu thuật toán và ứng dụng trí tuệ nhân tạo</li></ul></div>
+              </li>
+              <li class="seat">
+                <div class="port"><div class="port__glass"><span class="cloud " style="--y:8%;--sc:0.7;--d:23s;--dl:-15s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud " style="--y:44%;--sc:0.5;--d:25s;--dl:-18s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><img src="assets/mentors/dinh-dang-khoa.png" width="98" height="98" alt="Chân dung BSc. Đinh Đăng Khoa" loading="lazy"><span class="cloud cloud--front" style="--y:80%;--sc:0.8;--d:17s;--dl:-11s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span></div></div>
+                <div class="seat__info"><span class="seat__tag">Ghế 2D</span><h3>BSc. Đinh Đăng Khoa</h3><p class="seat__role">Cố vấn chương trình đào tạo</p><ul class="seat__list"><li>Cử nhân Khoa học Máy tính</li><li>Senior Developer – Bosch Logistics Vietnam</li><li>3 năm phát triển phần mềm và đào tạo nhân lực mới</li></ul></div>
+              </li>
+              </ol>
+            </div>
+          </div>
+          <span class="hull__stripe" aria-hidden="true"></span>
+        </div>
+        <div class="container cabin__foot"><a class="link-more" href="doi-ngu.html">Gặp đội ngũ và những thành viên trẻ <span aria-hidden="true">→</span></a></div>
+      </div>
+      <div class="cabin__fore" aria-hidden="true"><span class="cloud cloud--fore" style="--y:12%;--sc:1.3;--d:16s;--dl:-6s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span><span class="cloud cloud--fore" style="--y:80%;--sc:1.7;--d:13s;--dl:-2s"><svg viewBox="0 0 200 80"><use href="#cl"/></svg></span></div>
+    </section>
+
+    <!-- 05 · KHÓA HỌC & LỘ TRÌNH ≥ 2 NĂM: mỗi học kỳ là một chiếc vali chứa khóa học -->
+    <section id="khoa-hoc" class="stage stage--cases stage--padleft" data-stage="Lộ trình" data-park="tl">
+      <div class="container">
+        <div class="pad pad--left" data-pad><span class="pad__label">Điểm đáp 05</span><span class="pad__ring"></span></div>
+        <div class="section-head">
+          <p class="eyebrow">Khóa học &amp; lộ trình</p>
+          <h2>Một lộ trình <span class="accent"><span class="fill" title="Cần xác nhận thời lượng lộ trình">2 năm</span></span> cho những em muốn gắn bó.</h2>
+          <p class="lead">4 học kỳ, 12 khóa. Mỗi học kỳ là một chiếc vali: bên trong có một công cụ thiết kế trò chơi, một công cụ lập trình và một bộ phần cứng/STEM để các em mang theo vào đời sống.</p>
+        </div>
+        <ol class="cases">
+          <li class="case case--violet" style="--i:0">
+            <span class="case__handle" aria-hidden="true"></span>
+            <article class="case__body">
+              <span class="case__tag"><span class="case__hole" aria-hidden="true"></span>Học kỳ 1 · Khám phá</span>
+              <div class="case__top"><span class="case__num">01</span><span class="case__level" aria-label="Cấp độ 1 trên 4"><i class="on"></i><i></i><i></i><i></i></span></div>
+              <h3>Khám phá</h3>
+              <ul class="case__outs"><li>Thế giới Minecraft có nhiệm vụ</li><li>Game đầu tiên bằng Scratch</li><li>Đèn tự bật khi trời tối với micro:bit</li></ul>
+              <ul class="case__tools"><li>Minecraft</li><li>Scratch</li><li>micro:bit</li></ul>
+            </article>
+            <span class="case__wheels" aria-hidden="true"></span>
+          </li>
+          <li class="case case--lime" style="--i:1">
+            <span class="case__handle" aria-hidden="true"></span>
+            <article class="case__body">
+              <span class="case__tag"><span class="case__hole" aria-hidden="true"></span>Học kỳ 2 · Sáng tạo</span>
+              <div class="case__top"><span class="case__num">02</span><span class="case__level" aria-label="Cấp độ 2 trên 4"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+              <h3>Sáng tạo</h3>
+              <ul class="case__outs"><li>Game platform nhiều màn</li><li>Game arcade hoàn chỉnh</li><li>Xe dò đường như xe tự lái</li></ul>
+              <ul class="case__tools"><li>Bloxels</li><li>MakeCode Arcade</li><li>micro:bit Car</li></ul>
+            </article>
+            <span class="case__wheels" aria-hidden="true"></span>
+          </li>
+          <li class="case case--navy" style="--i:2">
+            <span class="case__handle" aria-hidden="true"></span>
+            <article class="case__body">
+              <span class="case__tag"><span class="case__hole" aria-hidden="true"></span>Học kỳ 3 · Ứng dụng</span>
+              <div class="case__top"><span class="case__num">03</span><span class="case__level" aria-label="Cấp độ 3 trên 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+              <h3>Ứng dụng</h3>
+              <ul class="case__outs"><li>Thế giới 3D có luật riêng</li><li>Ứng dụng chạy trên điện thoại</li><li>Mô hình 3D và mạch điện</li></ul>
+              <ul class="case__tools"><li>Kodu</li><li>AppShed</li><li>TinkerCAD</li></ul>
+            </article>
+            <span class="case__wheels" aria-hidden="true"></span>
+          </li>
+          <li class="case case--soft" style="--i:3">
+            <span class="case__handle" aria-hidden="true"></span>
+            <article class="case__body">
+              <span class="case__tag"><span class="case__hole" aria-hidden="true"></span>Học kỳ 4 · Nâng cao</span>
+              <div class="case__top"><span class="case__num">04</span><span class="case__level" aria-label="Cấp độ 4 trên 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+              <h3>Nâng cao</h3>
+              <ul class="case__outs"><li>Game 3D với công cụ chuyên nghiệp</li><li>Code Python, ngôn ngữ của AI</li><li>Robot vượt thử thách theo đội</li></ul>
+              <ul class="case__tools"><li>Unity</li><li>Python</li><li>VEX IQ</li></ul>
+            </article>
+            <span class="case__wheels" aria-hidden="true"></span>
+          </li>
+        </ol>
+        <div class="belt" aria-hidden="true"></div>
+        <div class="cases__foot">
+          <div class="cases__note"><h3>Cộng đồng khám phá khoa học</h3><p>Các em có tố chất được mời vào cộng đồng: đề xuất ý tưởng công nghệ cho đời sống, làm sản phẩm dự thi, cùng mentor giải những bài toán khó.</p></div>
+          <a class="btn btn--outline" href="phuong-phap.html#cong-dong">Tìm hiểu thêm</a>
+          <a class="link-more" href="khoa-hoc.html">Xem 12 khóa học <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · CẢM NHẬN, ĐỐI TÁC, HÌNH ẢNH (brief: section 6) -->
+    <section id="cam-nhan" class="stage stage--paper" data-stage="Cảm nhận" data-park="tr">
+      <div class="container">
+        <div class="pad" data-pad><span class="pad__label">Điểm đáp 06</span><span class="pad__ring"></span></div>
+        <div class="section-head">
+          <p class="eyebrow">Những điều đọng lại</p>
+          <h2>Cảm nhận và <span class="accent">khoảnh khắc lớp học.</span></h2>
+        </div>
+        <div class="voices">
+          <div class="gallery gallery--home">
+            <figure class="wide"><img src="assets/voices-classroom.webp" width="900" height="705" alt="Học sinh cùng mentor thực hành với bo mạch micro:bit" loading="lazy"></figure>
+            <div class="slot">Ảnh lớp học</div><div class="slot">Ảnh trình diễn sản phẩm</div>
+          </div>
+          <div class="quotes">
+            <figure class="quote">
+              <blockquote>Con hào hứng kể lại những gì đã học và mong chờ buổi học tiếp theo.</blockquote>
+              <figcaption class="quote__person"><span class="avatar" aria-hidden="true">PH</span><span><b class="fill" title="Thay bằng cảm nhận thật, có tên">[Tên phụ huynh]</b><span>Phụ huynh bé <span class="fill" title="Cần điền">[tên, tuổi]</span></span></span></figcaption>
+            </figure>
+            <figure class="quote">
+              <blockquote>Con thích nhất là được tự làm sản phẩm và thấy nó hoạt động.</blockquote>
+              <figcaption class="quote__person"><span class="avatar" aria-hidden="true">HV</span><span><b class="fill" title="Thay bằng cảm nhận thật, có tên">[Tên học viên]</b><span><span class="fill" title="Cần điền">[tuổi]</span> tuổi · Khóa Scratch</span></span></figcaption>
+            </figure>
+            <div class="partner-slot"><b>Đối tác đồng hành</b><span>Cảm nhận và logo của các đơn vị hợp tác sẽ xuất hiện tại đây.</span></div>
+          </div>
+        </div>
+        <a class="link-more" href="cam-nhan.html">Xem thêm cảm nhận và hình ảnh <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- 07 · BÃI ĐÁP: kết chặng bay + CTA (brief: section cuối) -->
+    <section id="bai-dap" class="stage stage--navy stage--runway on-dark" data-stage="Bãi đáp" data-park="runway">
+      <div class="container">
+                <div class="section-head">
+          <p class="eyebrow">Hạ cánh, và một hành trình mới bắt đầu</p>
+          <h2>Cùng mở ra <span class="accent">không gian khám phá</span> cho trẻ.</h2>
+          <p class="lead">Little Da Vinci là một dự án còn non trẻ. Chúng tôi tin rằng đồng hành cùng những người chung hệ giá trị là cách tạo ra những bước đi bền vững ngay từ đầu.</p>
+        </div>
+        <div class="grid-3 paths-3">
+          <article class="path path--lime">
+            <span class="path__tag">Đơn vị &amp; tổ chức</span>
+            <h3>Hợp tác vận hành, kinh doanh, đồng hành dài hạn</h3>
+            <p>Trường học, trung tâm, doanh nghiệp, quỹ và tổ chức quan tâm đến giáo dục.</p>
+            <a href="hop-tac.html?ai=to-chuc#lien-he-hop-tac" class="btn btn--primary">Trao đổi hợp tác <span class="arrow" aria-hidden="true">→</span></a>
+          </article>
+          <article class="path">
+            <span class="path__tag">Cá nhân</span>
+            <h3>Chung tay xây dựng giá trị dự án</h3>
+            <p>Mentor, chuyên gia, giáo viên và những bạn trẻ nhiệt huyết với giáo dục.</p>
+            <a href="hop-tac.html?ai=ca-nhan#lien-he-hop-tac" class="btn btn--primary">Tham gia cùng chúng tôi <span class="arrow" aria-hidden="true">→</span></a>
+          </article>
+          <article class="path">
+            <span class="path__tag">Phụ huynh</span>
+            <h3>Tìm hiểu chương trình cho con</h3>
+            <p>Lộ trình, học phí, lịch học và buổi học thử.</p>
+            <a href="khoa-hoc.html" class="btn btn--outline">Xem khóa học <span class="arrow" aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+      <div class="pad pad--runway" data-pad aria-hidden="true"><span class="runway"><span class="runway__label">Đường băng · Hạ cánh</span></span><span class="pad__ring"></span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer on-dark">
+    <div class="container">
+      <div class="footer__grid footer__grid--v2">
+        <div>
+          <p class="footer__brand">LITTLE DA VINCI TECH ACADEMY</p>
+          <p>Khơi gợi tò mò · Nuôi dưỡng tư duy chủ động · Cùng trẻ kiến tạo tương lai.</p>
+          <ul class="footer__contact">
+            <li><a href="tel:+84337399579"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> 0337 399 579</a></li>
+            <li><a href="https://zalo.me/0337399579" rel="noopener"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg> Zalo: <span class="fill" title="Cần xác nhận số Zalo">0337 399 579</span></a></li>
+            <li><a href="mailto:hello@littledavinci.tech"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> <span class="fill" title="Cần xác nhận email">hello@littledavinci.tech</span></a></li>
+            <li><span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> <span class="fill" title="Cần điền địa chỉ">[Địa chỉ cơ sở]</span></span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Chương trình</h3>
+          <ul>
+            <li><a href="phuong-phap.html">Phương pháp</a></li>
+            <li><a href="khoa-hoc.html">Lộ trình &amp; khóa học</a></li>
+            <li><a href="hoc-phi.html">Học phí &amp; lịch học</a></li>
+            <li><a href="hoc-phi.html#faq">Câu hỏi thường gặp</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Little Da Vinci</h3>
+          <ul>
+            <li><a href="ve-chung-toi.html">Về chúng tôi</a></li>
+            <li><a href="doi-ngu.html">Đội ngũ</a></li>
+            <li><a href="cam-nhan.html">Cảm nhận &amp; sản phẩm</a></li>
+            <li><a href="hop-tac.html">Hợp tác &amp; đồng hành</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Kết nối</h3>
+          <ul>
+            <li><a href="hop-tac.html#lien-he-hop-tac">Kết nối cùng chúng tôi</a></li>
+            <li><a href="dang-ky.html">Phụ huynh: đăng ký học thử</a></li>
+            <li><a href="https://facebook.com/" rel="noopener"><span class="fill" title="Cần link Facebook">Facebook</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer__bottom">© <span data-year>2026</span> Little Da Vinci Tech Academy</p>
+    </div>
+  </footer>
+  <div class="mobile-cta" role="region" aria-label="Liên hệ nhanh">
+    <a class="btn btn--outline" href="tel:+84337399579"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> Gọi</a>
+    <a class="btn btn--primary" href="hop-tac.html#lien-he-hop-tac">Kết nối cùng chúng tôi</a>
+  </div>
+</body>
+</html>
