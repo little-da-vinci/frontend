@@ -33,7 +33,24 @@ const stop = journeyStops[0];
       <div class="flex gap-[7px] flex-wrap my-6">
         {heroKeywords.map((keyword) => <Chip label={keyword} />)}
       </div>
-      <ExploreButton label={heroData.ctaLabel} targetId={heroData.ctaTargetId} />
+      <div class="flex items-center gap-5 flex-wrap">
+        <ExploreButton label={heroData.ctaLabel} targetId={heroData.ctaTargetId} />
+        <div
+          class="relative h-[58px] max-[520px]:h-[48px] flex items-center flex-1 min-w-[180px] max-w-[260px] motion-reduce:hidden"
+          aria-hidden="true"
+        >
+          <div
+            class="absolute left-[46px] right-0 top-1/2 -translate-y-1/2 h-[2px] bg-[repeating-linear-gradient(90deg,rgba(62,30,249,0.28)_0_10px,transparent_10px_20px)] [mask-image:linear-gradient(90deg,#000_0%,#000_65%,transparent_100%)]"
+          ></div>
+          <span
+            class="w-2.5 h-2.5 rounded-full bg-brand-lime ring-4 ring-brand-lime/25 absolute left-[6px] top-1/2 -translate-y-1/2"
+          ></span>
+          <div
+            id="plane-home"
+            class="relative w-[124px] max-[520px]:w-[90px] h-[58px] max-[520px]:h-[48px] shrink-0"
+          ></div>
+        </div>
+      </div>
       <p class="text-xs text-brand-muted mt-4 mb-0">{heroData.slogan}</p>
     </div>
 
