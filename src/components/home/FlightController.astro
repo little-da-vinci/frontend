@@ -1,0 +1,15 @@
+<script>
+  import { initFlightEngine } from '../../lib/flight-engine';
+  import { initCabinSeats } from '../../lib/cabin-seats';
+
+  function bootHomeFlight() {
+    initFlightEngine();
+    initCabinSeats();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootHomeFlight);
+  } else {
+    bootHomeFlight();
+  }
+</script>

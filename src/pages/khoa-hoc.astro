@@ -1,0 +1,82 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import InfoCard from '../components/ui/InfoCard.astro';
+import TermOverviewCard from '../components/courses/TermOverviewCard.astro';
+import CourseCatalog from '../components/courses/CourseCatalog.astro';
+import { COURSE_FACTS, ROADMAP_NOTES, STARTING_POINTS, TERM_SUMMARIES } from '../data/courses';
+
+export const prerender = true;
+---
+
+<SiteLayout
+  title="Lộ trình & 12 khóa học | Little Da Vinci Tech Academy"
+  description="Lộ trình 4 học kỳ, 12 khóa học thiết kế game, lập trình và phần cứng/STEM. Mỗi khóa con làm ra một sản phẩm thật."
+  pageId="khoa-hoc"
+  activeNav="khoa-hoc"
+>
+  <PageHero
+    crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Khóa học' }]}
+    eyebrow="Lộ trình & khóa học"
+    lead="Một lộ trình xuyên suốt tối thiểu 2 năm cho những em muốn gắn bó. Ở mỗi học kỳ, các em khám phá một công cụ thiết kế trò chơi, một công cụ lập trình và một bộ phần cứng/STEM, và tìm hiểu chúng được ứng dụng ra sao trong đời sống quanh mình."
+  >
+    <Fragment slot="title">
+      4 học kỳ, 12 khóa học. <span class="accent">Mỗi khóa, một sản phẩm thật.</span>
+    </Fragment>
+    <ul class="facts mt-s5">
+      {COURSE_FACTS.map((fact) => <li>{fact}</li>)}
+    </ul>
+  </PageHero>
+
+  <section class="section section--paper">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Lộ trình">Từ khám phá đến nâng cao</SectionHead>
+      <div class="terms">
+        {TERM_SUMMARIES.map((summary) => <TermOverviewCard summary={summary} />)}
+      </div>
+      <p class="rhythm">Nhịp học mỗi học kỳ: Thiết kế trò chơi → Lập trình → Phần cứng/STEM</p>
+      <div class="grid-3 mt-s6">
+        {
+          ROADMAP_NOTES.map((note) => (
+            <InfoCard title={note.title} description={note.description} flat />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tat-ca">
+    <div class="ldv-container">
+      <SectionHead eyebrow="12 khóa học">Chọn theo chủ đề con thích</SectionHead>
+      <CourseCatalog />
+    </div>
+  </section>
+
+  <section class="section section--violet50" id="bat-dau">
+    <div class="ldv-container">
+      <SectionHead
+        eyebrow="Con nên bắt đầu từ đâu?"
+        lead="Không chắc? Buổi học thử sẽ giúp mentor đánh giá và gợi ý lộ trình cho con."
+      >
+        Chọn điểm khởi hành phù hợp
+      </SectionHead>
+      <div class="grid-3">
+        {
+          STARTING_POINTS.map((item) => (
+            <InfoCard icon={item.icon} title={item.title}>
+              <p>
+                {item.prefix}
+                <b>{item.highlight}</b>
+                {item.suffix}
+              </p>
+            </InfoCard>
+          ))
+        }
+      </div>
+      <div class="actions">
+        <a class="btn btn--primary" href="/dang-ky">Đăng ký học thử để được tư vấn</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,24 @@
+---
+import type { TermSummary } from '../../data/courses';
+
+interface Props {
+  summary: TermSummary;
+}
+
+const { summary } = Astro.props;
+---
+
+<article class="term">
+  <div class="term__top">
+    <span class="term__num">{summary.numeral}</span>
+    <span class="term__level" aria-label={`Cấp độ ${summary.term} trên 4`}>
+      {[1, 2, 3, 4].map((level) => <i class={level <= summary.term ? 'on' : undefined} />)}
+    </span>
+  </div>
+  <p class="term__kicker mt-s5">Học kỳ {summary.term}</p>
+  <h3>{summary.title}</h3>
+  <p class="term__label">{summary.overviewDescription}</p>
+  <ul class="tools">
+    {summary.tools.map((tool) => <li>{tool}</li>)}
+  </ul>
+</article>

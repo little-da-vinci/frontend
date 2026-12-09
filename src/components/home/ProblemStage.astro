@@ -1,0 +1,37 @@
+---
+import { PROBLEM_DATA } from '../../data/home';
+import LandingPad from './LandingPad.astro';
+import MediaSlot from '../ui/MediaSlot.astro';
+---
+
+<section id="tran-tro" class="stage stage--soft" data-stage="Trăn trở" data-park="tr">
+  <div class="ldv-container split">
+    <LandingPad label="Điểm đáp 02" />
+
+    <div>
+      <p class="eyebrow">{PROBLEM_DATA.eyebrow}</p>
+      <h2>
+        Con đang học cách <span class="accent">tìm lời giải</span>, hay chỉ học cách làm theo đáp án?
+      </h2>
+      <p class="lead mt-s5">{PROBLEM_DATA.intro}</p>
+      <ul class="pains">
+        {PROBLEM_DATA.pains.map((pain) => <li>{pain}</li>)}
+      </ul>
+      <p>
+        Little Da Vinci ra đời để góp một phần nhỏ thay đổi điều đó: giúp trẻ trở thành{' '}
+        <b>những người khám phá</b>, không chỉ là người làm theo.
+      </p>
+    </div>
+
+    <div class="story-v2">
+      <MediaSlot
+        ariaLabel="Video: đâu là cách học tốt hơn"
+        title={PROBLEM_DATA.videoLabel}
+        note={PROBLEM_DATA.videoNote}
+      />
+      <a class="link-more" href={PROBLEM_DATA.moreLink.href}>
+        {PROBLEM_DATA.moreLink.label} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>

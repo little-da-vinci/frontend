@@ -1,0 +1,35 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  icon?: IconName;
+  flat?: boolean;
+  bullets?: string[];
+}
+
+const { title, description, icon, flat = false, bullets } = Astro.props;
+---
+
+<div class:list={['info', flat && 'info--flat']}>
+  {
+    icon && !flat && (
+      <span class="info__icon">
+        <Icon name={icon} />
+      </span>
+    )
+  }
+  <h3>{title}</h3>
+  {description && <p>{description}</p>}
+  <slot />
+  {
+    bullets && bullets.length > 0 && (
+      <ul>
+        {bullets.map((b) => (
+          <li>{b}</li>
+        ))}
+      </ul>
+    )
+  }
+</div>

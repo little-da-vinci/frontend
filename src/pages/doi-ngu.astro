@@ -1,0 +1,80 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import PlaceholderSlot from '../components/ui/PlaceholderSlot.astro';
+import InfoCard from '../components/ui/InfoCard.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import MentorDetailCard from '../components/mentors/MentorDetailCard.astro';
+import { ADVISORS, TEAM_STORY, YOUNG_TEAM_CRITERIA, YOUNG_TEAM_SLOTS } from '../data/mentors';
+
+export const prerender = true;
+---
+
+<SiteLayout
+  title="Đội ngũ cố vấn & giáo viên | Little Da Vinci Tech Academy"
+  description="Hội đồng cố vấn từ NUS, MIT, DBS, Bosch xây dựng chương trình; giáo viên đứng lớp được đào tạo theo phương pháp khám phá."
+  pageId="doi-ngu"
+  activeNav="doi-ngu"
+>
+  <PageHero
+    crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Đội ngũ' }]}
+    eyebrow="Đội ngũ"
+    lead="Không chỉ những người sáng lập và cố vấn, mà còn những thành viên trẻ đang đồng hành cùng dự án. Nhiều người trong chúng tôi đi lên từ xuất phát điểm khó khăn, nhờ niềm đam mê tri thức khoa học."
+  >
+    <Fragment slot="title">
+      Mỗi hành trình cần <span class="accent">người dẫn đường.</span>
+    </Fragment>
+  </PageHero>
+
+  <section class="section section--navy on-dark">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Hội đồng cố vấn chương trình">
+        Kinh nghiệm từ NUS, MIT, DBS, Bosch và lớp học công nghệ tại Anh Quốc
+      </SectionHead>
+      <div class="mentors">
+        {ADVISORS.map((advisor) => <MentorDetailCard advisor={advisor} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="thanh-vien-tre">
+    <div class="ldv-container">
+      <SectionHead
+        eyebrow="Những người trẻ đồng hành"
+        lead="Giới thiệu các bạn trẻ trực tiếp đứng lớp và đồng hành cùng các em mỗi tuần: tên, ảnh, chuyên môn, điều các bạn yêu thích."
+      >
+        Thành viên trẻ: giáo viên, trợ giảng, tình nguyện viên
+      </SectionHead>
+      <div class="gallery" aria-label="Thành viên trẻ">
+        {YOUNG_TEAM_SLOTS.map((label) => <PlaceholderSlot label={label} />)}
+      </div>
+      <div class="grid-3 mt-s6">
+        {
+          YOUNG_TEAM_CRITERIA.map((item) => (
+            <InfoCard icon={item.icon} title={item.title} description={item.description} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="ldv-container grid-2 items-center">
+      <div>
+        <p class="eyebrow">{TEAM_STORY.eyebrow}</p>
+        <h2>{TEAM_STORY.title}</h2>
+      </div>
+      <div class="story-card">
+        <blockquote>{TEAM_STORY.quote}</blockquote>
+        <p>{TEAM_STORY.note}</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Bạn muốn chung tay cùng chúng tôi?"
+    description="Mentor, chuyên gia, giáo viên hay bạn trẻ nhiệt huyết với giáo dục, chúng tôi đều chào đón."
+    actions={[{ label: 'Tham gia đội ngũ', href: '/hop-tac?ai=ca-nhan#lien-he-hop-tac', variant: 'lime' }]}
+  />
+</SiteLayout>

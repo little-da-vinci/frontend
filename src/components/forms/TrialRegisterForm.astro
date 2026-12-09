@@ -1,0 +1,126 @@
+---
+import { COURSES, TERMS, type TermNumber } from '../../data/courses';
+import { AGE_OPTIONS, EXP_OPTIONS, TIME_OPTIONS } from '../../data/register';
+import { SITE_CONTACT } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+
+const termNumbers: TermNumber[] = [1, 2, 3, 4];
+---
+
+<div>
+  <form class="form" data-form id="form-dang-ky">
+    <h3>Thông tin đăng ký</h3>
+    <p>Các trường có dấu * là bắt buộc.</p>
+
+    <div class="fields">
+      <div class="field">
+        <label for="r-parent">Tên phụ huynh *</label>
+        <input id="r-parent" name="parent" autocomplete="name" required aria-describedby="r-parent-err" />
+        <span class="field__error" id="r-parent-err" aria-live="polite"></span>
+      </div>
+
+      <div class="field">
+        <label for="r-phone">Số điện thoại / Zalo *</label>
+        <input
+          id="r-phone"
+          name="phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          required
+          data-phone
+          aria-describedby="r-phone-err"
+        />
+        <span class="field__error" id="r-phone-err" aria-live="polite"></span>
+      </div>
+
+      <div class="field">
+        <label for="r-child">
+          Tên của con <span class="opt">(không bắt buộc)</span>
+        </label>
+        <input id="r-child" name="child" />
+      </div>
+
+      <div class="field">
+        <label for="r-age">Tuổi của con *</label>
+        <select id="r-age" name="age" required aria-describedby="r-age-err">
+          <option value="">Chọn tuổi</option>
+          {AGE_OPTIONS.map((age) => <option>{age}</option>)}
+        </select>
+        <span class="field__error" id="r-age-err" aria-live="polite"></span>
+      </div>
+
+      <div class="field field--full">
+        <label for="r-course">Con quan tâm</label>
+        <select id="r-course" name="course" data-param="khoa">
+          <option value="">Chưa rõ, cần tư vấn</option>
+          {
+            termNumbers.map((term) => (
+              <optgroup label={`Học kỳ ${term} · ${TERMS[term]}`}>
+                {COURSES.filter((c) => c.term === term).map((c) => (
+                  <option value={c.slug}>{c.title}</option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="r-exp">Con đã học lập trình chưa?</label>
+        <select id="r-exp" name="exp">
+          {EXP_OPTIONS.map((exp) => <option>{exp}</option>)}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="r-time">Thời gian phù hợp</label>
+        <select id="r-time" name="time">
+          {TIME_OPTIONS.map((time) => <option>{time}</option>)}
+        </select>
+      </div>
+
+      <div class="field field--full">
+        <label for="r-note">
+          Ghi chú <span class="opt">(không bắt buộc)</span>
+        </label>
+        <textarea id="r-note" name="note" placeholder="Ví dụ: con thích vẽ, thích Minecraft…"></textarea>
+      </div>
+
+      <label class="check field--full">
+        <input type="checkbox" id="r-ok" name="consent" required aria-describedby="r-ok-err" />
+        <span>Tôi đồng ý để Little Da Vinci liên hệ tư vấn qua điện thoại/Zalo.</span>
+      </label>
+      <span class="field__error field--full" id="r-ok-err" aria-live="polite"></span>
+    </div>
+
+    <button class="btn btn--primary" type="submit">Đăng ký học thử</button>
+    <p class="form__note">Thông tin chỉ dùng để liên hệ tư vấn, không chia sẻ cho bên thứ ba.</p>
+  </form>
+
+  <div class="form form__success" hidden>
+    <span class="info__icon">
+      <Icon name="check" />
+    </span>
+    <h3>
+      Cảm ơn <span data-name>anh/chị</span>!
+    </h3>
+    <p>
+      Chúng tôi sẽ gọi lại trong 24 giờ để xếp lịch học thử. Cần gấp? Gọi{' '}
+      <a href={SITE_CONTACT.phoneHref}>{SITE_CONTACT.phoneDisplay}</a>.
+    </p>
+    <div class="actions justify-center">
+      <a class="btn btn--outline" href="/khoa-hoc">Xem trước các khóa học</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initForms } from '../../lib/forms';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initForms);
+  } else {
+    initForms();
+  }
+</script>

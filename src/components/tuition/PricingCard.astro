@@ -1,0 +1,21 @@
+---
+import type { PricingTier } from '../../data/tuition';
+
+interface Props {
+  tier: PricingTier;
+}
+
+const { tier } = Astro.props;
+---
+
+<div class:list={['price', tier.featuredFlag && 'price--featured']} data-flag={tier.featuredFlag}>
+  <h3>{tier.title}</h3>
+  <p class="price__amount">{tier.amount}</p>
+  <p class="price__unit">{tier.unit}</p>
+  <ul class="outcomes">
+    {tier.outcomes.map((item) => <li>{item}</li>)}
+  </ul>
+  <a class={`btn btn--${tier.ctaVariant}`} href={tier.ctaHref}>
+    {tier.ctaLabel}
+  </a>
+</div>

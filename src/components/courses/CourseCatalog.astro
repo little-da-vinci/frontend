@@ -1,0 +1,39 @@
+---
+import { COURSES, TRACKS, type CourseTrack } from '../../data/courses';
+import CourseCard from '../ui/CourseCard.astro';
+
+const filterOptions: Array<{ value: 'all' | CourseTrack; label: string }> = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'game', label: TRACKS.game },
+  { value: 'code', label: TRACKS.code },
+  { value: 'stem', label: TRACKS.stem },
+];
+---
+
+<div class="filters" role="group" aria-label="Lọc theo chủ đề">
+  {
+    filterOptions.map((opt) => (
+      <button type="button" data-filter={opt.value} aria-pressed={opt.value === 'all' ? 'true' : 'false'}>
+        {opt.label}
+      </button>
+    ))
+  }
+</div>
+
+<p id="courseCount" class="sr-only" aria-live="polite">
+  Đang hiển thị {COURSES.length} khóa học
+</p>
+
+<div id="courseList" class="grid-3">
+  {COURSES.map((course) => <CourseCard course={course} />)}
+</div>
+
+<script>
+  import { initCourseFilter } from '../../lib/course-filter';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCourseFilter);
+  } else {
+    initCourseFilter();
+  }
+</script>

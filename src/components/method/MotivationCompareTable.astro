@@ -1,0 +1,26 @@
+---
+import { COMPARE_ROWS } from '../../data/method';
+---
+
+<div class="table-scroll">
+  <table class="compare">
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        <th scope="col">Động cơ điểm số</th>
+        <th scope="col">Động cơ đam mê tại Little Da Vinci</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        COMPARE_ROWS.map((row) => (
+          <tr>
+            <th scope="row">{row.criterion}</th>
+            <td data-label="Động cơ điểm số">{row.scoreDriven}</td>
+            <td data-label="Little Da Vinci">{row.passionDriven}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

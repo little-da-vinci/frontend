@@ -1,0 +1,39 @@
+---
+import { TERM_SUMMARIES } from '../../data/courses';
+import LandingPad from './LandingPad.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import SuitcaseCard from './SuitcaseCard.astro';
+---
+
+<section id="khoa-hoc" class="stage stage--cases stage--padleft" data-stage="Lộ trình" data-park="tl">
+  <div class="ldv-container">
+    <LandingPad label="Điểm đáp 05" align="left" />
+
+    <SectionHead
+      eyebrow="Khóa học & lộ trình"
+      lead="4 học kỳ, 12 khóa. Mỗi học kỳ là một chiếc vali: bên trong có một công cụ thiết kế trò chơi, một công cụ lập trình và một bộ phần cứng/STEM để các em mang theo vào đời sống."
+    >
+      Một lộ trình <span class="accent">2 năm</span> cho những em muốn gắn bó.
+    </SectionHead>
+
+    <ol class="cases">
+      {TERM_SUMMARIES.map((summary, idx) => <SuitcaseCard summary={summary} index={idx} />)}
+    </ol>
+
+    <div class="belt" aria-hidden="true"></div>
+
+    <div class="cases__foot">
+      <div class="cases__note">
+        <h3>Cộng đồng khám phá khoa học</h3>
+        <p>
+          Các em có tố chất được mời vào cộng đồng: đề xuất ý tưởng công nghệ cho đời sống, làm sản phẩm dự thi, cùng
+          mentor giải những bài toán khó.
+        </p>
+      </div>
+      <a class="btn btn--outline" href="/phuong-phap#cong-dong">Tìm hiểu thêm</a>
+      <a class="link-more" href="/khoa-hoc">
+        Xem 12 khóa học <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>

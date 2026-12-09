@@ -1,0 +1,20 @@
+---
+import type { FaqItem } from '../../data/tuition';
+
+interface Props {
+  items: FaqItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((item) => (
+      <details open={item.open}>
+        <summary>{item.question}</summary>
+        <div>{item.answer}</div>
+      </details>
+    ))
+  }
+</div>
