@@ -29,14 +29,23 @@ const {
   class: className = '',
 } = Astro.props;
 
-const themeClasses: Record<StageTheme, string> = {
-  hero: 'bg-[radial-gradient(ellipse_at_85%_27%,#e5e0ff_0,transparent_54%),#faf9ff] max-[780px]:min-h-[calc(100svh-var(--header))]',
-  violet: 'bg-brand-violet text-white',
+const themeBgClasses: Record<StageTheme, string> = {
+  hero: 'bg-[radial-gradient(ellipse_at_85%_27%,#e5e0ff_0,transparent_54%),#faf9ff]',
+  violet: 'bg-brand-violet',
   white: 'bg-white',
   'deep-mentors':
-    'bg-[radial-gradient(ellipse_at_90%_0,#3b2674,transparent_60%),#17112d] text-white',
+    'bg-[radial-gradient(ellipse_at_90%_0,#3b2674,transparent_60%),#17112d]',
   'soft-programs': 'bg-brand-soft',
-  'deep-conclude': 'bg-brand-navy text-white',
+  'deep-conclude': 'bg-brand-navy',
+};
+
+const themeSectionClasses: Record<StageTheme, string> = {
+  hero: 'max-[780px]:min-h-[calc(100svh-var(--header))]',
+  violet: 'text-white',
+  white: '',
+  'deep-mentors': 'text-white',
+  'soft-programs': '',
+  'deep-conclude': 'text-white',
 };
 
 const nextButtonVariant: Record<StageTheme, 'light' | 'violet' | 'deep'> = {
@@ -53,14 +62,18 @@ const nextButtonVariant: Record<StageTheme, 'light' | 'violet' | 'deep'> = {
   id={id}
   data-stop={stopBadge}
   class:list={[
-    'stage min-h-[calc(100svh-var(--header))] max-[780px]:min-h-0 flex items-center relative isolate overflow-hidden pt-[70px] pb-[88px] max-[780px]:pt-[55px] max-[780px]:pb-[75px] max-[520px]:pt-[56px] max-[520px]:pb-[70px] border-b border-brand-line scroll-mt-[var(--header)]',
-    "before:content-[''] before:absolute before:inset-[auto_auto_0_0] before:w-full before:h-[160px] before:bg-[linear-gradient(180deg,transparent,rgba(62,30,249,0.03))] before:z-0",
-    'after:content-[attr(data-stop)] after:absolute after:bottom-5 after:right-[max(30px,calc((100vw-1160px)/2))] after:text-[10px] max-[520px]:after:text-[9px] after:tracking-[2px] after:font-black after:text-[#abb0bf]',
-    themeClasses[theme],
+    'stage min-h-[calc(100svh-var(--header))] max-[780px]:min-h-0 flex items-center relative overflow-hidden pt-[70px] pb-[88px] max-[780px]:pt-[55px] max-[780px]:pb-[75px] max-[520px]:pt-[56px] max-[520px]:pb-[70px] border-b border-brand-line scroll-mt-[var(--header)]',
+    "before:content-[''] before:absolute before:inset-[auto_auto_0_0] before:w-full before:h-[160px] before:bg-[linear-gradient(180deg,transparent,rgba(62,30,249,0.03))] before:z-[1] before:pointer-events-none",
+    'after:content-[attr(data-stop)] after:absolute after:bottom-5 after:right-[max(30px,calc((100vw-1160px)/2))] after:text-[10px] max-[520px]:after:text-[9px] after:tracking-[2px] after:font-black after:text-[#abb0bf] after:z-[20]',
+    themeSectionClasses[theme],
     className,
   ]}
 >
-  <Container class="relative z-[2]">
+  <div
+    class:list={['absolute inset-0 z-0 pointer-events-none', themeBgClasses[theme]]}
+    aria-hidden="true"
+  ></div>
+  <Container class="relative z-[20]">
     <slot />
     <LandingPad stopNumber={stopNumber} dark={theme === 'deep-mentors'} />
   </Container>
