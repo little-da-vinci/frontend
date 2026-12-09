@@ -1,0 +1,26 @@
+---
+import { SCHEDULE_ROWS } from '../../data/tuition';
+---
+
+<div class="table-scroll">
+  <table class="schedule">
+    <thead>
+      <tr>
+        <th scope="col">Ca học</th>
+        <th scope="col">Thứ Bảy</th>
+        <th scope="col">Chủ nhật</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        SCHEDULE_ROWS.map((row) => (
+          <tr>
+            <th scope="row">{row.session}</th>
+            <td>{row.saturday}</td>
+            <td>{row.sunday}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

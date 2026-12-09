@@ -1,0 +1,90 @@
+---
+import { PARTNER_AUDIENCE_OPTIONS } from '../../data/partner';
+import Icon from '../ui/Icon.astro';
+---
+
+<div>
+  <form class="form" data-form>
+    <h3>Thông tin kết nối</h3>
+    <p>Các trường có dấu * là bắt buộc.</p>
+
+    <div class="fields">
+      <div class="field field--full">
+        <label for="p-type">Bạn là *</label>
+        <select id="p-type" name="type" data-param="ai" required aria-describedby="p-type-err">
+          {
+            PARTNER_AUDIENCE_OPTIONS.map((opt) => (
+              <option value={opt.value}>{opt.label}</option>
+            ))
+          }
+        </select>
+        <span class="field__error" id="p-type-err" aria-live="polite"></span>
+      </div>
+
+      <div class="field">
+        <label for="p-parent">Họ và tên *</label>
+        <input id="p-parent" name="parent" autocomplete="name" required aria-describedby="p-parent-err" />
+        <span class="field__error" id="p-parent-err" aria-live="polite"></span>
+      </div>
+
+      <div class="field">
+        <label for="p-phone">Số điện thoại *</label>
+        <input
+          id="p-phone"
+          name="phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          required
+          data-phone
+          aria-describedby="p-phone-err"
+        />
+        <span class="field__error" id="p-phone-err" aria-live="polite"></span>
+      </div>
+
+      <div class="field">
+        <label for="p-org">
+          Đơn vị <span class="opt">(nếu có)</span>
+        </label>
+        <input id="p-org" name="org" autocomplete="organization" />
+      </div>
+
+      <div class="field">
+        <label for="p-email">
+          Email <span class="opt">(không bắt buộc)</span>
+        </label>
+        <input id="p-email" name="email" type="email" autocomplete="email" aria-describedby="p-email-err" />
+        <span class="field__error" id="p-email-err" aria-live="polite"></span>
+      </div>
+
+      <div class="field field--full">
+        <label for="p-note">
+          Bạn muốn đồng hành thế nào? <span class="opt">(không bắt buộc)</span>
+        </label>
+        <textarea id="p-note" name="note"></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn--primary" type="submit">Gửi thông tin</button>
+  </form>
+
+  <div class="form form__success" hidden>
+    <span class="info__icon">
+      <Icon name="check" />
+    </span>
+    <h3>
+      Cảm ơn <span data-name>anh/chị</span>!
+    </h3>
+    <p>Chúng tôi đã nhận thông tin và sẽ liên hệ sớm. Rất mong được đồng hành cùng anh/chị.</p>
+  </div>
+</div>
+
+<script>
+  import { initForms } from '../../lib/forms';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initForms);
+  } else {
+    initForms();
+  }
+</script>

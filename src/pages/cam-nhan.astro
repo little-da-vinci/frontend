@@ -1,0 +1,101 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import QuoteCard from '../components/ui/QuoteCard.astro';
+import MediaSlot from '../components/ui/MediaSlot.astro';
+import PlaceholderSlot from '../components/ui/PlaceholderSlot.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import ProductShowcaseCard from '../components/voices/ProductShowcaseCard.astro';
+import { GALLERY_SLOTS, STUDENT_PRODUCTS, TESTIMONIALS } from '../data/voices';
+
+export const prerender = true;
+---
+
+<SiteLayout
+  title="Cảm nhận, sản phẩm học viên & hình ảnh lớp học | Little Da Vinci"
+  description="Phụ huynh và học viên nói gì về Little Da Vinci; sản phẩm học viên làm được và hình ảnh lớp học."
+  pageId="cam-nhan"
+  activeNav="cam-nhan"
+>
+  <PageHero
+    crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Cảm nhận' }]}
+    eyebrow="Cảm nhận & khoảnh khắc"
+    lead="Cảm nhận của phụ huynh và học viên, sản phẩm các bạn nhỏ đã làm, và hình ảnh từ lớp học."
+  >
+    <Fragment slot="title">
+      Những điều <span class="accent">đọng lại</span> sau mỗi lớp học
+    </Fragment>
+    <div class="actions">
+      <a class="btn btn--outline" href="#san-pham">Xem sản phẩm học viên</a>
+      <a class="btn btn--outline" href="#hinh-anh">Hình ảnh lớp học</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Cảm nhận">Phụ huynh và học viên nói gì?</SectionHead>
+      <div class="grid-3">
+        {
+          TESTIMONIALS.map((t) => (
+            <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
+          ))
+        }
+        <MediaSlot
+          icon="chat"
+          ariaLabel="Video cảm nhận phụ huynh"
+          title="Video cảm nhận phụ huynh"
+          note="Vị trí dành cho video 30–60 giây."
+        />
+      </div>
+      <p class="disclaimer">Chỉ đăng cảm nhận thật, có sự đồng ý của phụ huynh. Ghi rõ tên, lớp và thời gian học.</p>
+      <div class="partner-slot mt-s6">
+        <b>Đối tác đồng hành nói gì</b>
+        <span>
+          Khi đã có các đơn vị hợp tác, cảm nhận và logo của đối tác sẽ được giới thiệu tại đây.{' '}
+          <a href="/hop-tac">Trở thành đối tác</a>.
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="san-pham">
+    <div class="ldv-container">
+      <SectionHead
+        eyebrow="Góc sản phẩm"
+        lead="Mỗi khóa học kết thúc bằng một sản phẩm. Các bạn học viên: hãy gửi sản phẩm của mình để được giới thiệu ở đây nhé!"
+      >
+        Các bạn nhỏ đã làm được gì?
+      </SectionHead>
+      <div class="showcase">
+        {STUDENT_PRODUCTS.map((product) => <ProductShowcaseCard product={product} />)}
+      </div>
+      <p class="disclaimer">Hình minh họa. Sẽ thay bằng ảnh, video hoặc link chơi thử sản phẩm thật.</p>
+    </div>
+  </section>
+
+  <section class="section" id="hinh-anh">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Hình ảnh lớp học">Khoảnh khắc lớp học</SectionHead>
+      <div class="gallery">
+        <figure class="wide">
+          <img
+            src="/images/voices-classroom.webp"
+            width="900"
+            height="705"
+            alt="Học sinh cùng mentor thực hành với bo mạch micro:bit"
+            loading="lazy"
+          />
+        </figure>
+        {GALLERY_SLOTS.map((label) => <PlaceholderSlot label={label} />)}
+      </div>
+      <p class="disclaimer">Nên dùng ảnh lớp học thật (đã xin phép phụ huynh) thay cho ảnh minh họa.</p>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Con cũng muốn làm sản phẩm như vậy?"
+    description="Đăng ký một buổi học thử để con trải nghiệm."
+    actions={[{ label: 'Đăng ký học thử', href: '/dang-ky', variant: 'lime' }]}
+  />
+</SiteLayout>

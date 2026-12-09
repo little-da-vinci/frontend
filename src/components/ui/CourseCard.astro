@@ -1,0 +1,25 @@
+---
+import { TERMS, TRACKS, type Course } from '../../data/courses';
+
+interface Props {
+  course: Course;
+}
+
+const { course } = Astro.props;
+---
+
+<a
+  class="course"
+  href={`/khoa-hoc/${course.slug}`}
+  data-track={course.track}
+  data-term={course.term}
+>
+  <div class="course__meta">
+    <span class="badge badge--navy">HK{course.term} · {TERMS[course.term]}</span>
+    <span class="badge">{TRACKS[course.track]}</span>
+  </div>
+  <span class="course__tool">{course.tool}</span>
+  <h3>{course.title}</h3>
+  <p>{course.outcome}</p>
+  <span class="course__go">Xem chi tiết khóa học →</span>
+</a>

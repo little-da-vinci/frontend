@@ -1,0 +1,25 @@
+---
+interface StepItem {
+  title: string;
+  description: string;
+}
+
+interface Props {
+  steps: StepItem[];
+  columns?: 1 | 3 | 4 | 5;
+  class?: string;
+}
+
+const { steps, columns = 4, class: className = '' } = Astro.props;
+---
+
+<ol class:list={['steps', className]} style={`--n:${columns}`}>
+  {
+    steps.map((step) => (
+      <li>
+        <h3>{step.title}</h3>
+        <p>{step.description}</p>
+      </li>
+    ))
+  }
+</ol>

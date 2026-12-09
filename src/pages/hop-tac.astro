@@ -1,0 +1,138 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import InfoCard from '../components/ui/InfoCard.astro';
+import StepsGrid from '../components/ui/StepsGrid.astro';
+import PlaceholderSlot from '../components/ui/PlaceholderSlot.astro';
+import ContactList from '../components/ui/ContactList.astro';
+import PartnerForm from '../components/forms/PartnerForm.astro';
+import { PARTNER_BENEFITS, PARTNER_LOGO_SLOTS, PARTNER_STEPS, SCHOOL_MODELS } from '../data/partner';
+import { SITE_CONTACT } from '../data/site';
+
+export const prerender = true;
+---
+
+<SiteLayout
+  title="Hợp tác & đồng hành | Little Da Vinci Tech Academy"
+  description="Little Da Vinci tìm kiếm đơn vị hợp tác vận hành, kinh doanh, cá nhân muốn chung tay và tổ chức đồng hành dài hạn, cùng xây dựng không gian khám phá cho trẻ."
+  pageId="hop-tac"
+  activeNav="hop-tac"
+>
+  <PageHero
+    crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Hợp tác' }]}
+    eyebrow="Hợp tác & đồng hành"
+    lead="Chúng tôi tìm kiếm những người đồng hành chung hệ giá trị: Đam mê, Tò mò, Chủ động."
+  >
+    <Fragment slot="title">
+      Cùng chúng tôi xây dựng <span class="accent">không gian khám phá</span> cho trẻ
+    </Fragment>
+    <div class="actions">
+      <a class="btn btn--primary" href="#lien-he-hop-tac">Kết nối cùng chúng tôi</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="ldv-container">
+      <p class="honest">
+        Little Da Vinci là một dự án còn non trẻ, còn nhiều điều bỡ ngỡ. Chúng tôi chân thành chia sẻ điều đó, vì tin
+        rằng hợp tác cùng những người chung giá trị là cách tạo ra những bước đi bền vững ngay từ thời điểm đầu.
+      </p>
+      <SectionHead eyebrow="Chúng tôi tìm kiếm" class="mt-s7">
+        Ba hình thức đồng hành
+      </SectionHead>
+      <div class="grid-3">
+        <InfoCard
+          icon="building"
+          title="Đơn vị hợp tác vận hành, kinh doanh"
+          description="Trường học, trung tâm, hệ thống giáo dục muốn đưa chương trình vào lớp học của mình."
+        />
+        <InfoCard
+          icon="team"
+          title="Cá nhân chung tay xây dựng"
+          description="Mentor, chuyên gia, giáo viên và bạn trẻ muốn góp sức xây dựng giáo án, đứng lớp hay dẫn dắt cộng đồng."
+        />
+        <InfoCard icon="star" title="Tổ chức đồng hành dài hạn">
+          <p>
+            Doanh nghiệp, quỹ, tổ chức xã hội muốn kết nối lâu dài, tài trợ ý tưởng sản phẩm của học sinh trong{' '}
+            <a href="/phuong-phap#cong-dong">cộng đồng khám phá khoa học</a>.
+          </p>
+        </InfoCard>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="ldv-container">
+      <SectionHead
+        eyebrow="Dành cho trường học & trung tâm"
+        lead="Các mô hình dưới đây là đề xuất, cần đội ngũ xác nhận."
+      >
+        Mô hình triển khai
+      </SectionHead>
+      <div class="grid-3">
+        {
+          SCHOOL_MODELS.map((model) => (
+            <InfoCard
+              icon={model.icon}
+              title={model.title}
+              description={model.description}
+              bullets={model.bullets}
+            />
+          ))
+        }
+      </div>
+      <StepsGrid steps={PARTNER_STEPS} columns={4} class="mt-s6" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="ldv-container grid-2">
+      <div>
+        <p class="eyebrow">Giá trị khi đồng hành</p>
+        <h2>Đối tác nhận được gì?</h2>
+        <ul class="outcomes mt-s5">
+          {PARTNER_BENEFITS.map((benefit) => <li>{benefit}</li>)}
+        </ul>
+      </div>
+      <div class="gallery" aria-label="Logo đối tác">
+        {PARTNER_LOGO_SLOTS.map((label) => <PlaceholderSlot label={label} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy on-dark" id="lien-he-hop-tac">
+    <div class="ldv-container reg">
+      <div>
+        <p class="eyebrow">Kết nối</p>
+        <h2>Trò chuyện cùng chúng tôi</h2>
+        <p class="lead">Để lại thông tin, chúng tôi liên hệ trong 2 ngày làm việc.</p>
+        <ContactList
+          class="mt-s6"
+          items={[
+            {
+              icon: 'phone',
+              label: 'Điện thoại',
+              value: SITE_CONTACT.phoneDisplay,
+              href: SITE_CONTACT.phoneHref,
+            },
+            {
+              icon: 'mail',
+              label: 'Email',
+              value: SITE_CONTACT.partnerEmail,
+              href: `mailto:${SITE_CONTACT.partnerEmail}`,
+            },
+          ]}
+        />
+        <p class="mt-s6">
+          Phụ huynh muốn cho con học thử?{' '}
+          <a class="link-more mt-0" href="/dang-ky">
+            Đăng ký học thử <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </div>
+
+      <PartnerForm />
+    </div>
+  </section>
+</SiteLayout>

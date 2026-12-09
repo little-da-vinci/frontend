@@ -1,0 +1,13 @@
+---
+import { HEADER_CTA, SITE_CONTACT } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+---
+
+<div class="mobile-cta" role="region" aria-label="Liên hệ nhanh">
+  <a class="btn btn--outline" href={SITE_CONTACT.phoneHref}>
+    <Icon name="phone" /> Gọi
+  </a>
+  <a class="btn btn--primary" href={HEADER_CTA.href}>
+    {HEADER_CTA.label}
+  </a>
+</div>

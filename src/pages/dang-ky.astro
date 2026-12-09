@@ -1,0 +1,39 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import StepsGrid from '../components/ui/StepsGrid.astro';
+import ContactList from '../components/ui/ContactList.astro';
+import TrialRegisterForm from '../components/forms/TrialRegisterForm.astro';
+import { AFTER_REGISTER_STEPS, REGISTER_CONTACTS } from '../data/register';
+
+export const prerender = true;
+---
+
+<SiteLayout
+  title="Đăng ký học thử | Little Da Vinci Tech Academy"
+  description="Đăng ký buổi học thử cho con tại Little Da Vinci. Con làm một sản phẩm nhỏ; phụ huynh nhận tư vấn lộ trình phù hợp."
+  pageId="dang-ky"
+  showMobileCta={false}
+>
+  <PageHero
+    crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Đăng ký học thử' }]}
+    eyebrow="Đăng ký học thử"
+    lead="Điền thông tin dưới đây. Chúng tôi gọi lại trong 24 giờ để xếp lịch phù hợp."
+  >
+    <Fragment slot="title">
+      Một buổi học để con <span class="accent">tự tay làm</span> sản phẩm đầu tiên
+    </Fragment>
+  </PageHero>
+
+  <section class="section">
+    <div class="ldv-container reg">
+      <TrialRegisterForm />
+
+      <div>
+        <h2>Sau khi đăng ký</h2>
+        <StepsGrid steps={AFTER_REGISTER_STEPS} columns={1} class="mt-s5" />
+        <ContactList items={REGISTER_CONTACTS} light class="mt-s6" />
+      </div>
+    </div>
+  </section>
+</SiteLayout>

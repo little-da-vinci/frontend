@@ -1,0 +1,26 @@
+---
+interface CycleItem {
+  word: string;
+  description: string;
+}
+
+interface Props {
+  items: CycleItem[];
+  loopCaption?: string;
+  large?: boolean;
+}
+
+const { items, loopCaption, large = false } = Astro.props;
+---
+
+<ol class:list={['cycle', large && 'cycle--lg']}>
+  {
+    items.map((item) => (
+      <li>
+        <span class="cycle__word">{item.word}</span>
+        <p>{item.description}</p>
+      </li>
+    ))
+  }
+</ol>
+{loopCaption && <p class="cycle__loop">{loopCaption}</p>}

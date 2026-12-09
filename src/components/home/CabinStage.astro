@@ -1,0 +1,79 @@
+---
+import { ADVISORS, CABIN_BG_CLOUDS, CABIN_FORE_CLOUDS } from '../../data/mentors';
+import Icon from '../ui/Icon.astro';
+import CabinMentorSeat from './CabinMentorSeat.astro';
+---
+
+<section id="doi-ngu" class="stage stage--cabin on-dark" data-stage="Đội ngũ" data-park="cabin">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="cl" viewBox="0 0 200 80">
+      <path d="M22 74a21 21 0 0 1 6-41 30 30 0 0 1 55-9 25 25 0 0 1 43 13 22 22 0 0 1 36 12 20 20 0 0 1 4 25z" />
+    </symbol>
+  </svg>
+
+  <div class="cabin__sky" aria-hidden="true">
+    {
+      CABIN_BG_CLOUDS.map((c) => (
+        <span class="cloud cloud--bg" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
+          <svg viewBox="0 0 200 80">
+            <use href="#cl" />
+          </svg>
+        </span>
+      ))
+    }
+  </div>
+
+  <div class="cabin__scene">
+    <div class="ldv-container cabin__head">
+      <p class="eyebrow">Những người dẫn đường</p>
+      <h2>
+        Mỗi hành trình cần <span class="accent">người dẫn đường.</span>
+      </h2>
+      <p class="lead">
+        Cố vấn từ NUS, MIT, DBS, Bosch, cùng những người trẻ nhiệt huyết với giáo dục. Nhiều người trong chúng tôi đi
+        lên từ xuất phát điểm khó khăn, nhờ niềm đam mê tri thức.
+      </p>
+    </div>
+
+    <div class="hull">
+      <div class="hull__livery ldv-container" aria-hidden="true">
+        <span class="hull__brand">
+          <Icon name="plane" />
+          Little Da Vinci
+        </span>
+        <span class="hull__dash">
+          <i></i><i class="on"></i><i class="on"></i><i></i>
+        </span>
+        <span>Đội ngũ đồng hành</span>
+      </div>
+
+      <div class="ldv-container seats-viewport" data-seats>
+        <div class="seats-track">
+          <ol class="seats" aria-label="Các cố vấn chương trình đào tạo">
+            {ADVISORS.map((advisor) => <CabinMentorSeat advisor={advisor} />)}
+          </ol>
+        </div>
+      </div>
+
+      <span class="hull__stripe" aria-hidden="true"></span>
+    </div>
+
+    <div class="ldv-container cabin__foot">
+      <a class="link-more" href="/doi-ngu">
+        Gặp đội ngũ và những thành viên trẻ <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="cabin__fore" aria-hidden="true">
+    {
+      CABIN_FORE_CLOUDS.map((c) => (
+        <span class="cloud cloud--fore" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
+          <svg viewBox="0 0 200 80">
+            <use href="#cl" />
+          </svg>
+        </span>
+      ))
+    }
+  </div>
+</section>
