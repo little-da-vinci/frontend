@@ -1,0 +1,35 @@
+---
+interface CtaAction {
+  label: string;
+  href: string;
+  variant: 'lime' | 'outline-light';
+}
+
+interface Props {
+  title: string;
+  description: string;
+  actions: CtaAction[];
+}
+
+const { title, description, actions } = Astro.props;
+---
+
+<section class="section section--tight">
+  <div class="ldv-container">
+    <div class="cta-band">
+      <div>
+        <h2>{title}</h2>
+        <p>{description}</p>
+      </div>
+      <div class="actions">
+        {
+          actions.map((action) => (
+            <a class={`btn btn--${action.variant}`} href={action.href}>
+              {action.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

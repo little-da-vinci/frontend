@@ -1,0 +1,37 @@
+---
+import { RUNWAY_PATHS } from '../../data/home';
+import SectionHead from '../ui/SectionHead.astro';
+---
+
+<section id="bai-dap" class="stage stage--navy stage--runway on-dark" data-stage="Bãi đáp" data-park="runway">
+  <div class="ldv-container">
+    <SectionHead
+      eyebrow="Hạ cánh, và một hành trình mới bắt đầu"
+      lead="Little Da Vinci là một dự án còn non trẻ. Chúng tôi tin rằng đồng hành cùng những người chung hệ giá trị là cách tạo ra những bước đi bền vững ngay từ đầu."
+    >
+      Cùng mở ra <span class="accent">không gian khám phá</span> cho trẻ.
+    </SectionHead>
+
+    <div class="grid-3 paths-3">
+      {
+        RUNWAY_PATHS.map((item) => (
+          <article class:list={['path', item.variant === 'lime' && 'path--lime']}>
+            <span class="path__tag">{item.tag}</span>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+            <a href={item.href} class={`btn btn--${item.ctaVariant}`}>
+              {item.ctaLabel} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="pad pad--runway" data-pad aria-hidden="true">
+    <span class="runway">
+      <span class="runway__label">Đường băng · Hạ cánh</span>
+    </span>
+    <span class="pad__ring"></span>
+  </div>
+</section>

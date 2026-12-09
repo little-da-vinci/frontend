@@ -1,0 +1,20 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  ariaLabel: string;
+  title: string;
+  note: string;
+  icon?: IconName;
+}
+
+const { ariaLabel, title, note, icon = 'plane' } = Astro.props;
+---
+
+<div class="media-slot" role="group" aria-label={ariaLabel}>
+  <div>
+    <Icon name={icon} class="story-icon" />
+    <b>{title}</b>
+    {note}
+  </div>
+</div>

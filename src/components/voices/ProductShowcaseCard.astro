@@ -1,0 +1,85 @@
+---
+import type { StudentProduct } from '../../data/voices';
+
+interface Props {
+  product: StudentProduct;
+}
+
+const { product } = Astro.props;
+const artModifier =
+  product.artVariant === 'lime'
+    ? 'product__art--lime'
+    : product.artVariant === 'navy'
+      ? 'product__art--navy'
+      : '';
+---
+
+<article class="product">
+  <div class:list={['product__art', artModifier]}>
+    {
+      product.id === 'maze' && (
+        <svg viewBox="0 0 120 80" aria-hidden="true">
+          <rect x="6" y="6" width="108" height="68" rx="10" fill="#fff" stroke="#17112D" stroke-width="3" />
+          <path d="M20 20h30v14H34v12h30V20h22v40H66V48" fill="none" stroke="#3E1EF9" stroke-width="6" stroke-linejoin="round" />
+          <circle cx="96" cy="60" r="6" fill="#CAF200" stroke="#17112D" stroke-width="2" />
+        </svg>
+      )
+    }
+    {
+      product.id === 'car' && (
+        <svg viewBox="0 0 120 80" aria-hidden="true">
+          <path d="M8 66h104" stroke="#17112D" stroke-width="3" stroke-dasharray="6 6" />
+          <rect x="28" y="28" width="62" height="26" rx="8" fill="#3E1EF9" stroke="#17112D" stroke-width="3" />
+          <rect x="44" y="18" width="30" height="14" rx="4" fill="#fff" stroke="#17112D" stroke-width="3" />
+          <circle cx="42" cy="58" r="9" fill="#17112D" />
+          <circle cx="78" cy="58" r="9" fill="#17112D" />
+        </svg>
+      )
+    }
+    {
+      product.id === 'robot' && (
+        <svg viewBox="0 0 120 80" aria-hidden="true">
+          <rect x="40" y="14" width="40" height="30" rx="6" fill="#CAF200" stroke="#fff" stroke-width="3" />
+          <circle cx="52" cy="29" r="4" fill="#17112D" />
+          <circle cx="68" cy="29" r="4" fill="#17112D" />
+          <rect x="34" y="46" width="52" height="20" rx="5" fill="#3E1EF9" stroke="#fff" stroke-width="3" />
+          <circle cx="44" cy="70" r="6" fill="#fff" />
+          <circle cx="76" cy="70" r="6" fill="#fff" />
+        </svg>
+      )
+    }
+    {
+      product.id === 'minecraft' && (
+        <svg viewBox="0 0 120 80" aria-hidden="true">
+          <path d="M60 8 96 26v32L60 76 24 58V26z" fill="#3E1EF9" stroke="#17112D" stroke-width="3" stroke-linejoin="round" />
+          <path d="M60 8 96 26 60 44 24 26z" fill="#CAF200" stroke="#17112D" stroke-width="3" stroke-linejoin="round" />
+        </svg>
+      )
+    }
+    {
+      product.id === 'app' && (
+        <svg viewBox="0 0 120 80" aria-hidden="true">
+          <rect x="40" y="4" width="40" height="72" rx="8" fill="#fff" stroke="#17112D" stroke-width="3" />
+          <rect x="47" y="14" width="26" height="8" rx="3" fill="#3E1EF9" />
+          <rect x="47" y="28" width="26" height="8" rx="3" fill="#E7E3FF" />
+          <rect x="47" y="42" width="26" height="8" rx="3" fill="#E7E3FF" />
+        </svg>
+      )
+    }
+    {
+      product.id === 'platform' && (
+        <svg viewBox="0 0 120 80" aria-hidden="true">
+          <rect x="8" y="58" width="34" height="14" fill="#3E1EF9" stroke="#fff" stroke-width="2" />
+          <rect x="50" y="44" width="26" height="12" fill="#3E1EF9" stroke="#fff" stroke-width="2" />
+          <rect x="84" y="30" width="28" height="12" fill="#3E1EF9" stroke="#fff" stroke-width="2" />
+          <rect x="18" y="40" width="14" height="18" fill="#CAF200" />
+          <circle cx="96" cy="20" r="6" fill="#CAF200" />
+        </svg>
+      )
+    }
+  </div>
+  <div class="product__body">
+    <h3>{product.title}</h3>
+    <p>{product.meta}</p>
+  </div>
+</article>

@@ -1,0 +1,25 @@
+---
+import type { Advisor } from '../../data/mentors';
+
+interface Props {
+  advisor: Advisor;
+}
+
+const { advisor } = Astro.props;
+---
+
+<article class="mentor">
+  <img src={advisor.image} width="96" height="96" alt={advisor.alt} loading="lazy" />
+  <div>
+    <h3>{advisor.name}</h3>
+    <p class="mentor__role">{advisor.role}</p>
+    <ul>
+      {advisor.detailBullets.map((bullet) => <li>{bullet}</li>)}
+    </ul>
+    <div class="mentor__more">
+      <p>
+        <b>Vai trò tại Little Da Vinci:</b> {advisor.ldvRole}
+      </p>
+    </div>
+  </div>
+</article>

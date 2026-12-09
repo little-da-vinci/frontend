@@ -1,0 +1,31 @@
+---
+import { METHOD_HOME_DATA } from '../../data/home';
+import LandingPad from './LandingPad.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import ValueCycle from '../ui/ValueCycle.astro';
+import InfoCard from '../ui/InfoCard.astro';
+---
+
+<section id="phuong-phap" class="stage stage--paper stage--padleft" data-stage="Phương pháp" data-park="tl">
+  <div class="ldv-container">
+    <LandingPad label="Điểm đáp 03" align="left" />
+
+    <SectionHead eyebrow={METHOD_HOME_DATA.eyebrow} lead={METHOD_HOME_DATA.lead}>
+      Ba giá trị cốt lõi, <span class="accent">một vòng tuần hoàn.</span>
+    </SectionHead>
+
+    <ValueCycle items={METHOD_HOME_DATA.cycleItems} loopCaption={METHOD_HOME_DATA.loopCaption} />
+
+    <div class="grid-3 mt-s5">
+      {
+        METHOD_HOME_DATA.highlights.map((item) => (
+          <InfoCard title={item.title} description={item.description} flat />
+        ))
+      }
+    </div>
+
+    <a class="link-more" href={METHOD_HOME_DATA.moreLink.href}>
+      {METHOD_HOME_DATA.moreLink.label} <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>

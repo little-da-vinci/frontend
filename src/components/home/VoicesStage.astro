@@ -1,0 +1,49 @@
+---
+import { VOICES_HOME_DATA } from '../../data/home';
+import { TESTIMONIALS } from '../../data/voices';
+import LandingPad from './LandingPad.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import PlaceholderSlot from '../ui/PlaceholderSlot.astro';
+import QuoteCard from '../ui/QuoteCard.astro';
+---
+
+<section id="cam-nhan" class="stage stage--paper" data-stage="Cảm nhận" data-park="tr">
+  <div class="ldv-container">
+    <LandingPad label="Điểm đáp 06" />
+
+    <SectionHead eyebrow={VOICES_HOME_DATA.eyebrow}>
+      Cảm nhận và <span class="accent">khoảnh khắc lớp học.</span>
+    </SectionHead>
+
+    <div class="voices">
+      <div class="gallery gallery--home">
+        <figure class="wide">
+          <img
+            src={VOICES_HOME_DATA.photo.src}
+            width={VOICES_HOME_DATA.photo.width}
+            height={VOICES_HOME_DATA.photo.height}
+            alt={VOICES_HOME_DATA.photo.alt}
+            loading="lazy"
+          />
+        </figure>
+        {VOICES_HOME_DATA.photoSlots.map((slot) => <PlaceholderSlot label={slot} />)}
+      </div>
+
+      <div class="quotes">
+        {
+          TESTIMONIALS.map((t) => (
+            <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
+          ))
+        }
+        <div class="partner-slot">
+          <b>{VOICES_HOME_DATA.partnerSlot.title}</b>
+          <span>{VOICES_HOME_DATA.partnerSlot.description}</span>
+        </div>
+      </div>
+    </div>
+
+    <a class="link-more" href={VOICES_HOME_DATA.moreLink.href}>
+      {VOICES_HOME_DATA.moreLink.label} <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>

@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import '../styles/marketing.css';
+import SkipLink from '../components/layout/SkipLink.astro';
+import BrandLine from '../components/layout/BrandLine.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import MobileCta from '../components/layout/MobileCta.astro';
+import type { NavItem } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  pageId: string;
+  activeNav?: NavItem['id'];
+  snap?: boolean;
+  showMobileCta?: boolean;
+}
+
+const {
+  title,
+  description,
+  pageId,
+  activeNav,
+  snap = false,
+  showMobileCta = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="vi" class={snap ? 'snap' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#3E1EF9" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    />
+    <slot name="head" />
+  </head>
+  <body data-page={pageId} class={showMobileCta ? 'has-mobile-cta' : undefined}>
+    <SkipLink />
+    <BrandLine />
+    <Header activeNav={activeNav} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {showMobileCta && <MobileCta />}
+    <script>
+      import { initSiteUI } from '../lib/site-ui';
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSiteUI);
+      } else {
+        initSiteUI();
+      }
+    </script>
+  </body>
+</html>

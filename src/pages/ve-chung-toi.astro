@@ -1,0 +1,104 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import MediaSlot from '../components/ui/MediaSlot.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import StepsGrid from '../components/ui/StepsGrid.astro';
+import ValueCycle from '../components/ui/ValueCycle.astro';
+import { ABOUT_PAINS, DA_VINCI_STORY, MISSION_CYCLE, ORIGIN_TIMELINE } from '../data/about';
+
+export const prerender = true;
+---
+
+<SiteLayout
+  title="Về chúng tôi | Little Da Vinci Tech Academy"
+  description="Little Da Vinci bắt đầu từ trải nghiệm học sinh của chính những người sáng lập, từ một lớp học công nghệ ở Anh đến một dự án giáo dục tại Việt Nam."
+  pageId="ve-chung-toi"
+  activeNav="ve-chung-toi"
+>
+  <PageHero
+    crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Về chúng tôi' }]}
+    eyebrow="Về chúng tôi"
+    lead="Câu hỏi đó bắt đầu từ chính trải nghiệm học sinh của chúng tôi."
+  >
+    <Fragment slot="title">
+      Con đang học cách <span class="accent">tìm lời giải</span>, hay chỉ học cách làm theo đáp án?
+    </Fragment>
+  </PageHero>
+
+  <section class="section">
+    <div class="ldv-container grid-2">
+      <div>
+        <p class="eyebrow">Lý do khởi điểm</p>
+        <h2>Chúng tôi từng ngồi ở những chiếc bàn ấy</h2>
+        <p class="lead mt-s5">
+          Đã trải qua thời học sinh, chúng tôi thấy nhiều điều chưa hài lòng, và từng nghĩ sẽ thay đổi nó nếu có cơ hội:
+        </p>
+        <ul class="pains">
+          {ABOUT_PAINS.map((pain) => <li>{pain}</li>)}
+        </ul>
+        <p>
+          Khi chia sẻ điều này với những người cùng mối bận tâm về giáo dục, chúng tôi nhận ra mình có chung quan điểm,
+          và cùng ngồi lại xây dựng một giải pháp.
+        </p>
+      </div>
+
+      <div class="stack">
+        <MediaSlot
+          ariaLabel="Video câu chuyện thương hiệu"
+          title="Video: Vì sao chúng tôi bắt đầu?"
+          note="Đang được hoàn thiện."
+        />
+        <p class="honest">
+          Chúng tôi muốn góp một phần nhỏ thay đổi mindset: giúp trẻ trở thành những nhà khám phá tạo ra giá trị mới,
+          thay vì một thế hệ chỉ học và làm theo yêu cầu.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Hành trình hình thành">Từ một lớp học ở Anh đến Việt Nam</SectionHead>
+      <StepsGrid steps={ORIGIN_TIMELINE} columns={5} class="steps--5" />
+      <p class="disclaimer">Mốc thời gian: [năm của từng giai đoạn].</p>
+    </div>
+  </section>
+
+  <section class="section section--navy on-dark">
+    <div class="ldv-container grid-2 items-center">
+      <div>
+        <p class="eyebrow">{DA_VINCI_STORY.eyebrow}</p>
+        <h2>{DA_VINCI_STORY.title}</h2>
+      </div>
+      <div class="prose">
+        {DA_VINCI_STORY.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Sứ mệnh">Khơi gợi đam mê · Kích thích tò mò · Hình thành tính chủ động</SectionHead>
+      <ValueCycle items={MISSION_CYCLE} />
+      <a class="link-more" href="/phuong-phap">
+        Ba giá trị trong lớp học <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section section--violet50">
+    <div class="ldv-container">
+      <p class="eyebrow">Bước tiếp theo</p>
+      <h2>Tìm những người đồng hành chung hệ giá trị</h2>
+      <p class="honest mt-s5">
+        Chúng tôi là một dự án còn non trẻ, còn nhiều điều bỡ ngỡ. Vì vậy, chúng tôi chân thành tìm kiếm những đơn vị và
+        cá nhân cùng hệ giá trị để hợp tác, tạo ra những bước đi bền vững ngay từ những ngày đầu.
+      </p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/hop-tac">Đồng hành cùng chúng tôi</a>
+        <a class="btn btn--outline" href="/doi-ngu">Gặp đội ngũ</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

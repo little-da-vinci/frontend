@@ -2,34 +2,135 @@
 @config "../../tailwind.config.mjs";
 
 :root {
-  --header: 84px;
+  /* Brand */
+  --violet: #3E1EF9;
+  --violet-700: #2C10C9;
+  --violet-100: #E7E3FF;
+  --violet-50: #F4F2FF;
+  --lime: #CAF200;
+  --lime-50: #F8FDE3;
+  --lime-border: #E4F3A6;
+  --lime-ink: #2C3300;
+  --navy: #17112D;
+  --navy-800: #231B44;
+  --navy-glow: #3B2674;
+
+  /* Neutrals */
+  --text: #3A3750;
+  --muted: #5B5770;
+  --line: #E3E1EE;
+  --paper: #FAFAFE;
+  --white: #FFFFFF;
+  --on-dark: #FFFFFF;
+  --on-dark-muted: #CAC6E2;
+  --on-violet: #EFEDFF;
+  --input-border: #CFCBE0;
+  --danger: #B3261E;
+
+  /* Scene palette */
+  --cabin-mid: #2A1A8F;
+  --cabin-light: #5B3DF5;
+  --cabin-cloud-bg: #B9AFFF;
+  --hull-top: #D9D3F2;
+  --hull-top-soft: #F4F2FD;
+  --hull-bottom-soft: #ECE9FA;
+  --hull-bottom: #CFC8EE;
+  --hull-seam: #D9D3F5;
+  --hull-divider: #E4E0F7;
+  --port-rim-mid: #DCD7F5;
+  --port-rim-dark: #A9A0DA;
+  --port-sky-top: #6E9BFF;
+  --port-sky-mid: #B9D3FF;
+  --port-sky-warm: #FFDDBA;
+  --runway-bg: #0C0920;
+  --runway-border: #2B2160;
+  --belt-stripe: #3A2D80;
+  --wheel-rim: #6A6290;
+  --media-start: #211649;
+  --media-end: #100C23;
+
+  /* Typography */
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-24: 1.5rem;
+  --fs-32: 2rem;
+  --fs-48: 3rem;
+  --fs-h1: var(--fs-48);
+
+  /* Spacing, radii & shadows */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(23, 17, 45, 0.06), 0 2px 8px rgba(23, 17, 45, 0.05);
+  --shadow-md: 0 12px 32px rgba(23, 17, 45, 0.1);
+  --shadow-lg: 0 24px 60px rgba(23, 17, 45, 0.16);
+
+  /* Layout chrome */
+  --header: 72px;
+  --container: 1200px;
+  --gutter: 48px;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1023px) {
   :root {
-    --header: 70px;
+    --gutter: 32px;
   }
 }
 
-html {
-  scroll-behavior: smooth;
+@media (max-width: 767px) {
+  :root {
+    --header: 64px;
+    --gutter: 20px;
+    --fs-h1: 2.5rem;
+  }
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 3px solid #3E1EF9;
-  outline-offset: 3px;
+@layer base {
+  html {
+    scroll-padding-top: var(--header);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.snap {
+    scroll-snap-type: y mandatory;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--violet);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--lime);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+    animation: none !important;
     scroll-behavior: auto !important;
   }
 }
