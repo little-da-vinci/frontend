@@ -12,7 +12,7 @@ const { activeNav } = Astro.props;
 <header class="site-header">
   <div class="ldv-container header__inner">
     <a href="/" class="brand" aria-label="Little Da Vinci Tech Academy, trang chủ">
-      <img src="/images/brand-logo.png" alt="" width="54" height="60" />
+      <img src="/images/brand-logo.png" alt="" width="44" height="48" />
       <span class="brand__name">
         {SITE_CONTACT.brandName}
         <small>{SITE_CONTACT.brandSub}</small>
@@ -40,10 +40,16 @@ const { activeNav } = Astro.props;
       {HEADER_CTA.label}
     </a>
 
-    <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="navlinks">
+    <button
+      id="menuBtn"
+      class="menu-btn"
+      type="button"
+      aria-label="Menu"
+      aria-expanded="false"
+      aria-controls="navlinks"
+    >
       <Icon name="menu-open" class="i-open" />
       <Icon name="menu-close" class="i-close" />
-      Menu
     </button>
   </div>
 </header>
