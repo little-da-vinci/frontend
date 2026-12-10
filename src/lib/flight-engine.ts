@@ -65,8 +65,6 @@ interface FlightState {
   pos: PlanePos | null;
   faceS: number;
   away: boolean;
-  intro: boolean;
-  introDone: boolean;
   fromZoom: boolean;
   veil: number;
 }
@@ -329,8 +327,6 @@ export function initFlightEngine(): FlightEngineHandle | null {
     pos: null,
     faceS: 1,
     away: false,
-    intro: false,
-    introDone: false,
     fromZoom: false,
     veil: 0,
   };
@@ -341,7 +337,6 @@ export function initFlightEngine(): FlightEngineHandle | null {
   let scrollRaf = 0;
   let relayoutRaf = 0;
   let wobbleTimer = 0;
-  let introTimer = 0;
   let cabinArriveTimer = 0;
   let scrollTimer = 0;
   let busyUntil = 0;
@@ -438,13 +433,10 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
     const now = performance.now();
     window.clearTimeout(wobbleTimer);
-    window.clearTimeout(introTimer);
     plane!.classList.remove('is-wobble');
 
     const prev = parkOf(F.target);
     const next = parkOf(k);
-    F.introDone = true;
-    F.intro = false;
 
     if (next === 'cabin') {
       let S: Point;
@@ -574,13 +566,8 @@ export function initFlightEngine(): FlightEngineHandle | null {
       draw(pos.x, pos.y, Math.min(1, t * 2), face, tilt, small, vis, zoom);
       landedOn(-1);
       if (t >= 1) {
-        if (F.intro && parkOf(F.target) === 'logo') {
-          F.intro = false;
-          parkHidden();
-        } else {
-          F.mode = 'wait';
-          F.waitUntil = Math.max(F.waitUntil, tNow);
-        }
+        F.mode = 'wait';
+        F.waitUntil = Math.max(F.waitUntil, tNow);
       }
     } else if (F.mode === 'wait') {
       hidePlane();
@@ -763,7 +750,6 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
     if (!smooth) {
       window.clearTimeout(wobbleTimer);
-      window.clearTimeout(introTimer);
       setActive(i);
       window.scrollTo({ top, behavior: 'instant' });
       F.mode = 'parked';
@@ -1018,24 +1004,11 @@ export function initFlightEngine(): FlightEngineHandle | null {
   if (!reduce()) {
     F.mode = 'parked';
     if (parkOf(F.target) === 'logo') {
-      introTimer = window.setTimeout(
-        () => {
-          if (destroyed || F.introDone || F.mode !== 'parked' || parkOf(F.target) !== 'logo') return;
-          F.introDone = true;
-          F.from = { x: G!.logo.x, y: G!.logo.y, fixed: true, kind: 'logo' };
-          F.exitSide = 'right';
-          F.faceS = 1;
-          F.mode = 'takeoff';
-          F.t0 = performance.now();
-          F.intro = true;
-          startLoop();
-        },
-        Math.max(250, 1100 - performance.now()),
-      );
+      F.away = false;
+      hidePlane();
     } else if (parkOf(F.target) === 'cabin') {
       parkHidden();
     } else {
-      F.introDone = true;
       F.mode = 'wait';
       F.waitUntil = performance.now() + 450;
       startLoop();
@@ -1063,7 +1036,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
       ac.abort();
       [tickRaf, scrollRaf, relayoutRaf].forEach((id) => id && cancelAnimationFrame(id));
       tickRaf = scrollRaf = relayoutRaf = 0;
-      [wobbleTimer, introTimer, cabinArriveTimer, scrollTimer].forEach((id) => window.clearTimeout(id));
+      [wobbleTimer, cabinArriveTimer, scrollTimer].forEach((id) => window.clearTimeout(id));
       resizeObserver?.disconnect();
       plane?.remove();
       veil?.remove();
