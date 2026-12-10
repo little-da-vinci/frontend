@@ -2,7 +2,6 @@
   import type { FlightEngineHandle } from '../../lib/flight-engine';
 
   type ConnectionNavigator = Navigator & { connection?: { saveData?: boolean } };
-  type FlightVariant = 'full' | 'lite';
 
   function startFlightController(): void {
     const seatsEl = document.querySelector<HTMLElement>('[data-seats]');
@@ -31,119 +30,49 @@
     }
 
     const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktopMQ = window.matchMedia('(min-width: 768px)');
-
-    // null = no plane at all (reduced motion / Save-Data); 'full' = desktop engine; 'lite' = mobile flight.
-    const wantedVariant = (): FlightVariant | null => {
+    const shouldBootFlight = (): boolean => {
       const saveData = Boolean((navigator as ConnectionNavigator).connection?.saveData);
-      if (reduceMQ.matches || saveData) return null;
-      return desktopMQ.matches ? 'full' : 'lite';
+      return !reduceMQ.matches && !saveData;
     };
 
     let handle: FlightEngineHandle | null = null;
-    let handleVariant: FlightVariant | null = null;
     let booting = false;
-    let userInteracted = false;
-    let idleId = 0;
-    let fallbackTimer = 0;
-    let interactAC: AbortController | null = null;
-
-    function cancelPendingFlight(): void {
-      if (idleId && 'cancelIdleCallback' in window) {
-        window.cancelIdleCallback(idleId);
-        idleId = 0;
-      }
-      if (fallbackTimer) {
-        window.clearTimeout(fallbackTimer);
-        fallbackTimer = 0;
-      }
-      if (interactAC) {
-        interactAC.abort();
-        interactAC = null;
-      }
-    }
 
     function destroyFlight(): void {
       handle?.destroy();
       handle = null;
-      handleVariant = null;
     }
 
     function bootFlight(): void {
-      cancelPendingFlight();
-      const variant = wantedVariant();
-      if (booting || handle || !variant) return;
+      if (booting || handle || !shouldBootFlight()) return;
       booting = true;
-      if (variant === 'full') loadSeats();
 
-      const interactive = userInteracted;
-      const load =
-        variant === 'full'
-          ? import('../../lib/flight-engine').then((m) => m.initFlightEngine({ interactive }))
-          : import('../../lib/flight-mobile').then((m) => m.initFlightMobile({ interactive }));
-
-      void load
+      void import('../../lib/flight-engine')
+        .then((m) => m.initFlightEngine())
         .then((created) => {
           booting = false;
           if (!created) return;
-          if (wantedVariant() !== variant || handle) {
+          if (!shouldBootFlight() || handle) {
             created.destroy();
             return;
           }
           handle = created;
-          handleVariant = variant;
         })
         .catch(() => {
           booting = false;
         });
     }
 
-    function scheduleFlight(): void {
-      if (booting || handle || !wantedVariant()) return;
-      cancelPendingFlight();
-
-      interactAC = new AbortController();
-      const { signal } = interactAC;
-      const onInteract = () => {
-        userInteracted = true;
-        bootFlight();
-      };
-      window.addEventListener('scroll', onInteract, { once: true, passive: true, signal });
-      window.addEventListener('pointerdown', onInteract, { once: true, passive: true, signal });
-      window.addEventListener('keydown', onInteract, { once: true, passive: true, signal });
-
-      if ('requestIdleCallback' in window) {
-        idleId = window.requestIdleCallback(
-          () => {
-            idleId = 0;
-            bootFlight();
-          },
-          { timeout: 800 },
-        );
-      } else {
-        fallbackTimer = window.setTimeout(() => {
-          fallbackTimer = 0;
-          bootFlight();
-        }, 250);
-      }
-    }
-
     function syncEligibility(): void {
-      const variant = wantedVariant();
-      if (handle && handleVariant !== variant) destroyFlight();
-      if (!variant) {
-        cancelPendingFlight();
+      if (!shouldBootFlight()) {
+        destroyFlight();
       } else if (!handle && !booting) {
         bootFlight();
       }
     }
 
     reduceMQ.addEventListener?.('change', syncEligibility);
-    desktopMQ.addEventListener?.('change', syncEligibility);
-
-    if (wantedVariant()) {
-      scheduleFlight();
-    }
+    bootFlight();
   }
 
   if (document.readyState === 'loading') {
