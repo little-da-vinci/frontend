@@ -1,0 +1,47 @@
+---
+import type { Advisor } from '../../data/mentors';
+
+interface Props {
+  advisor: Advisor;
+}
+
+const { advisor } = Astro.props;
+---
+
+<li class="seat">
+  <div class="port">
+    <div class="port__glass">
+      {
+        advisor.portholeClouds
+          .filter((c) => !c.front)
+          .map((c) => (
+            <span class="cloud" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
+              <svg viewBox="0 0 200 80">
+                <use href="#cl" />
+              </svg>
+            </span>
+          ))
+      }
+      <img src={advisor.image} width="98" height="98" alt={advisor.alt} loading="lazy" />
+      {
+        advisor.portholeClouds
+          .filter((c) => c.front)
+          .map((c) => (
+            <span class="cloud cloud--front" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
+              <svg viewBox="0 0 200 80">
+                <use href="#cl" />
+              </svg>
+            </span>
+          ))
+      }
+    </div>
+  </div>
+  <div class="seat__info">
+    <span class="seat__tag">{advisor.seatTag}</span>
+    <h3>{advisor.name}</h3>
+    <p class="seat__role">{advisor.role}</p>
+    <ul class="seat__list">
+      {advisor.cabinBullets.map((bullet) => <li>{bullet}</li>)}
+    </ul>
+  </div>
+</li>

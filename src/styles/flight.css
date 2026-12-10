@@ -1,0 +1,1414 @@
+/* Homepage 7-stage flight experience, fuselage cabin, conveyor suitcases, and runway */
+
+@layer components {
+  .stage {
+    position: relative;
+    min-height: calc(100svh - var(--header));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s8) var(--s9);
+    scroll-snap-align: start;
+    overflow: clip;
+  }
+
+  .stage--paper {
+    background: var(--paper);
+  }
+
+  .stage--soft {
+    background: var(--violet-50);
+  }
+
+  .stage--navy {
+    background: radial-gradient(ellipse at 90% 0, var(--navy-glow), transparent 60%), var(--navy);
+    color: var(--on-dark-muted);
+  }
+
+  .stage--padleft {
+    padding-top: 80px;
+  }
+
+  .stage .link-more {
+    margin-top: var(--s5);
+  }
+
+  @media (max-width: 767px) {
+    .stage {
+      padding-block: var(--s7) var(--s8);
+    }
+
+    .stage--padleft {
+      padding-top: 72px;
+    }
+  }
+
+  /* ---------- Stage 01 · Hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s7);
+    align-items: center;
+  }
+
+  .hero__title--v2 {
+    font-size: var(--fs-h1);
+    line-height: 1.12;
+    margin-bottom: var(--s5);
+  }
+
+  .hero .lead {
+    color: var(--text);
+  }
+
+  .trust {
+    list-style: none;
+    padding: 0;
+    margin: var(--s6) 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3) var(--s5);
+  }
+
+  .trust li {
+    display: flex;
+    gap: var(--s3);
+    align-items: flex-start;
+    font-size: var(--fs-14);
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+
+  .trust svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    color: var(--violet);
+  }
+
+  .hero__visual {
+    position: relative;
+    padding-top: 88px;
+  }
+
+  .hero__photo {
+    position: relative;
+    margin: 0;
+  }
+
+  .hero__photo img {
+    width: 100%;
+    aspect-ratio: 6 / 4.7;
+    object-fit: cover;
+    border-radius: 46% 46% var(--r-lg) var(--r-lg) / 32% 32% var(--r-lg) var(--r-lg);
+    box-shadow: 18px 18px 0 var(--lime), var(--shadow-lg);
+  }
+
+  .hero__photo .tag--lime {
+    right: -12px;
+    top: 22%;
+  }
+
+  .hero__photo .tag--white {
+    left: -24px;
+    bottom: 18%;
+  }
+
+  @media (max-width: 1023px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: var(--s6);
+    }
+
+    .hero__visual {
+      padding-top: 0;
+      max-width: 620px;
+      position: static;
+    }
+
+    .hero__copy .eyebrow {
+      max-width: calc(100% - 230px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero__copy .eyebrow {
+      max-width: calc(100% - 64px);
+    }
+
+    .hero__photo img {
+      box-shadow: 10px 10px 0 var(--lime), var(--shadow-md);
+    }
+
+    .hero__photo .tag--white {
+      left: -6px;
+    }
+
+    .hero__photo .tag--lime {
+      right: -4px;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .trust {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Stage 02 & 06 Tweaks ---------- */
+  .story-v2 {
+    display: grid;
+    gap: var(--s4);
+  }
+
+  .story-v2 .media-slot {
+    aspect-ratio: 16 / 8;
+  }
+
+  .story-v2 .link-more {
+    justify-self: start;
+  }
+
+  .split > .story-v2 {
+    margin-top: 88px;
+  }
+
+  @media (max-width: 1023px) {
+    .split > .story-v2 {
+      margin-top: 0;
+    }
+  }
+
+  .voices {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--s6);
+    align-items: center;
+  }
+
+  @media (max-width: 1023px) {
+    .voices {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Landing Pads & Runway ---------- */
+  .pad {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 46px;
+    pointer-events: none;
+  }
+
+  .pad--left {
+    left: 0;
+    right: auto;
+    top: -68px;
+    flex-direction: row-reverse;
+  }
+
+  .pad__label {
+    font-size: var(--fs-12);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--violet);
+    background: var(--white);
+    border: 1px solid var(--violet-100);
+    padding: 6px 12px;
+    border-radius: var(--r-pill);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pad__ring {
+    --pad-c: var(--violet);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    flex: none;
+    position: relative;
+    border: 2px dashed var(--pad-c);
+    background:
+      radial-gradient(circle, var(--lime) 0 5px, transparent 6px),
+      radial-gradient(circle, transparent 0 17px, rgba(62, 30, 249, 0.16) 18px 19px, transparent 20px),
+      rgba(255, 255, 255, 0.7);
+    transition: box-shadow 0.35s, border-color 0.35s;
+  }
+
+  .on-dark .pad__ring {
+    --pad-c: var(--lime);
+    background:
+      radial-gradient(circle, var(--lime) 0 5px, transparent 6px),
+      radial-gradient(circle, transparent 0 17px, rgba(202, 242, 0, 0.3) 18px 19px, transparent 20px),
+      rgba(255, 255, 255, 0.08);
+  }
+
+  .on-dark .pad__label {
+    color: var(--navy);
+    background: var(--lime);
+    border-color: var(--lime);
+  }
+
+  .pad.is-landed .pad__ring {
+    border-style: solid;
+    box-shadow: 0 0 0 8px rgba(202, 242, 0, 0.35);
+  }
+
+  @media (max-width: 767px) {
+    .pad--left {
+      top: -62px;
+    }
+
+    .pad__label {
+      display: none;
+    }
+
+    .pad__ring {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  .stage--runway {
+    padding-bottom: 136px;
+  }
+
+  .pad--runway {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 26px;
+    height: 78px;
+    display: block;
+    z-index: 2;
+  }
+
+  .pad--runway .pad__ring {
+    position: absolute;
+    left: 62%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .pad--runway.is-landed .pad__ring {
+    box-shadow: none;
+  }
+
+  .runway {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: var(--runway-bg);
+    border-block: 3px solid var(--runway-border);
+    background-image: repeating-linear-gradient(90deg, var(--lime) 0 54px, transparent 54px 110px);
+    background-size: 100% 4px;
+    background-repeat: no-repeat;
+    background-position: 0 50%;
+  }
+
+  .runway::before {
+    content: "";
+    position: absolute;
+    left: 3%;
+    top: 8px;
+    bottom: 8px;
+    width: 74px;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.85) 0 7px, transparent 7px 14px);
+  }
+
+  .runway::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -10px 0;
+    height: 6px;
+    background: radial-gradient(circle, var(--lime) 0 2.5px, transparent 3px) 0 0 / 44px 6px repeat-x;
+    animation: rw-lights 1.6s steps(2, jump-none) infinite;
+  }
+
+  @keyframes rw-lights {
+    0% {
+      opacity: 0.35;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .runway__label {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--fs-12);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  @media (max-width: 767px) {
+    .stage--runway {
+      padding-bottom: 112px;
+    }
+
+    .pad--runway {
+      height: 60px;
+      bottom: 20px;
+    }
+
+    .runway::before {
+      width: 44px;
+    }
+
+    .runway__label {
+      display: none;
+    }
+  }
+
+  /* ---------- JS-Injected Airplane, Zoom Veil & Right Rail ---------- */
+  .plane {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 55;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .plane.is-flying,
+  .plane.is-flying .plane__body,
+  .plane.is-flying .plane__shadow {
+    will-change: transform;
+  }
+
+  .plane__body,
+  .plane__shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 112px;
+    height: 66px;
+    transform-origin: 56% 84%;
+  }
+
+  .plane__body svg,
+  .plane__shadow svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    transform-origin: 50% 50%;
+  }
+
+  .plane__body svg {
+    filter: drop-shadow(0 2px 2px rgba(23, 17, 45, 0.18));
+  }
+
+  .plane__shadow {
+    filter: blur(4px);
+  }
+
+  .plane__shadow svg * {
+    fill: var(--navy) !important;
+    stroke: none !important;
+  }
+
+  .plane.is-wobble .plane__body > svg,
+  .plane.is-wobble .plane__shadow > svg {
+    animation: plane-sway 2.4s ease-in-out;
+    transform-origin: 56% 84%;
+  }
+
+  @keyframes plane-sway {
+    0%,
+    100% {
+      transform: rotate(0) translateY(0);
+    }
+    30% {
+      transform: rotate(-3deg) translateY(-4px);
+    }
+    65% {
+      transform: rotate(2deg) translateY(-1px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .plane__body,
+    .plane__shadow {
+      width: 84px;
+      height: 50px;
+    }
+  }
+
+  .menu-open .plane {
+    visibility: hidden;
+  }
+
+  .zoomveil {
+    position: fixed;
+    inset: 0;
+    z-index: 52;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at 50% 55%, var(--violet) 0%, var(--cabin-mid) 45%, var(--navy) 100%);
+  }
+
+  .zoomveil.is-veiling {
+    will-change: opacity;
+  }
+
+  .rail {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rail__dot {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .rail__dot::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--violet);
+    background: var(--white);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .rail__dot[aria-current]::before {
+    background: var(--lime);
+    border-color: var(--navy);
+    transform: scale(1.25);
+  }
+
+  .rail__dot:hover::before {
+    transform: scale(1.25);
+  }
+
+  @media (max-width: 1279px) {
+    .rail {
+      display: none;
+    }
+  }
+
+  /* ---------- Stage 04 · Cabin Fuselage & Clouds ---------- */
+  .stage--cabin {
+    background: linear-gradient(180deg, var(--navy) 0%, var(--cabin-mid) 58%, var(--cabin-light) 100%);
+    justify-content: center;
+    padding-block: 40px 28px;
+  }
+
+  .cabin__scene {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cabin__head {
+    position: relative;
+    z-index: 2;
+  }
+
+  .cabin__head h2 {
+    margin-bottom: var(--s2);
+  }
+
+  .cabin__head .lead {
+    max-width: 600px;
+    font-size: var(--fs-16);
+  }
+
+  .cabin__sky,
+  .cabin__fore {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cabin__sky {
+    z-index: 0;
+  }
+
+  .cabin__fore {
+    z-index: 3;
+  }
+
+  .cloud {
+    position: absolute;
+    left: 0;
+    top: var(--y);
+    width: 200px;
+    height: 80px;
+    opacity: 0.9;
+    transform: translate3d(100vw, 0, 0) scale(var(--sc));
+    animation: drift var(--d) linear infinite;
+    animation-delay: var(--dl);
+    animation-play-state: paused;
+  }
+
+  .cloud svg {
+    width: 100%;
+    height: 100%;
+    fill: var(--white);
+  }
+
+  .cloud--bg {
+    opacity: 0.1;
+  }
+
+  .cloud--bg svg {
+    fill: var(--cabin-cloud-bg);
+  }
+
+  .cloud--fore {
+    opacity: 0.16;
+    filter: blur(1.5px);
+  }
+
+  .is-current .cloud {
+    animation-play-state: running;
+    will-change: transform;
+  }
+
+  @keyframes drift {
+    from {
+      transform: translate3d(100vw, 0, 0) scale(var(--sc));
+    }
+    to {
+      transform: translate3d(-360px, 0, 0) scale(var(--sc));
+    }
+  }
+
+  .seats-viewport {
+    overflow: hidden;
+    padding-top: 6px;
+  }
+
+  .seats-track {
+    display: flex;
+    transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  .seats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+  }
+
+  .seats::before,
+  .seats::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .seats::before {
+    left: 50%;
+    top: 6px;
+    bottom: 6px;
+    border-left: 2px dashed var(--hull-seam);
+  }
+
+  .seats::after {
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 2px dashed var(--hull-seam);
+  }
+
+  .seat {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+    padding: 18px 26px;
+    min-width: 0;
+  }
+
+  .port {
+    width: 124px;
+    aspect-ratio: 5 / 6;
+    border-radius: 46% / 40%;
+    padding: 8px;
+    flex: none;
+    background: linear-gradient(150deg, var(--white) 0%, var(--port-rim-mid) 45%, var(--port-rim-dark) 100%);
+    box-shadow: 0 6px 14px rgba(23, 17, 45, 0.22), inset 0 0 0 1px rgba(23, 17, 45, 0.25);
+  }
+
+  .port__glass {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 46% / 40%;
+    background: linear-gradient(180deg, var(--port-sky-top) 0%, var(--port-sky-mid) 58%, var(--port-sky-warm) 100%);
+    box-shadow: inset 0 0 0 3px var(--navy), inset 0 6px 10px rgba(23, 17, 45, 0.35);
+  }
+
+  .port img {
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+    width: 80%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--white);
+    z-index: 1;
+  }
+
+  .port .cloud {
+    width: 120px;
+    height: 48px;
+  }
+
+  .port .cloud--front {
+    z-index: 2;
+    opacity: 0.95;
+  }
+
+  .seat__tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--navy);
+    background: var(--lime);
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+  }
+
+  body[data-page] .seat h3 {
+    font-size: var(--fs-18);
+    color: var(--navy);
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .seat__role {
+    font-size: var(--fs-12);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin: 3px 0 6px;
+  }
+
+  .seat__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--fs-14);
+    color: var(--text);
+    line-height: 1.42;
+  }
+
+  .seat__list li {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .seat__list li + li {
+    margin-top: 3px;
+  }
+
+  .seat__list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+
+  .hull {
+    position: relative;
+    z-index: 1;
+    margin-top: 4px;
+    color: var(--text);
+    border-block: 4px solid var(--navy);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(25vw - 1px), rgba(23, 17, 45, 0.07) calc(25vw - 1px) 25vw),
+      linear-gradient(180deg, var(--hull-top) 0%, var(--hull-top-soft) 9%, var(--white) 22%, var(--white) 74%, var(--hull-bottom-soft) 88%, var(--hull-bottom) 100%);
+    box-shadow: 0 26px 50px rgba(6, 2, 30, 0.45);
+    padding: 0 0 34px;
+  }
+
+  .hull::before,
+  .hull::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(23, 17, 45, 0.28) 0 1.4px, transparent 1.8px) 0 0 / 14px 4px repeat-x;
+  }
+
+  .hull::before {
+    top: 7px;
+  }
+
+  .hull::after {
+    bottom: 7px;
+  }
+
+  .hull__livery {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 26px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--navy);
+    border-bottom: 1px solid var(--hull-divider);
+  }
+
+  .hull__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hull__brand svg {
+    width: 16px;
+    height: 16px;
+    color: var(--violet);
+  }
+
+  .hull__dash {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .hull__dash i {
+    width: 22px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hull-seam);
+  }
+
+  .hull__dash i.on {
+    background: var(--lime);
+    box-shadow: 0 0 0 1px rgba(23, 17, 45, 0.2);
+  }
+
+  .hull__stripe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    height: 8px;
+    background: var(--lime);
+    box-shadow: 0 -5px 0 var(--violet);
+  }
+
+  .seats-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .seats-dots button {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    background: var(--violet-100);
+    cursor: pointer;
+  }
+
+  .seats-dots button[aria-current] {
+    background: var(--violet);
+    width: 22px;
+    border-radius: 5px;
+  }
+
+  .cabin__foot {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+  }
+
+  .stage--cabin .link-more {
+    color: var(--lime);
+    margin-top: 0;
+  }
+
+  .cabin-arrive .cabin__scene {
+    animation: cabin-in 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .cabin-leave .cabin__scene {
+    animation: cabin-out 0.7s ease-in both;
+  }
+
+  @keyframes cabin-in {
+    from {
+      transform: scale(1.25);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes cabin-out {
+    from {
+      transform: none;
+      opacity: 1;
+    }
+    to {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 1199px) {
+    .seat {
+      grid-template-columns: 100px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 16px;
+    }
+
+    .port {
+      width: 100px;
+      padding: 6px;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .hull {
+      background: linear-gradient(180deg, var(--hull-top) 0%, var(--hull-top-soft) 6%, var(--white) 16%, var(--white) 84%, var(--hull-bottom-soft) 94%, var(--hull-bottom) 100%);
+    }
+
+    .seat {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 10px;
+      align-items: start;
+      align-content: start;
+    }
+
+    .seat__list li {
+      padding-left: 0;
+    }
+
+    .seat__list li::before {
+      display: none;
+    }
+
+    .hull__dash {
+      display: none;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .seats {
+      grid-template-columns: 1fr;
+    }
+
+    .seats::before,
+    .seats::after {
+      display: none;
+    }
+
+    .seat {
+      grid-template-columns: 78px minmax(0, 1fr);
+      justify-items: start;
+      text-align: left;
+      gap: 14px;
+      padding: 14px 2px;
+      border-top: 2px dashed var(--hull-seam);
+      align-items: start;
+    }
+
+    .seat:first-child {
+      border-top: 0;
+    }
+
+    .port {
+      width: 78px;
+      padding: 5px;
+    }
+
+    body[data-page] .seat h3 {
+      font-size: var(--fs-16);
+    }
+
+    .seat__list {
+      font-size: 12.5px;
+    }
+
+    .seat__list li {
+      padding-left: 12px;
+    }
+
+    .seat__list li::before {
+      display: block;
+    }
+
+    .hull__livery {
+      padding-inline: 2px;
+      font-size: 10px;
+    }
+  }
+
+  @media (min-width: 900px) and (max-height: 820px) {
+    .stage--cabin {
+      padding-block: 24px 18px;
+    }
+
+    .cabin__scene {
+      gap: 12px;
+    }
+
+    body[data-page] .cabin__head h2 {
+      font-size: var(--fs-32);
+    }
+
+    .cabin__head .lead {
+      font-size: var(--fs-14);
+    }
+
+    .hull__livery {
+      padding-block: 10px 6px;
+    }
+
+    .seat {
+      padding-block: 10px;
+      grid-template-columns: 92px minmax(0, 1fr);
+    }
+
+    .port {
+      width: 92px;
+      padding: 6px;
+    }
+
+    .seat__list {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .seat__tag {
+      margin-bottom: 3px;
+    }
+  }
+
+  /* ---------- Stage 05 · Suitcases & Conveyor Belt ---------- */
+  .stage--cases {
+    padding-bottom: 40px;
+    justify-content: flex-start;
+  }
+
+  .stage--cases .section-head {
+    max-width: 1000px;
+    margin-bottom: var(--s5);
+  }
+
+  .cases {
+    list-style: none;
+    margin: var(--s6) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s5);
+    align-items: end;
+  }
+
+  .case {
+    position: relative;
+    padding-top: 30px;
+    padding-bottom: 14px;
+  }
+
+  html.flight-interactive .case {
+    opacity: 0;
+    transform: translateX(-60px);
+    transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--i) * 120ms);
+  }
+
+  html.flight-interactive .is-current .case {
+    opacity: 1;
+    transform: none;
+  }
+
+  .case__handle {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 38%;
+    height: 38px;
+    transform: translateX(-50%);
+    border: 6px solid var(--navy);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    opacity: 0.85;
+  }
+
+  .case__body {
+    position: relative;
+    border-radius: 22px;
+    padding: 38px 20px 22px;
+    overflow: hidden;
+    box-shadow: 0 10px 0 rgba(23, 17, 45, 0.12), var(--shadow-md);
+    transition: transform 0.25s ease;
+  }
+
+  .case__body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(0, 0, 0, 0.06) 22px 25px);
+  }
+
+  .case:hover .case__body {
+    transform: translateY(-6px) rotate(-0.6deg);
+  }
+
+  .case__wheels {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    pointer-events: none;
+  }
+
+  .case__wheels::before,
+  .case__wheels::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--navy);
+    border: 4px solid var(--wheel-rim);
+  }
+
+  .case__wheels::before {
+    left: 16%;
+  }
+
+  .case__wheels::after {
+    right: 16%;
+  }
+
+  .case__tag {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    z-index: 1;
+    font-size: var(--fs-12);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: var(--white);
+    border-radius: 8px;
+    padding: 5px 12px 5px 8px;
+    box-shadow: 0 2px 6px rgba(23, 17, 45, 0.25);
+  }
+
+  .case__hole {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--navy);
+    opacity: 0.7;
+  }
+
+  .case__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--s2);
+    position: relative;
+    z-index: 1;
+  }
+
+  .case__num {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.95;
+  }
+
+  .case__level {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .case__level i {
+    width: 18px;
+    height: 6px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+
+  .case__level i.on {
+    opacity: 1;
+  }
+
+  body[data-page] .case__body h3 {
+    position: relative;
+    z-index: 1;
+    font-size: var(--fs-24);
+    margin-bottom: var(--s3);
+    color: inherit;
+  }
+
+  .case__outs {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0 0 var(--s4);
+    padding: 0;
+    font-size: var(--fs-14);
+    line-height: 1.4;
+  }
+
+  .case__outs li {
+    padding-left: 18px;
+    position: relative;
+  }
+
+  .case__outs li + li {
+    margin-top: 6px;
+  }
+
+  .case__outs li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.8;
+    transform: rotate(45deg);
+  }
+
+  .case__tools {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .case__tools li {
+    font-size: var(--fs-12);
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--navy);
+    transform: rotate(var(--r, -2deg));
+    box-shadow: 0 1px 3px rgba(23, 17, 45, 0.25);
+  }
+
+  .case__tools li:nth-child(2) {
+    --r: 1.5deg;
+  }
+
+  .case__tools li:nth-child(3) {
+    --r: -1deg;
+  }
+
+  .case--violet .case__body {
+    background: var(--violet);
+    color: var(--white);
+  }
+
+  .case--lime .case__body {
+    background: var(--lime);
+    color: var(--navy);
+  }
+
+  .case--navy .case__body {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .case--soft .case__body {
+    background: var(--violet-100);
+    color: var(--navy);
+    border: 2px solid var(--violet);
+  }
+
+  .case--navy .case__tools li,
+  .case--violet .case__tools li {
+    background: var(--lime);
+  }
+
+  .belt {
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 8px;
+    position: relative;
+    z-index: 0;
+    background: repeating-linear-gradient(90deg, var(--runway-border) 0 28px, var(--belt-stripe) 28px 32px);
+    background-size: 32px 100%;
+    animation: belt 1.2s linear infinite;
+    animation-play-state: paused;
+    box-shadow: 0 6px 0 rgba(23, 17, 45, 0.15);
+  }
+
+  .is-current .belt {
+    animation-play-state: running;
+  }
+
+  @keyframes belt {
+    to {
+      background-position-x: 32px;
+    }
+  }
+
+  .cases__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s4) var(--s5);
+    margin-top: var(--s5);
+  }
+
+  .cases__note {
+    flex: 1 1 420px;
+  }
+
+  .cases__note h3 {
+    font-size: var(--fs-18);
+    margin-bottom: 4px;
+  }
+
+  .cases__note p {
+    margin: 0;
+    font-size: var(--fs-14);
+    color: var(--muted);
+  }
+
+  .cases__foot .link-more {
+    margin-top: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .cases {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--s5);
+    }
+  }
+
+  @media (max-width: 559px) {
+    .cases {
+      grid-template-columns: 1fr;
+    }
+
+    .case__tag {
+      font-size: 11px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane.is-wobble .plane__body > svg,
+  .plane.is-wobble .plane__shadow > svg {
+    animation: none;
+  }
+
+  .cloud {
+    animation: none !important;
+    transform: translate3d(30vw, 0, 0);
+  }
+
+  .seats-track {
+    transition: none;
+  }
+
+  html.flight-interactive .case,
+  .case {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .belt {
+    animation: none;
+  }
+}
+
+@media print {
+  html.snap {
+    scroll-snap-type: none;
+  }
+
+  .plane,
+  .rail,
+  .zoomveil {
+    display: none !important;
+  }
+
+  .stage {
+    min-height: 0;
+    break-inside: avoid;
+  }
+}

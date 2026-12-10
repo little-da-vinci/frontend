@@ -1,42 +1,30 @@
 ---
-export const prerender = true
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroStage from '../components/home/HeroStage.astro';
+import ProblemStage from '../components/home/ProblemStage.astro';
+import MethodStage from '../components/home/MethodStage.astro';
+import CabinStage from '../components/home/CabinStage.astro';
+import RoadmapStage from '../components/home/RoadmapStage.astro';
+import VoicesStage from '../components/home/VoicesStage.astro';
+import RunwayStage from '../components/home/RunwayStage.astro';
+import FlightController from '../components/home/FlightController.astro';
+import '../styles/flight.css';
 
-import Layout from '../layouts/Layout.astro'
-import SkipLink from '../components/layout/SkipLink.astro'
-import BrandLine from '../components/layout/BrandLine.astro'
-import Header from '../components/layout/Header.astro'
-import Footer from '../components/layout/Footer.astro'
-import JourneyBackground from '../components/journey/JourneyBackground.astro'
-import FlightRail from '../components/journey/FlightRail.astro'
-import FlightPlane from '../components/journey/FlightPlane.astro'
-import HeroSection from '../components/sections/HeroSection.astro'
-import ProblemSection from '../components/sections/ProblemSection.astro'
-import MethodSection from '../components/sections/MethodSection.astro'
-import MentorsSection from '../components/sections/MentorsSection.astro'
-import ProgramsSection from '../components/sections/ProgramsSection.astro'
-import VoicesSection from '../components/sections/VoicesSection.astro'
-import ConcludeSection from '../components/sections/ConcludeSection.astro'
+export const prerender = true;
 ---
 
-<Layout title="Little Da Vinci Tech Academy | Hành trình khám phá">
-  <SkipLink />
-  <BrandLine />
-  <Header activePath="/" />
-
-  <main id="main" tabindex="-1" class="min-h-[55vh]">
-    <div class="story relative overflow-hidden">
-      <JourneyBackground />
-      <HeroSection />
-      <ProblemSection />
-      <MethodSection />
-      <MentorsSection />
-      <ProgramsSection />
-      <VoicesSection />
-      <ConcludeSection />
-    </div>
-  </main>
-
-  <FlightRail />
-  <FlightPlane />
-  <Footer />
-</Layout>
+<SiteLayout
+  title="Little Da Vinci Tech Academy | Không chỉ học công nghệ, học cách khám phá thế giới"
+  description="Little Da Vinci là dự án giáo dục công nghệ nuôi dưỡng đam mê, sự tò mò và tính chủ động của trẻ. Cùng chúng tôi đồng hành xây dựng không gian khám phá cho thế hệ tiếp theo."
+  pageId="home"
+  snap={true}
+>
+  <HeroStage />
+  <ProblemStage />
+  <MethodStage />
+  <CabinStage />
+  <RoadmapStage />
+  <VoicesStage />
+  <RunwayStage />
+  <FlightController />
+</SiteLayout>

@@ -1,0 +1,80 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import InfoCard from '../components/ui/InfoCard.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import PricingCard from '../components/tuition/PricingCard.astro';
+import ScheduleTable from '../components/tuition/ScheduleTable.astro';
+import FaqList from '../components/tuition/FaqList.astro';
+import { FAQ_ITEMS, PRICING_TIERS } from '../data/tuition';
+import { SITE_CONTACT } from '../data/site';
+
+export const prerender = true;
+---
+
+<SiteLayout
+  title="Học phí, lịch học & câu hỏi thường gặp | Little Da Vinci"
+  description="Học phí theo khóa và theo học kỳ, lịch học, địa điểm, sĩ số và giải đáp những câu hỏi phụ huynh thường gặp."
+  pageId="hoc-phi"
+>
+  <PageHero
+    crumbs={[{ label: 'Trang chủ', href: '/' }, { label: 'Khóa học', href: '/khoa-hoc' }, { label: 'Học phí & lịch học' }]}
+    eyebrow="Học phí & lịch học"
+    lead="Học phí, lịch học, địa điểm và những câu hỏi phụ huynh hay hỏi, tất cả ở một trang."
+  >
+    <Fragment slot="title">Rõ ràng trước khi bắt đầu</Fragment>
+  </PageHero>
+
+  <section class="section">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Học phí">Chọn cách đăng ký phù hợp</SectionHead>
+      <div class="grid-3">
+        {PRICING_TIERS.map((tier) => <PricingCard tier={tier} />)}
+      </div>
+      <p class="disclaimer">
+        Học phí đã gồm thiết bị sử dụng tại lớp (máy tính, micro:bit, xe, robot) và học liệu. Chính sách anh chị em, hoàn
+        phí, bảo lưu: [điền].
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--paper" id="lich-hoc">
+    <div class="ldv-container grid-2">
+      <div>
+        <SectionHead eyebrow="Lịch học">Lịch học và địa điểm</SectionHead>
+        <ScheduleTable />
+        <p class="disclaimer">Khai giảng đợt tiếp theo: [ngày]. Học bù miễn phí khi con nghỉ có báo trước.</p>
+      </div>
+      <div class="stack">
+        <InfoCard icon="pin" title="Địa điểm">
+          <p>[Địa chỉ cơ sở, quận, thành phố]. Có chỗ chờ cho phụ huynh.</p>
+        </InfoCard>
+        <InfoCard icon="building" title="Lớp tại trường đối tác">
+          <p>
+            Một số trường có lớp ngay tại trường, sau giờ học. <a href="/hop-tac">Xem chương trình hợp tác</a>.
+          </p>
+        </InfoCard>
+        <InfoCard icon="team" title="Sĩ số">
+          <p>Tối đa 8 bạn / lớp, xếp lớp theo độ tuổi và trình độ.</p>
+        </InfoCard>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Câu hỏi thường gặp">Phụ huynh hay hỏi</SectionHead>
+      <FaqList items={FAQ_ITEMS} />
+    </div>
+  </section>
+
+  <CtaBand
+    title="Còn câu hỏi khác?"
+    description={`Gọi ${SITE_CONTACT.phoneDisplay} hoặc để lại số, chúng tôi gọi lại.`}
+    actions={[
+      { label: 'Để lại thông tin', href: '/dang-ky', variant: 'lime' },
+      { label: 'Gọi ngay', href: SITE_CONTACT.phoneHref, variant: 'outline-light' },
+    ]}
+  />
+</SiteLayout>

@@ -1,0 +1,155 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import SectionHead from '../../components/ui/SectionHead.astro';
+import CourseCard from '../../components/ui/CourseCard.astro';
+import Icon from '../../components/ui/Icon.astro';
+import {
+  COURSES,
+  SYLLABUS_STEPS,
+  TERMS,
+  TRACKS,
+  getRelatedInTerm,
+  getTrackNeighbors,
+  type Course,
+} from '../../data/courses';
+import { SITE_CONTACT } from '../../data/site';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return COURSES.map((course) => ({
+    params: { slug: course.slug },
+    props: { course },
+  }));
+}
+
+interface Props {
+  course: Course;
+}
+
+const { course } = Astro.props;
+const { prev, next } = getTrackNeighbors(course);
+const related = getRelatedInTerm(course);
+---
+
+<SiteLayout
+  title={`${course.title} | Little Da Vinci Tech Academy`}
+  description="Chi tiết khóa học tại Little Da Vinci: con làm được gì, sản phẩm cuối khóa, kỹ năng, nội dung từng buổi và học phí."
+  pageId="khoa-hoc"
+  activeNav="khoa-hoc"
+>
+  <PageHero
+    crumbs={[
+      { label: 'Trang chủ', href: '/' },
+      { label: 'Khóa học', href: '/khoa-hoc' },
+      { label: course.title },
+    ]}
+    lead={course.outcome}
+  >
+    <div slot="eyebrow" class="course__meta">
+      <span class="badge badge--navy">
+        Học kỳ {course.term} · {TERMS[course.term]}
+      </span>
+      <span class="badge">{TRACKS[course.track]}</span>
+      <span class="badge badge--lime">{course.tool}</span>
+    </div>
+    <Fragment slot="title">{course.title}</Fragment>
+  </PageHero>
+
+  <section class="section" id="courseDetail">
+    <div class="ldv-container detail">
+      <div>
+        <h2>Sản phẩm cuối khóa</h2>
+        <p class="prose">{course.project}</p>
+
+        <h2>Ứng dụng quanh em</h2>
+        <p class="prose">{course.life}</p>
+
+        <h2>Kỹ năng con rèn luyện</h2>
+        <ul class="outcomes">
+          {course.skills.map((skill) => <li>{skill}</li>)}
+        </ul>
+
+        <h2>Nội dung theo buổi</h2>
+        <ol class="syllabus">
+          {
+            SYLLABUS_STEPS.map((step) => (
+              <li>
+                <b>{step.label}</b>
+                <span>{step.description}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="disclaimer">Khung nội dung minh họa: cần cập nhật giáo án chi tiết cho từng khóa.</p>
+
+        <h2>Khóa học trong lộ trình</h2>
+        <nav class="path-nav" aria-label="Khóa trước và khóa tiếp theo">
+          {
+            prev ? (
+              <a href={`/khoa-hoc/${prev.slug}`}>
+                <small>← Khóa trước (HK{prev.term})</small>
+                {prev.title}
+              </a>
+            ) : (
+              <a href="/khoa-hoc">
+                <small>← Lộ trình</small>
+                Xem toàn bộ 12 khóa học
+              </a>
+            )
+          }
+          {
+            next ? (
+              <a href={`/khoa-hoc/${next.slug}`}>
+                <small>Khóa tiếp theo (HK{next.term}) →</small>
+                {next.title}
+              </a>
+            ) : (
+              <a href="/khoa-hoc">
+                <small>Lộ trình →</small>
+                Xem toàn bộ 12 khóa học
+              </a>
+            )
+          }
+        </nav>
+      </div>
+
+      <aside class="detail__aside">
+        <div class="summary">
+          <dl>
+            <dt>Học kỳ</dt>
+            <dd>
+              Học kỳ {course.term} · {TERMS[course.term]}
+            </dd>
+            <dt>Chủ đề</dt>
+            <dd>{TRACKS[course.track]}</dd>
+            <dt>Độ tuổi</dt>
+            <dd>7–14</dd>
+            <dt>Thời lượng</dt>
+            <dd>8 buổi × 90 phút</dd>
+            <dt>Sĩ số</dt>
+            <dd>Tối đa 8 bạn</dd>
+            <dt>Học phí</dt>
+            <dd>[x.xxx.000đ]</dd>
+          </dl>
+          <a class="btn btn--primary" href={`/dang-ky?khoa=${course.slug}`}>
+            Đăng ký học thử khóa này
+          </a>
+          <a class="btn btn--outline" href={SITE_CONTACT.phoneHref}>
+            <Icon name="phone" /> Gọi {SITE_CONTACT.phoneDisplay}
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="ldv-container">
+      <SectionHead eyebrow="Cùng học kỳ">Hai khóa còn lại trong học kỳ</SectionHead>
+      <div class="grid-2">
+        {related.map((item) => <CourseCard course={item} />)}
+      </div>
+    </div>
+  </section>
+</SiteLayout>

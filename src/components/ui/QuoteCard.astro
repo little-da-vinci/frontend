@@ -1,0 +1,21 @@
+---
+interface Props {
+  quote: string;
+  avatar: string;
+  author: string;
+  meta: string;
+}
+
+const { quote, avatar, author, meta } = Astro.props;
+---
+
+<figure class="quote">
+  <blockquote>{quote}</blockquote>
+  <figcaption class="quote__person">
+    <span class="avatar" aria-hidden="true">{avatar}</span>
+    <span>
+      <b>{author}</b>
+      <span>{meta}</span>
+    </span>
+  </figcaption>
+</figure>

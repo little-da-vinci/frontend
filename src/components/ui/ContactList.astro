@@ -1,0 +1,49 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+export interface ContactEntry {
+  icon: IconName;
+  label: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+}
+
+interface Props {
+  items: ContactEntry[];
+  light?: boolean;
+  class?: string;
+}
+
+const { items, light = false, class: className = '' } = Astro.props;
+---
+
+<ul class:list={['contact-list', light && 'light', className]}>
+  {
+    items.map((item) => (
+      <li>
+        {item.href ? (
+          <a href={item.href} rel={item.external ? 'noopener' : undefined}>
+            <span class="info__icon">
+              <Icon name={item.icon} />
+            </span>
+            <span>
+              <small>{item.label}</small>
+              <b>{item.value}</b>
+            </span>
+          </a>
+        ) : (
+          <span class="contact-item">
+            <span class="info__icon">
+              <Icon name={item.icon} />
+            </span>
+            <span>
+              <small>{item.label}</small>
+              <b>{item.value}</b>
+            </span>
+          </span>
+        )}
+      </li>
+    ))
+  }
+</ul>

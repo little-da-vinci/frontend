@@ -1,0 +1,60 @@
+---
+import { HERO_DATA } from '../../data/home';
+import Icon from '../ui/Icon.astro';
+---
+
+<section id="hero" class="stage" data-stage="Khởi hành" data-park="logo">
+  <div class="ldv-container hero">
+    <div class="hero__copy">
+      <p class="eyebrow">{HERO_DATA.eyebrow}</p>
+      <h1 class="hero__title--v2">
+        Không chỉ học công nghệ.{' '}
+        <span class="accent">
+          Học cách <span class="hl">khám phá</span> thế giới.
+        </span>
+      </h1>
+      <p class="lead">{HERO_DATA.lead}</p>
+
+      <ul class="chips chips--values" aria-label="Ba giá trị cốt lõi">
+        {HERO_DATA.values.map((value) => <li>{value}</li>)}
+      </ul>
+
+      <div class="actions">
+        <a class="btn btn--primary" href="#tran-tro" data-next>
+          {HERO_DATA.primaryCtaLabel} <span class="arrow" aria-hidden="true">↓</span>
+        </a>
+        <a class="btn btn--outline" href={HERO_DATA.secondaryCta.href}>
+          {HERO_DATA.secondaryCta.label}
+        </a>
+      </div>
+
+      <ul class="trust">
+        {
+          HERO_DATA.trust.map((item) => (
+            <li>
+              <Icon name={item.icon} />
+              <span>{item.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="hero__visual">
+      <figure class="hero__photo">
+        <img
+          src={HERO_DATA.photo.src}
+          width={HERO_DATA.photo.width}
+          height={HERO_DATA.photo.height}
+          alt={HERO_DATA.photo.alt}
+          fetchpriority="high"
+        />
+        {
+          HERO_DATA.tags.map((tag) => (
+            <span class={`tag tag--${tag.variant}`}>{tag.text}</span>
+          ))
+        }
+      </figure>
+    </div>
+  </div>
+</section>

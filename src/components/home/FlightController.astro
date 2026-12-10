@@ -1,0 +1,83 @@
+<script>
+  import type { FlightEngineHandle } from '../../lib/flight-engine';
+
+  type ConnectionNavigator = Navigator & { connection?: { saveData?: boolean } };
+
+  function startFlightController(): void {
+    const seatsEl = document.querySelector<HTMLElement>('[data-seats]');
+    let seatsLoaded = false;
+    let seatsObserver: IntersectionObserver | null = null;
+    const loadSeats = () => {
+      if (seatsLoaded || !seatsEl) return;
+      seatsLoaded = true;
+      seatsObserver?.disconnect();
+      seatsObserver = null;
+      void import('../../lib/cabin-seats').then((m) => m.initCabinSeats());
+    };
+
+    if (seatsEl) {
+      if ('IntersectionObserver' in window) {
+        seatsObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) loadSeats();
+          },
+          { rootMargin: '200px' },
+        );
+        seatsObserver.observe(seatsEl);
+      } else {
+        loadSeats();
+      }
+    }
+
+    const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const shouldBootFlight = (): boolean => {
+      const saveData = Boolean((navigator as ConnectionNavigator).connection?.saveData);
+      return !reduceMQ.matches && !saveData;
+    };
+
+    let handle: FlightEngineHandle | null = null;
+    let booting = false;
+
+    function destroyFlight(): void {
+      handle?.destroy();
+      handle = null;
+    }
+
+    function bootFlight(): void {
+      if (booting || handle || !shouldBootFlight()) return;
+      booting = true;
+
+      void import('../../lib/flight-engine')
+        .then((m) => m.initFlightEngine())
+        .then((created) => {
+          booting = false;
+          if (!created) return;
+          if (!shouldBootFlight() || handle) {
+            created.destroy();
+            return;
+          }
+          handle = created;
+        })
+        .catch(() => {
+          booting = false;
+        });
+    }
+
+    function syncEligibility(): void {
+      if (!shouldBootFlight()) {
+        destroyFlight();
+      } else if (!handle && !booting) {
+        bootFlight();
+      }
+    }
+
+    reduceMQ.addEventListener?.('change', syncEligibility);
+    bootFlight();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startFlightController, { once: true });
+  } else {
+    startFlightController();
+  }
+</script>
