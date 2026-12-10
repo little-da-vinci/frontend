@@ -36,12 +36,10 @@ export function initHeaderMenu(): void {
     if (target?.closest('a')) closeMenu();
   });
 
-  if (!document.querySelector('[data-stage]')) {
-    const header = document.querySelector<HTMLElement>('.site-header');
-    const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
 
 export function initFooterYear(): void {
