@@ -21,10 +21,13 @@ export function initHeaderMenu(): void {
   if (!menuBtn || !navlinks || menuBtn.dataset.bound === 'true') return;
   menuBtn.dataset.bound = 'true';
 
+  const header = document.querySelector<HTMLElement>('.site-header');
+
   menuBtn.addEventListener('click', () => {
     const open = navlinks.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('menu-open', open);
+    if (open) header?.classList.remove('is-hidden');
   });
 
   document.addEventListener('keydown', (e) => {
@@ -36,10 +39,34 @@ export function initHeaderMenu(): void {
     if (target?.closest('a')) closeMenu();
   });
 
-  const header = document.querySelector<HTMLElement>('.site-header');
-  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  header?.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+
+  let lastY = Math.max(0, window.scrollY);
+  let raf = 0;
+  const updateHeader = () => {
+    raf = 0;
+    if (!header) return;
+    const y = Math.max(0, window.scrollY);
+    const dy = y - lastY;
+    lastY = y;
+    header.classList.toggle('is-scrolled', y > 8);
+    if (y <= 16 || document.body.classList.contains('menu-open')) {
+      header.classList.remove('is-hidden');
+    } else if (dy > 6 && y > 64) {
+      header.classList.add('is-hidden');
+    } else if (dy < -6) {
+      header.classList.remove('is-hidden');
+    }
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!raf) raf = requestAnimationFrame(updateHeader);
+    },
+    { passive: true },
+  );
+  updateHeader();
 }
 
 export function initFooterYear(): void {
