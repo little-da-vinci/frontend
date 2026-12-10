@@ -2,6 +2,7 @@
   import type { FlightEngineHandle } from '../../lib/flight-engine';
 
   type ConnectionNavigator = Navigator & { connection?: { saveData?: boolean } };
+  type FlightVariant = 'full' | 'lite';
 
   function startFlightController(): void {
     const seatsEl = document.querySelector<HTMLElement>('[data-seats]');
@@ -31,12 +32,16 @@
 
     const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
     const desktopMQ = window.matchMedia('(min-width: 768px)');
-    const shouldBootFlight = () => {
+
+    // null = no plane at all (reduced motion / Save-Data); 'full' = desktop engine; 'lite' = mobile flight.
+    const wantedVariant = (): FlightVariant | null => {
       const saveData = Boolean((navigator as ConnectionNavigator).connection?.saveData);
-      return !reduceMQ.matches && desktopMQ.matches && !saveData;
+      if (reduceMQ.matches || saveData) return null;
+      return desktopMQ.matches ? 'full' : 'lite';
     };
 
     let handle: FlightEngineHandle | null = null;
+    let handleVariant: FlightVariant | null = null;
     let booting = false;
     let userInteracted = false;
     let idleId = 0;
@@ -58,16 +63,35 @@
       }
     }
 
+    function destroyFlight(): void {
+      handle?.destroy();
+      handle = null;
+      handleVariant = null;
+    }
+
     function bootFlight(): void {
       cancelPendingFlight();
-      if (booting || handle || !shouldBootFlight()) return;
+      const variant = wantedVariant();
+      if (booting || handle || !variant) return;
       booting = true;
-      loadSeats();
-      void import('../../lib/flight-engine')
-        .then((m) => {
+      if (variant === 'full') loadSeats();
+
+      const interactive = userInteracted;
+      const load =
+        variant === 'full'
+          ? import('../../lib/flight-engine').then((m) => m.initFlightEngine({ interactive }))
+          : import('../../lib/flight-mobile').then((m) => m.initFlightMobile({ interactive }));
+
+      void load
+        .then((created) => {
           booting = false;
-          if (!shouldBootFlight() || handle) return;
-          handle = m.initFlightEngine({ interactive: userInteracted });
+          if (!created) return;
+          if (wantedVariant() !== variant || handle) {
+            created.destroy();
+            return;
+          }
+          handle = created;
+          handleVariant = variant;
         })
         .catch(() => {
           booting = false;
@@ -75,7 +99,7 @@
     }
 
     function scheduleFlight(): void {
-      if (booting || handle || !shouldBootFlight()) return;
+      if (booting || handle || !wantedVariant()) return;
       cancelPendingFlight();
 
       interactAC = new AbortController();
@@ -105,10 +129,10 @@
     }
 
     function syncEligibility(): void {
-      if (!shouldBootFlight()) {
+      const variant = wantedVariant();
+      if (handle && handleVariant !== variant) destroyFlight();
+      if (!variant) {
         cancelPendingFlight();
-        handle?.destroy();
-        handle = null;
       } else if (!handle && !booting) {
         bootFlight();
       }
@@ -117,7 +141,7 @@
     reduceMQ.addEventListener?.('change', syncEligibility);
     desktopMQ.addEventListener?.('change', syncEligibility);
 
-    if (shouldBootFlight()) {
+    if (wantedVariant()) {
       scheduleFlight();
     }
   }

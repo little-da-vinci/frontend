@@ -1,4 +1,5 @@
 import { closeMenu } from './site-ui';
+import { PLANE_SVG } from './plane-svg';
 
 export type ParkKind = 'logo' | 'tr' | 'tl' | 'cabin' | 'runway';
 export type FlightMode = 'parked' | 'takeoff' | 'wait' | 'landing' | 'zoomin' | 'reveal' | 'zoomout';
@@ -114,9 +115,6 @@ const ZOOMOUT_MS = 700;
 const ZLAND_MS = 1600;
 const SETTLE_MS = 140;
 const ZOOM_MAX = 15;
-
-const PLANE_SVG =
-  '<svg viewBox="2 2 198 116"><path d="M160 94 C136 64 88 20 14 12 Q27.4 19.7 26 35 Q41.2 40.1 43 56 Q57.9 58.4 62 73 Q77.2 72.5 84 86 Q96.6 83.6 104 94 L130 98 Z" fill="#CAF200" stroke="#17112D" stroke-width="1.6" stroke-linejoin="round"/><path d="M20.6 12.8 L26 35 M55.3 20.7 L43 56 M87.2 34.0 L62 73 M112.8 49.6 L84 86 M133.0 65.6 L104 94 M150.4 94.5 L126.9 70.6 L93.3 46.1 L50.3 26.7 L30.4 21.4" stroke="#17112D" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".85"/><path d="M22 97 L10 70 Q10 67 14 67 L22 67 L54 91 Z" fill="#CAF200" stroke="#17112D" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 97 C32 92 48 90 66 90 L158 90 C176 90 190 95 196 102 C190 109 176 113 158 113 L72 113 C52 113 34 108 20 101 Z" fill="#fff" stroke="#17112D" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 104.5 C60 107 120 106.5 192 104.6 L191 107 C120 109 60 109.5 33 107 Z" fill="#CAF200"/><path d="M30 101 L8 106 Q6 108 9 108 L22 108 L50 104 Z" fill="#CAF200" stroke="#17112D" stroke-width="1.6" stroke-linejoin="round"/><g fill="#17112D"><rect x="74" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="83" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="92" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="101" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="110" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="119" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="128" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="137" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="146" y="96.5" width="5" height="6.5" rx="2.5"/><rect x="62" y="95" width="6" height="12" rx="2"/><path d="M170 95.5 Q181 96 188 100.5 L173 100.5 Q169 98 170 95.5Z"/></g></svg>';
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));

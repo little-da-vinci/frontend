@@ -469,8 +469,62 @@
     }
   }
 
-  .menu-open .plane {
+  .menu-open .plane,
+  .menu-open .plane-lite--fixed {
     visibility: hidden;
+  }
+
+  /* Mobile-lite plane: parked inside the landing pad ring so it scrolls with the page (< 768px only). */
+  .plane-lite {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .plane-lite--fixed {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 55;
+  }
+
+  .plane-lite__body,
+  .plane-lite__shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .plane-lite__body {
+    width: 72px;
+    height: 43px;
+    transform-origin: 56% 84%;
+    transform: translate(-56%, -84%) scaleX(var(--face, 1));
+  }
+
+  .plane-lite__body svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    transform-origin: 56% 84%;
+  }
+
+  .plane-lite__shadow {
+    width: 58px;
+    height: 15px;
+    border-radius: 50%;
+    transform: translate(-50%, calc(-50% + 8px));
+    background: radial-gradient(
+      ellipse at center,
+      rgba(23, 17, 45, 0.32) 0%,
+      rgba(23, 17, 45, 0.14) 48%,
+      transparent 72%
+    );
   }
 
   .zoomveil {
@@ -1418,6 +1472,7 @@
   }
 
   .plane,
+  .plane-lite,
   .rail,
   .zoomveil {
     display: none !important;
