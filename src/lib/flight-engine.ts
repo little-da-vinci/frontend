@@ -140,7 +140,8 @@ function bezD(P: [Point, Point, Point, Point], t: number): Point {
   };
 }
 
-const tiltOf = (d: Point): number => clamp(((Math.atan2(d.y, Math.abs(d.x) + 1e-3) * 180) / Math.PI) * 0.55, -20, 20);
+const tiltOf = (d: Point): number =>
+  clamp(((Math.atan2(d.y, Math.abs(d.x) + 1e-3) * 180) / Math.PI) * 0.55, -20, 20);
 
 export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineHandle | null {
   const root = document.documentElement;
@@ -357,6 +358,22 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
     navTarget = null;
     navUntil = 0;
   };
+  const isZoomPhase = (): boolean => F.mode === 'zoomin' || F.mode === 'zoomout' || F.mode === 'reveal';
+  const topOf = (i: number): number => Math.min(G!.tops[i], document.documentElement.scrollHeight - G!.vh);
+
+  function seenOrigin(minVis: number): FromOrigin {
+    const seen = Boolean(F.pos && F.pos.vis > minVis);
+    const src = seen && F.pos ? F.pos : visibleSpot();
+    return { x: src.x, y: src.y, kind: seen ? 'seen' : 'spot' };
+  }
+
+  function findHashTarget(raw: string): { id: string; target: HTMLElement; idx: number } | null {
+    const id = decodeURIComponent(raw);
+    if (!id) return null;
+    const target = document.getElementById(id);
+    if (!target) return null;
+    return { id, target, idx: sections.findIndex((s) => s === target || s.contains(target)) };
+  }
 
   function scheduleWobble(first: boolean): void {
     window.clearTimeout(wobbleTimer);
@@ -388,8 +405,7 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
   }
 
   function jumpTo(i: number): void {
-    const top = Math.min(G!.tops[i], document.documentElement.scrollHeight - G!.vh);
-    window.scrollTo({ top, behavior: 'instant' });
+    window.scrollTo({ top: topOf(i), behavior: 'instant' });
   }
 
   function startLoop(): void {
@@ -422,7 +438,7 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
       return;
     }
     if (k === F.target) return;
-    if (F.mode === 'zoomin' || F.mode === 'zoomout' || F.mode === 'reveal') return;
+    if (isZoomPhase()) return;
 
     const now = performance.now();
     window.clearTimeout(wobbleTimer);
@@ -458,9 +474,7 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
         (F.mode === 'parked' && !F.away && prev !== 'logo' && F.pos && F.pos.vis > 0.1) ||
         F.mode === 'landing'
       ) {
-        const seen = Boolean(F.pos && F.pos.vis > 0.1);
-        const src = seen && F.pos ? F.pos : visibleSpot();
-        F.from = { x: src.x, y: src.y, kind: seen ? 'seen' : 'spot' };
+        F.from = seenOrigin(0.1);
         F.sy0 = window.scrollY;
         F.exitSide = prev === 'tl' ? 'right' : 'left';
         F.mode = 'takeoff';
@@ -506,15 +520,10 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
       F.away = false;
       F.mode = 'wait';
     } else if (F.mode === 'parked' || F.mode === 'landing') {
-      let from: FromOrigin;
-      if (F.mode === 'parked' && prev === 'logo') {
-        from = { x: G!.logo.x, y: G!.logo.y, fixed: true, kind: 'logo' };
-      } else {
-        const seen = Boolean(F.pos && F.pos.vis > 0.5);
-        const src = seen && F.pos ? F.pos : visibleSpot();
-        from = { x: src.x, y: src.y, kind: seen ? 'seen' : 'spot' };
-      }
-      F.from = from;
+      F.from =
+        F.mode === 'parked' && prev === 'logo'
+          ? { x: G!.logo.x, y: G!.logo.y, fixed: true, kind: 'logo' }
+          : seenOrigin(0.5);
       F.sy0 = window.scrollY;
       F.exitSide = EXIT_SIDE[next] || 'left';
       F.mode = 'takeoff';
@@ -544,9 +553,13 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
     const sc = (1 + alt * 0.14) * zoom;
     plane!.style.opacity = String(vis);
     plane!.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    planeBody.style.transform = `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) rotate(${tilt.toFixed(2)}deg) scale(${sc})`;
+    planeBody.style.transform =
+      `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) ` +
+      `rotate(${tilt.toFixed(2)}deg) scale(${sc})`;
     const so = 6 + alt * (small ? 22 : 36);
-    planeShadow.style.transform = `translate(-50%, calc(-50% + ${so}px)) scaleX(${fs.toFixed(3)}) rotate(${(tilt * 0.4).toFixed(2)}deg) scale(${(1 - alt * 0.18) * zoom})`;
+    planeShadow.style.transform =
+      `translate(-50%, calc(-50% + ${so}px)) scaleX(${fs.toFixed(3)}) ` +
+      `rotate(${(tilt * 0.4).toFixed(2)}deg) scale(${(1 - alt * 0.18) * zoom})`;
     planeShadow.style.opacity = String(zoom > 1.6 ? 0 : Number((1 - alt * 0.55).toFixed(3)));
     plane!.classList.toggle('is-flying', F.mode !== 'parked');
   }
@@ -630,6 +643,7 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
       if (t >= 1) {
         jumpTo(F.target);
         setActive(F.target);
+        clearNav();
         root.classList.add('cabin-arrive');
         window.clearTimeout(cabinArriveTimer);
         cabinArriveTimer = window.setTimeout(() => {
@@ -660,6 +674,7 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
       if (t >= 1) {
         jumpTo(F.target);
         setActive(F.target);
+        clearNav();
         root.classList.remove('cabin-leave');
         F.mode = 'landing';
         F.t0 = tNow;
@@ -700,7 +715,7 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
           zoom = 1 + 7 * Math.pow(1 - e, 2.2);
           F.veil = 1 - clamp(t / 0.5, 0, 1);
         } else {
-          const side = type === 'cabin' ? 'left' : ENTRY_SIDE[type] || 'left';
+          const side = type === 'cabin' ? 'left' : ENTRY_SIDE[type];
           const P = landingPath(E, type, side);
           const e = type === 'runway' ? easeOut(t) : easeInOut(t);
           pos = bez(P, e);
@@ -783,10 +798,11 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
 
   function goTo(i: number, opts: GoToOptions = {}): void {
     if (!G) layout();
-    markInteractive();
     i = clamp(i, 0, N - 1);
-    const top = Math.min(G!.tops[i], document.documentElement.scrollHeight - G!.vh);
+    const top = topOf(i);
     const smooth = !reduce() && opts.smooth !== false;
+    if (smooth && isZoomPhase()) return;
+    markInteractive();
     const kindFrom = parkOf(F.target);
     const kindTo = parkOf(i);
     const zoomy = smooth && i !== F.target && (kindTo === 'cabin' || kindFrom === 'cabin');
@@ -801,8 +817,9 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
     };
 
     if (zoomy) {
+      const zoomMs = kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS;
       navTarget = i;
-      navUntil = performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 200;
+      navUntil = performance.now() + zoomMs + 200;
       fly(i, { source: 'nav' });
       focusIt();
       return;
@@ -824,7 +841,10 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
     }
 
     navTarget = i !== activeIndex ? i : null;
-    navUntil = navTarget !== null ? performance.now() + 1500 : 0;
+    navUntil =
+      navTarget !== null
+        ? performance.now() + clamp(1500 + Math.abs(top - window.scrollY) * 0.25, 1500, 3000)
+        : 0;
     if (i !== F.target) fly(i, { source: 'nav' });
     window.scrollTo({ top, behavior: 'smooth' });
     focusIt();
@@ -843,11 +863,9 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
       const a = targetEl?.closest<HTMLAnchorElement>('a[href^="#"]');
       if (!a) return;
       const rawHref = a.getAttribute('href') || '';
-      const id = decodeURIComponent(rawHref.slice(1));
-      if (!id) return;
-      const target = document.getElementById(id);
-      if (!target) return;
-      const idx = sections.findIndex((s) => s === target || s.contains(target));
+      const found = findHashTarget(rawHref.slice(1));
+      if (!found) return;
+      const { id, target, idx } = found;
       closeMenu();
       if (idx === -1) return;
       ev.preventDefault();
@@ -917,15 +935,14 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
       setActive(nextIdx);
       fly(nextIdx, { source: 'scroll' });
     },
-    { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
+    { rootMargin: '-35% 0px -35% 0px', threshold: 0 },
   );
 
   window.addEventListener('scroll', onScroll, { passive: true, signal });
   window.addEventListener(
     'scrollend',
     () => {
-      if (destroyed) return;
-      if (navTarget === null || F.mode === 'zoomin' || F.mode === 'zoomout' || F.mode === 'reveal') return;
+      if (destroyed || navTarget === null || F.mode === 'zoomin' || F.mode === 'zoomout') return;
       clearNav();
       const settled = activeFromObserver();
       if (settled !== -1) {
@@ -971,12 +988,10 @@ export function initFlightEngine(options: FlightInitOptions = {}): FlightEngineH
   layout();
   let startIdx = viewIndex(window.scrollY);
   if (location.hash && !options.interactive && window.scrollY < 4) {
-    const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const idx = t ? sections.findIndex((s) => s === t || s.contains(t)) : -1;
-    if (idx > 0) {
-      const top = Math.min(G!.tops[idx], document.documentElement.scrollHeight - G!.vh);
-      window.scrollTo({ top, behavior: 'instant' });
-      startIdx = idx;
+    const found = findHashTarget(location.hash.slice(1));
+    if (found && found.idx > 0) {
+      window.scrollTo({ top: topOf(found.idx), behavior: 'instant' });
+      startIdx = found.idx;
     }
   }
 
