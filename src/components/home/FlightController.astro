@@ -1,15 +1,129 @@
 <script>
-  import { initFlightEngine } from '../../lib/flight-engine';
-  import { initCabinSeats } from '../../lib/cabin-seats';
+  import type { FlightEngineHandle } from '../../lib/flight-engine';
 
-  function bootHomeFlight() {
-    initFlightEngine();
-    initCabinSeats();
+  type ConnectionNavigator = Navigator & { connection?: { saveData?: boolean } };
+
+  function startFlightController(): void {
+    const seatsEl = document.querySelector<HTMLElement>('[data-seats]');
+    if (seatsEl) {
+      let seatsLoaded = false;
+      const loadSeats = () => {
+        if (seatsLoaded) return;
+        seatsLoaded = true;
+        void import('../../lib/cabin-seats').then((m) => m.initCabinSeats());
+      };
+
+      if ('IntersectionObserver' in window) {
+        const seatsObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              seatsObserver.disconnect();
+              loadSeats();
+            }
+          },
+          { rootMargin: '200px' },
+        );
+        seatsObserver.observe(seatsEl);
+      } else {
+        loadSeats();
+      }
+    }
+
+    const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const desktopMQ = window.matchMedia('(min-width: 768px)');
+    const shouldBootFlight = () => {
+      const saveData = Boolean((navigator as ConnectionNavigator).connection?.saveData);
+      return !reduceMQ.matches && desktopMQ.matches && !saveData;
+    };
+
+    let handle: FlightEngineHandle | null = null;
+    let booting = false;
+    let userInteracted = false;
+    let idleId = 0;
+    let fallbackTimer = 0;
+    let interactAC: AbortController | null = null;
+
+    function cancelPendingFlight(): void {
+      if (idleId && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId);
+        idleId = 0;
+      }
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = 0;
+      }
+      if (interactAC) {
+        interactAC.abort();
+        interactAC = null;
+      }
+    }
+
+    function bootFlight(): void {
+      cancelPendingFlight();
+      if (booting || handle || !shouldBootFlight()) return;
+      booting = true;
+      void import('../../lib/flight-engine')
+        .then((m) => {
+          booting = false;
+          if (!shouldBootFlight() || handle) return;
+          handle = m.initFlightEngine({ interactive: userInteracted });
+        })
+        .catch(() => {
+          booting = false;
+        });
+    }
+
+    function scheduleFlight(): void {
+      if (booting || handle || !shouldBootFlight()) return;
+      cancelPendingFlight();
+
+      interactAC = new AbortController();
+      const { signal } = interactAC;
+      const onInteract = () => {
+        userInteracted = true;
+        bootFlight();
+      };
+      window.addEventListener('scroll', onInteract, { once: true, passive: true, signal });
+      window.addEventListener('pointerdown', onInteract, { once: true, passive: true, signal });
+      window.addEventListener('keydown', onInteract, { once: true, passive: true, signal });
+
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(
+          () => {
+            idleId = 0;
+            bootFlight();
+          },
+          { timeout: 800 },
+        );
+      } else {
+        fallbackTimer = window.setTimeout(() => {
+          fallbackTimer = 0;
+          bootFlight();
+        }, 250);
+      }
+    }
+
+    function syncEligibility(): void {
+      if (!shouldBootFlight()) {
+        cancelPendingFlight();
+        handle?.destroy();
+        handle = null;
+      } else if (!handle && !booting) {
+        bootFlight();
+      }
+    }
+
+    reduceMQ.addEventListener?.('change', syncEligibility);
+    desktopMQ.addEventListener?.('change', syncEligibility);
+
+    if (shouldBootFlight()) {
+      scheduleFlight();
+    }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootHomeFlight);
+    document.addEventListener('DOMContentLoaded', startFlightController, { once: true });
   } else {
-    bootHomeFlight();
+    startFlightController();
   }
 </script>
