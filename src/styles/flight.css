@@ -1,6 +1,10 @@
 /* Homepage 7-stage flight experience, fuselage cabin, conveyor suitcases, and runway */
 
 @layer components {
+  html.snap.flight-ready {
+    scroll-snap-type: none;
+  }
+
   .stage {
     position: relative;
     min-height: calc(100svh - var(--header));
