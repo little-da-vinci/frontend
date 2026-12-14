@@ -1,5 +1,14 @@
+keys:
+  # Local developer key (generated at ~/.config/sops/age/keys.txt)
+  - &dev_primary age1uq9c9hvvjgq7wu4dydpr2vxhvtayq8samp20nkrukxv60q0xq9gs5kjggv
+
 creation_rules:
+  - path_regex: ^secrets\.dev\.enc\.ya?ml$
+    key_groups:
+      - age:
+          - *dev_primary
+
   - path_regex: .*\.enc\.ya?ml$
-    # Replace with your age public recipient key (generated via: age-keygen -o key.txt)
-    # e.g.: age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p
-    age: "age1placeholderyourkeyhere0000000000000000000000000000000000000000"
+    key_groups:
+      - age:
+          - *dev_primary
