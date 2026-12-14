@@ -1,27 +1,28 @@
 ---
-import { RUNWAY_PATHS } from '../../data/home';
+import { RUNWAY_HOME_DATA, RUNWAY_PATHS } from '../../data/home';
 import SectionHead from '../ui/SectionHead.astro';
 ---
 
 <section id="bai-dap" class="stage stage--navy stage--runway on-dark" data-stage="Bãi đáp" data-park="runway">
   <div class="ldv-container">
-    <SectionHead
-      eyebrow="Hạ cánh, và một hành trình mới bắt đầu"
-      lead="Little Da Vinci là một dự án còn non trẻ. Chúng tôi tin rằng đồng hành cùng những người chung hệ giá trị là cách tạo ra những bước đi bền vững ngay từ đầu."
-    >
-      Cùng mở ra <span class="accent">không gian khám phá</span> cho trẻ.
+    <SectionHead eyebrow={RUNWAY_HOME_DATA.eyebrow} lead={RUNWAY_HOME_DATA.lead}>
+      Chặng bay tiếp theo cần thêm <span class="accent">những người đồng hành.</span>
     </SectionHead>
 
-    <div class="grid-3 paths-3">
+    <div class="grid-2 paths-2">
       {
         RUNWAY_PATHS.map((item) => (
           <article class:list={['path', item.variant === 'lime' && 'path--lime']}>
             <span class="path__tag">{item.tag}</span>
             <h3>{item.title}</h3>
             <p>{item.description}</p>
-            <a href={item.href} class={`btn btn--${item.ctaVariant}`}>
-              {item.ctaLabel} <span class="arrow" aria-hidden="true">→</span>
-            </a>
+            <div class="actions">
+              {item.actions.map((action) => (
+                <a href={action.href} class={`btn btn--${action.variant}`}>
+                  {action.label} <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
           </article>
         ))
       }
