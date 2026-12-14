@@ -10,18 +10,25 @@ import InfoCard from '../ui/InfoCard.astro';
   <div class="ldv-container">
     <LandingPad label="Điểm đáp 03" align="left" />
 
-    <SectionHead eyebrow={METHOD_HOME_DATA.eyebrow} lead={METHOD_HOME_DATA.lead}>
-      Ba giá trị cốt lõi, <span class="accent">một vòng tuần hoàn.</span>
+    <SectionHead eyebrow={METHOD_HOME_DATA.eyebrow}>
+      Không dạy để trẻ chỉ biết làm theo. <span class="accent">Dạy để trẻ biết tự khám phá.</span>
     </SectionHead>
 
-    <ValueCycle items={METHOD_HOME_DATA.cycleItems} loopCaption={METHOD_HOME_DATA.loopCaption} />
+    <div class="method-block">
+      <h3 class="method-block__label">{METHOD_HOME_DATA.principlesLabel}</h3>
+      <div class="grid-4 mt-s3">
+        {
+          METHOD_HOME_DATA.principles.map((item) => (
+            <InfoCard title={item.title} description={item.description} flat />
+          ))
+        }
+      </div>
+    </div>
 
-    <div class="grid-3 mt-s5">
-      {
-        METHOD_HOME_DATA.highlights.map((item) => (
-          <InfoCard title={item.title} description={item.description} flat />
-        ))
-      }
+    <div class="method-block mt-s6">
+      <h3 class="method-block__label">{METHOD_HOME_DATA.valuesLabel}</h3>
+      <p class="lead mt-s2 mb-s4">{METHOD_HOME_DATA.valuesLead}</p>
+      <ValueCycle items={METHOD_HOME_DATA.cycleItems} loopCaption={METHOD_HOME_DATA.loopCaption} />
     </div>
 
     <a class="link-more" href={METHOD_HOME_DATA.moreLink.href}>

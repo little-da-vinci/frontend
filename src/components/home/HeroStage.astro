@@ -15,7 +15,7 @@ import Icon from '../ui/Icon.astro';
       </h1>
       <p class="lead">{HERO_DATA.lead}</p>
 
-      <ul class="chips chips--values" aria-label="Ba giá trị cốt lõi">
+      <ul class="chips chips--values" aria-label="Từ khóa nổi bật">
         {HERO_DATA.values.map((value) => <li>{value}</li>)}
       </ul>
 
@@ -28,7 +28,7 @@ import Icon from '../ui/Icon.astro';
         </a>
       </div>
 
-      <ul class="trust">
+      <ul class:list={['trust', HERO_DATA.trust.length === 1 && 'trust--single']}>
         {
           HERO_DATA.trust.map((item) => (
             <li>

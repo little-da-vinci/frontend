@@ -27,6 +27,30 @@ export const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
+// Bản nháp gửi phụ huynh/học viên duyệt (S6.3) — chỉ hiển thị khi đã sửa và đồng ý đứng tên
+export const HOMEPAGE_TESTIMONIAL_DRAFTS: Testimonial[] = [
+  {
+    quote:
+      'Tối nào học về bé cũng khoe với mẹ trò kéo búa bao do bé tự lập trình trên bảng mạch. Điều mình thích nhất là con không chỉ làm theo, mà còn về hỏi vì sao bảng mạch lại biết mình đang lắc tay.',
+    avatar: 'PH',
+    author: 'Phụ huynh bé [tên]',
+    meta: 'Lớp Micro:bit',
+  },
+  {
+    quote: 'Con thích nhất buổi nhắn tin bằng sóng radio. Con với bạn gửi tin cho nhau qua hai bảng mạch, vui lắm!',
+    avatar: 'HV',
+    author: '[tên bé]',
+    meta: '[tuổi] tuổi',
+  },
+  {
+    quote:
+      'Buổi cuối con đứng lên giới thiệu sản phẩm của mình trước cả lớp. Lần đầu tiên mình thấy con tự tin trình bày như vậy.',
+    avatar: 'PH',
+    author: 'Phụ huynh bé [tên]',
+    meta: 'Lớp Micro:bit',
+  },
+];
+
 export const STUDENT_PRODUCTS: StudentProduct[] = [
   {
     id: 'maze',
