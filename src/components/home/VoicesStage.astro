@@ -1,6 +1,6 @@
 ---
 import { VOICES_HOME_DATA } from '../../data/home';
-import { TESTIMONIALS } from '../../data/voices';
+import { HOMEPAGE_TESTIMONIAL_DRAFTS } from '../../data/voices';
 import LandingPad from './LandingPad.astro';
 import SectionHead from '../ui/SectionHead.astro';
 import PlaceholderSlot from '../ui/PlaceholderSlot.astro';
@@ -11,11 +11,11 @@ import QuoteCard from '../ui/QuoteCard.astro';
   <div class="ldv-container">
     <LandingPad label="Điểm đáp 06" />
 
-    <SectionHead eyebrow={VOICES_HOME_DATA.eyebrow}>
+    <SectionHead eyebrow={VOICES_HOME_DATA.eyebrow} lead={VOICES_HOME_DATA.lead}>
       Cảm nhận và <span class="accent">khoảnh khắc lớp học.</span>
     </SectionHead>
 
-    <div class="voices">
+    <div class:list={['voices', !VOICES_HOME_DATA.showQuotes && 'voices--gallery-only']}>
       <div class="gallery gallery--home">
         <figure class="wide">
           <img
@@ -29,17 +29,15 @@ import QuoteCard from '../ui/QuoteCard.astro';
         {VOICES_HOME_DATA.photoSlots.map((slot) => <PlaceholderSlot label={slot} />)}
       </div>
 
-      <div class="quotes">
-        {
-          TESTIMONIALS.map((t) => (
-            <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
-          ))
-        }
-        <div class="partner-slot">
-          <b>{VOICES_HOME_DATA.partnerSlot.title}</b>
-          <span>{VOICES_HOME_DATA.partnerSlot.description}</span>
-        </div>
-      </div>
+      {
+        VOICES_HOME_DATA.showQuotes && (
+          <div class="quotes">
+            {HOMEPAGE_TESTIMONIAL_DRAFTS.map((t) => (
+              <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
+            ))}
+          </div>
+        )
+      }
     </div>
 
     <a class="link-more" href={VOICES_HOME_DATA.moreLink.href}>

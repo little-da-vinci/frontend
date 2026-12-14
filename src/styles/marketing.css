@@ -2159,14 +2159,24 @@
     margin-top: var(--s5);
   }
 
+  .paths-2 .path,
   .paths-3 .path {
     display: flex;
     flex-direction: column;
     padding: var(--s5);
   }
 
+  .paths-2 .path p,
   .paths-3 .path p {
     flex: 1;
+  }
+
+  .paths-2 .path .actions {
+    margin-top: var(--s5);
+  }
+
+  .paths-2 .path .actions .btn {
+    margin-top: 0;
   }
 
   body[data-page] .paths-3 .path h3 {

@@ -6,6 +6,7 @@ import MethodStage from '../components/home/MethodStage.astro';
 import CabinStage from '../components/home/CabinStage.astro';
 import RoadmapStage from '../components/home/RoadmapStage.astro';
 import VoicesStage from '../components/home/VoicesStage.astro';
+import CommunityStage from '../components/home/CommunityStage.astro';
 import RunwayStage from '../components/home/RunwayStage.astro';
 import FlightController from '../components/home/FlightController.astro';
 import '../styles/flight.css';
@@ -14,9 +15,10 @@ export const prerender = true;
 ---
 
 <SiteLayout
-  title="Little Da Vinci Tech Academy | Không chỉ học công nghệ, học cách khám phá thế giới"
-  description="Little Da Vinci là dự án giáo dục công nghệ nuôi dưỡng đam mê, sự tò mò và tính chủ động của trẻ. Cùng chúng tôi đồng hành xây dựng không gian khám phá cho thế hệ tiếp theo."
+  title="Little Da Vinci Tech Academy | Học cách khám phá thế giới"
+  description="Dự án giáo dục công nghệ nuôi dưỡng đam mê, tò mò và sự chủ động ở trẻ. Chúng tôi tìm kiếm những đơn vị và cá nhân chung hệ giá trị để cùng đồng hành."
   pageId="home"
+  activeNav="trang-chu"
   snap={true}
 >
   <HeroStage />
@@ -25,6 +27,7 @@ export const prerender = true;
   <CabinStage />
   <RoadmapStage />
   <VoicesStage />
+  <CommunityStage />
   <RunwayStage />
   <FlightController />
 </SiteLayout>

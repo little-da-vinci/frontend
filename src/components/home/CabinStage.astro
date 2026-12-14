@@ -1,4 +1,5 @@
 ---
+import { CABIN_HOME_DATA } from '../../data/home';
 import { ADVISORS, CABIN_BG_CLOUDS, CABIN_FORE_CLOUDS } from '../../data/mentors';
 import Icon from '../ui/Icon.astro';
 import CabinMentorSeat from './CabinMentorSeat.astro';
@@ -25,14 +26,11 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
 
   <div class="cabin__scene">
     <div class="ldv-container cabin__head">
-      <p class="eyebrow">Những người dẫn đường</p>
+      <p class="eyebrow">{CABIN_HOME_DATA.eyebrow}</p>
       <h2>
-        Mỗi hành trình cần <span class="accent">người dẫn đường.</span>
+        Mỗi hành trình cần <span class="accent">người đi trước.</span>
       </h2>
-      <p class="lead">
-        Cố vấn từ NUS, MIT, DBS, Bosch, cùng những người trẻ nhiệt huyết với giáo dục. Nhiều người trong chúng tôi đi
-        lên từ xuất phát điểm khó khăn, nhờ niềm đam mê tri thức.
-      </p>
+      <p class="lead">{CABIN_HOME_DATA.lead}</p>
     </div>
 
     <div class="hull">
@@ -59,9 +57,15 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
     </div>
 
     <div class="ldv-container cabin__foot">
-      <a class="link-more" href="/doi-ngu">
-        Gặp đội ngũ và những thành viên trẻ <span aria-hidden="true">→</span>
-      </a>
+      <p class="cabin__note">{CABIN_HOME_DATA.footNote}</p>
+      <div class="cabin__links">
+        <a class="link-more" href={CABIN_HOME_DATA.teamLink.href}>
+          {CABIN_HOME_DATA.teamLink.label} <span aria-hidden="true">→</span>
+        </a>
+        <a class="link-more" href={CABIN_HOME_DATA.connectLink.href}>
+          {CABIN_HOME_DATA.connectLink.label} <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </div>
 

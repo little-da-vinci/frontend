@@ -14,6 +14,11 @@ export interface Course {
   skills: string[];
 }
 
+export interface ToolSummary {
+  name: string;
+  description: string;
+}
+
 export interface TermSummary {
   term: TermNumber;
   numeral: string;
@@ -21,6 +26,7 @@ export interface TermSummary {
   title: string;
   suitcaseVariant: SuitcaseVariant;
   suitcaseOutcomes: string[];
+  toolSummaries: ToolSummary[];
   overviewDescription: string;
   tools: string[];
 }
@@ -63,8 +69,13 @@ export const TERM_SUMMARIES: TermSummary[] = [
       'Game đầu tiên bằng Scratch',
       'Đèn tự bật khi trời tối với micro:bit',
     ],
+    toolSummaries: [
+      { name: 'Minecraft', description: 'Xây thế giới bằng khối lệnh' },
+      { name: 'Scratch', description: 'Kéo thả tạo hoạt hình' },
+      { name: 'Micro:bit', description: 'Lập trình bảng mạch' },
+    ],
     overviewDescription: 'Làm quen tư duy lập trình qua trò chơi, kéo thả khối lệnh.',
-    tools: ['Minecraft', 'Scratch', 'micro:bit'],
+    tools: ['Minecraft', 'Scratch', 'Micro:bit'],
   },
   {
     term: 2,
@@ -77,8 +88,13 @@ export const TERM_SUMMARIES: TermSummary[] = [
       'Game arcade hoàn chỉnh',
       'Xe dò đường như xe tự lái',
     ],
+    toolSummaries: [
+      { name: 'Bloxels', description: 'Tự thiết kế màn chơi' },
+      { name: 'MakeCode Arcade', description: 'Lập trình game cổ điển' },
+      { name: 'Micro:bit Car', description: 'Lập trình xe robot' },
+    ],
     overviewDescription: 'Tự thiết kế game hoàn chỉnh, lập trình xe chạy bằng cảm biến.',
-    tools: ['Bloxels', 'MakeCode Arcade', 'micro:bit Car'],
+    tools: ['Bloxels', 'MakeCode Arcade', 'Micro:bit Car'],
   },
   {
     term: 3,
@@ -90,6 +106,11 @@ export const TERM_SUMMARIES: TermSummary[] = [
       'Thế giới 3D có luật riêng',
       'Ứng dụng chạy trên điện thoại',
       'Mô hình 3D và mạch điện',
+    ],
+    toolSummaries: [
+      { name: 'Kodu', description: 'Dựng thế giới game 3D' },
+      { name: 'AppShed', description: 'Tạo ứng dụng di động' },
+      { name: 'TinkerCAD', description: 'Thiết kế mô hình 3D' },
     ],
     overviewDescription: 'Thế giới 3D, ứng dụng di động, mô hình 3D và mạch điện.',
     tools: ['Kodu', 'AppShed', 'TinkerCAD'],
@@ -104,6 +125,11 @@ export const TERM_SUMMARIES: TermSummary[] = [
       'Game 3D với công cụ chuyên nghiệp',
       'Code Python, ngôn ngữ của AI',
       'Robot vượt thử thách theo đội',
+    ],
+    toolSummaries: [
+      { name: 'Unity', description: 'Làm game chuyên nghiệp' },
+      { name: 'Python', description: 'Lập trình cho AI' },
+      { name: 'VEX IQ', description: 'Robot thi đấu' },
     ],
     overviewDescription: 'Công cụ chuyên nghiệp: Unity, Python và robot VEX IQ.',
     tools: ['Unity', 'Python', 'VEX IQ'],

@@ -1,5 +1,5 @@
 export interface NavItem {
-  id: 've-chung-toi' | 'phuong-phap' | 'doi-ngu' | 'khoa-hoc' | 'cam-nhan' | 'hop-tac';
+  id: 'trang-chu' | 've-chung-toi' | 'phuong-phap' | 'doi-ngu' | 'khoa-hoc' | 'cam-nhan' | 'hop-tac';
   label: string;
   href: string;
 }
@@ -19,7 +19,7 @@ export const SITE_CONTACT = {
   brandUpper: 'LITTLE DA VINCI TECH ACADEMY',
   brandName: 'Little Da Vinci',
   brandSub: 'Tech Academy',
-  tagline: 'Khơi gợi tò mò · Nuôi dưỡng tư duy chủ động · Cùng trẻ kiến tạo tương lai.',
+  tagline: 'Truyền lửa đam mê · Kích thích tò mò · Xây dựng thói quen chủ động.',
   phoneDisplay: '0337 399 579',
   phoneHref: 'tel:+84337399579',
   zaloDisplay: '0337 399 579',
@@ -31,6 +31,7 @@ export const SITE_CONTACT = {
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
+  { id: 'trang-chu', label: 'Trang chủ', href: '/' },
   { id: 've-chung-toi', label: 'Về chúng tôi', href: '/ve-chung-toi' },
   { id: 'phuong-phap', label: 'Phương pháp', href: '/phuong-phap' },
   { id: 'doi-ngu', label: 'Đội ngũ', href: '/doi-ngu' },

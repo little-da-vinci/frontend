@@ -1,0 +1,36 @@
+---
+import { COMMUNITY_HOME_DATA } from '../../data/home';
+import LandingPad from './LandingPad.astro';
+import SectionHead from '../ui/SectionHead.astro';
+---
+
+<section id="cong-dong" class="stage stage--soft stage--padleft" data-stage="Cộng đồng" data-park="tl">
+  <div class="ldv-container">
+    <LandingPad label="Điểm đáp 07" align="left" />
+
+    <SectionHead eyebrow={COMMUNITY_HOME_DATA.eyebrow} lead={COMMUNITY_HOME_DATA.lead}>
+      Cộng đồng khám phá <span class="accent">khoa học và công nghệ.</span>
+    </SectionHead>
+
+    <ol class="community-pillars grid-3">
+      {
+        COMMUNITY_HOME_DATA.pillars.map((pillar, idx) => (
+          <li>
+            <span class="community-pillars__num" aria-hidden="true">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <p>{pillar}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="honest mt-s6">{COMMUNITY_HOME_DATA.closing}</p>
+
+    <div class="actions">
+      <a class="btn btn--primary" href={COMMUNITY_HOME_DATA.cta.href}>
+        {COMMUNITY_HOME_DATA.cta.label} <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>

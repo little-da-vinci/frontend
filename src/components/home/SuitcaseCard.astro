@@ -24,7 +24,13 @@ const { summary, index } = Astro.props;
     </div>
     <h3>{summary.title}</h3>
     <ul class="case__outs">
-      {summary.suitcaseOutcomes.map((item) => <li>{item}</li>)}
+      {
+        summary.toolSummaries.map((tool) => (
+          <li>
+            <b>{tool.name}</b> – {tool.description}
+          </li>
+        ))
+      }
     </ul>
     <ul class="case__tools">
       {summary.tools.map((tool) => <li>{tool}</li>)}
