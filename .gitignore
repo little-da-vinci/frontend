@@ -19,6 +19,9 @@ pnpm-debug.log*
 !.env.example
 .dev.vars
 .dev.vars.*
+*.dec.yaml
+*.dec.yml
+secrets.*.tmp*
 keys.txt
 key.txt
 *.key

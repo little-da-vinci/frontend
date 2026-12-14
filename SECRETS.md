@@ -1,122 +1,97 @@
-# Secrets Management with Mozilla SOPS & age
+# Secrets Management with Mozilla SOPS & `age`
 
-This project uses [Mozilla SOPS](https://github.com/getsops/sops) with [`age`](https://github.com/FiloSottile/age) encryption to store and manage secrets securely in git via `secrets.enc.yaml`.
+This project stores local development secrets in [`secrets.dev.enc.yaml`](./secrets.dev.enc.yaml), encrypted with [Mozilla SOPS](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age).
+
+## How It Works (30-Second Mental Model)
+
+- **Public key (`age1...`)**: Safe to commit in [`.sops.yaml`](./.sops.yaml). Think of it as the padlock — SOPS uses it to encrypt values for your machine.
+- **Private key (`AGE-SECRET-KEY-1...`)**: Lives **only** on your machine at `~/.config/sops/age/keys.txt` (never in git). SOPS uses it to decrypt values in memory when you run `pnpm run dev` or edit secrets.
 
 ---
 
-## 1. Prerequisites (Install SOPS and age)
+## 1. Prerequisites (Install `sops` and `age`)
 
-### Windows
-```powershell
-winget install Mozilla.sops
-winget install FiloSottile.age
+### Linux (Ubuntu / Debian)
+`age` is in apt; install `sops` from the [getsops/sops releases](https://github.com/getsops/sops/releases):
+
+```bash
+sudo apt update && sudo apt install -y age
+
+SOPS_VERSION=3.10.2
+curl -fsSL -o /tmp/sops "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64"
+sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+rm -f /tmp/sops
 ```
-*(Or via Scoop: `scoop install sops age`)*
 
 ### macOS
 ```bash
 brew install sops age
 ```
 
-### Linux
-```bash
-# Ubuntu / Debian
-sudo apt install sops age
+### Windows
+```powershell
+winget install Mozilla.sops
+winget install FiloSottile.age
+# Or via Scoop: scoop install sops age
 ```
 
 ---
 
-## 2. Generate an age Key (One-Time Setup)
+## 2. Generate Your Personal `age` Key (One-Time Setup)
 
-Generate a new private key on your machine:
+Skip this if you already have a keypair at `~/.config/sops/age/keys.txt`.
 
 ```bash
-# Create sops config directory
 mkdir -p ~/.config/sops/age
-
-# Generate the key
+chmod 700 ~/.config/sops/age
 age-keygen -o ~/.config/sops/age/keys.txt
+chmod 600 ~/.config/sops/age/keys.txt
 ```
 
-Set the environment variable so SOPS knows where to find your key:
+Print your **public** key (starts with `age1...`):
 
-### Windows (PowerShell)
-```powershell
-[System.Environment]::SetEnvironmentVariable('SOPS_AGE_KEY_FILE', "$HOME\.config\sops\age\keys.txt", 'User')
-$env:SOPS_AGE_KEY_FILE = "$HOME\.config\sops\age\keys.txt"
+```bash
+age-keygen -y ~/.config/sops/age/keys.txt
 ```
 
-### macOS / Linux
-Add to your `~/.bashrc` or `~/.zshrc`:
+*(Never share or commit the `AGE-SECRET-KEY-1...` line inside `keys.txt`.)*
+
+On macOS/Linux/Windows, `pnpm run dev` automatically looks in `~/.config/sops/age/keys.txt` (plus the platform default `sops/age/keys.txt` path). You can also point to a custom location via `SOPS_AGE_KEY_FILE`:
+
 ```bash
 export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 ```
 
 ---
 
-## 3. Configure `.sops.yaml` with Your Public Key
+## 3. Sharing Access with a Teammate
 
-Open `~/.config/sops/age/keys.txt` to find your public key (starts with `public key: age1...`).
+1. Have your teammate generate a keypair and send you their **`age1...` public key**.
+2. Add it under `keys:` and `creation_rules:` in [`.sops.yaml`](./.sops.yaml).
+3. Re-encrypt existing files with the updated key list (done by someone who can already decrypt):
 
-Update [.sops.yaml](file:///d:/little-da-vinci/fe/.sops.yaml):
-
-```yaml
-creation_rules:
-  - path_regex: .*\.enc\.ya?ml$
-    age: "age1yourpublickey..."
+```bash
+sops updatekeys secrets.dev.enc.yaml
 ```
 
 ---
 
-## 4. Encrypting & Editing Secrets
+## 4. Day-to-Day Commands
 
-### Encrypt for the first time:
-```bash
-sops -e -i secrets.enc.yaml
-```
-
-### Edit secrets in-place anytime:
-```bash
-pnpm secrets:edit
-# or directly:
-sops secrets.enc.yaml
-```
-SOPS decrypts the file in your default editor and automatically re-encrypts it when saved and closed.
+| Command | What it does |
+| --- | --- |
+| `pnpm run dev` | Decrypts `secrets.dev.enc.yaml` into memory (zero disk files) and starts Astro + Cloudflare `workerd`. |
+| `pnpm run dev:plain` | Starts `astro dev` without SOPS (useful for editing static pages like `/` when no key is configured). |
+| `pnpm run secrets:edit` | Opens `secrets.dev.enc.yaml` decrypted in your `$EDITOR` and re-encrypts automatically on save. |
+| `pnpm run preview` | Runs `astro preview` against `dist/` with decrypted dev secrets injected into `workerd`. |
+| `pnpm run db:push` | Runs `drizzle-kit push` with `DATABASE_URL` decrypted in memory. |
+| `pnpm run secrets:verify` | Verifies `.sops.yaml` and checks that `secrets*.enc.yaml` files contain no plaintext values. |
+| `pnpm run secrets:decrypt` | Prints `.env`-formatted secrets to stdout if an external tool needs them. |
 
 ---
 
-## 5. Running with SOPS Secrets (Zero-File In-Memory Decryption)
+## 5. Important Rules & Gotchas
 
-### Option A: Run directly in memory (Recommended ⭐)
-No plaintext `.env` file is ever written to disk. SOPS decrypts directly into the process environment in-memory:
-
-```bash
-# Start dev server with decrypted environment variables
-pnpm dev:sops
-
-# Or run build with decrypted environment variables
-pnpm build:sops
-```
-
-*(Under the hood, this runs `sops exec-env secrets.enc.yaml "astro dev"`).*
-
----
-
-### Option B: Export to `.env` file on-demand
-If your IDE or tooling requires an explicit `.env` file:
-
-```bash
-pnpm secrets:decrypt > .env
-```
-*(Runs `sops -d --output-type dotenv secrets.enc.yaml` natively).*
-
----
-
-## 6. Initializing Better Auth Database Tables
-
-Once your self-hosted PostgreSQL database connection string is configured in `DATABASE_URL`:
-
-```bash
-# Push schema tables (user, session, account, verification) to Postgres
-pnpm db:push
-```
+- **Do not pass secrets into `pnpm run build`**: Server secrets are read at runtime via `astro:env/server` (`getSecret`) and `cloudflare:workers`, so `pnpm run build` produces a secret-free bundle in `dist/`.
+- **Avoid stale `.dev.vars` or `.env` files**: Wrangler gives `.dev.vars` priority over `process.env`. If a `.dev.vars` file exists in the repo root, remove it so SOPS values are not shadowed.
+- **Verify before committing**: Run `pnpm run secrets:verify` to ensure `secrets.dev.enc.yaml` is encrypted (`ENC[...]`) and no plaintext `.env` or `keys.txt` is tracked.

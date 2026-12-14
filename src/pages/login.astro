@@ -86,16 +86,16 @@ import UserProfile from './partials/user-profile.astro';
               SOPS Secrets Management
             </h4>
             <p class="text-xs text-slate-400">
-              Secrets are stored in <code class="text-indigo-300 bg-slate-950 px-1 py-0.5 rounded">secrets.enc.yaml</code> with encrypted values. Sync or edit them anytime with:
+              Secrets are stored in <code class="text-indigo-300 bg-slate-950 px-1 py-0.5 rounded">secrets.dev.enc.yaml</code> with encrypted values. Sync or edit them anytime with:
             </p>
             <div class="space-y-2 text-xs font-mono">
               <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 flex justify-between items-center">
-                <span>pnpm dev:sops</span>
-                <span class="text-[10px] text-slate-500 font-sans">sops exec-env (in-memory, 0 disk files)</span>
+                <span>pnpm run dev</span>
+                <span class="text-[10px] text-slate-500 font-sans">in-memory SOPS decrypt (0 disk files)</span>
               </div>
               <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 flex justify-between items-center">
-                <span>pnpm secrets:edit</span>
-                <span class="text-[10px] text-slate-500 font-sans">sops secrets.enc.yaml</span>
+                <span>pnpm run secrets:edit</span>
+                <span class="text-[10px] text-slate-500 font-sans">sops secrets.dev.enc.yaml</span>
               </div>
             </div>
           </div>

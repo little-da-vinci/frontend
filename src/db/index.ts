@@ -1,9 +1,10 @@
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
+import { getSecret } from 'astro:env/server';
 import * as schema from './schema';
 
 export function getDb(connectionString?: string) {
-  const url = connectionString || import.meta.env.DATABASE_URL || process.env.DATABASE_URL;
+  const url = connectionString || getSecret('DATABASE_URL') || process.env.DATABASE_URL;
   if (!url) {
     throw new Error('DATABASE_URL is not defined in environment');
   }
