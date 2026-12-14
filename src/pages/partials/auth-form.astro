@@ -6,138 +6,267 @@ const mode = url.searchParams.get('mode') || 'signin';
 const isSignUp = mode === 'signup';
 ---
 
-<div id="auth-form-container" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-  <!-- Tab switcher via HTMX -->
-  <div class="flex p-1 bg-slate-950/60 rounded-xl border border-slate-800/80 mb-6">
+<div
+  id="auth-form-container"
+  class="relative bg-brand-white border border-brand-line rounded-[24px] sm:rounded-[28px] p-6 sm:p-8 shadow-[8px_8px_0_var(--lime),var(--shadow-lg)] sm:shadow-[14px_14px_0_var(--lime),var(--shadow-lg)] overflow-hidden"
+>
+  <div
+    class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-violet via-brand-violet to-brand-lime"
+    aria-hidden="true"
+  >
+  </div>
+
+  <!-- Card Header -->
+  <div class="mb-6">
+    <span
+      class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 mb-3"
+    >
+      <span class="w-2 h-2 rounded-full bg-brand-lime ring-2 ring-brand-navy"></span>
+      {isSignUp ? 'Hành khách mới' : 'Chào mừng trở lại'}
+    </span>
+    <h2 class="text-2xl sm:text-[1.75rem] font-extrabold text-brand-navy tracking-tight leading-tight">
+      {isSignUp ? 'Tạo tài khoản Little Da Vinci' : 'Đăng nhập cổng học viên'}
+    </h2>
+    <p class="text-sm text-brand-muted mt-1.5">
+      {
+        isSignUp
+          ? 'Lưu giữ sản phẩm thực hành và theo dõi lộ trình 4 học kỳ của con.'
+          : 'Tiếp tục hành trình khám phá công nghệ cùng phụ huynh & mentor.'
+      }
+    </p>
+  </div>
+
+  <!-- HTMX Mode Switcher -->
+  <div
+    class="grid grid-cols-2 p-1.5 bg-brand-violet-50 rounded-pill border border-brand-violet-100 mb-6"
+    role="tablist"
+    aria-label="Chế độ xác thực"
+  >
     <button
+      type="button"
+      role="tab"
+      aria-selected={!isSignUp ? 'true' : 'false'}
       hx-get="/partials/auth-form?mode=signin"
       hx-target="#auth-form-container"
       hx-swap="outerHTML"
-      class={`flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
+      class:list={[
+        'py-2.5 px-4 text-xs sm:text-sm font-bold rounded-pill transition cursor-pointer',
         !isSignUp
-          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-          : 'text-slate-400 hover:text-slate-200'
-      }`}
+          ? 'bg-brand-violet text-white shadow-sm'
+          : 'text-brand-muted hover:text-brand-navy',
+      ]}
     >
-      Sign In
+      Đăng nhập
     </button>
     <button
+      type="button"
+      role="tab"
+      aria-selected={isSignUp ? 'true' : 'false'}
       hx-get="/partials/auth-form?mode=signup"
       hx-target="#auth-form-container"
       hx-swap="outerHTML"
-      class={`flex-1 py-2 text-xs font-semibold rounded-lg transition cursor-pointer ${
+      class:list={[
+        'py-2.5 px-4 text-xs sm:text-sm font-bold rounded-pill transition cursor-pointer',
         isSignUp
-          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-          : 'text-slate-400 hover:text-slate-200'
-      }`}
+          ? 'bg-brand-violet text-white shadow-sm'
+          : 'text-brand-muted hover:text-brand-navy',
+      ]}
     >
-      Create Account
+      Tạo tài khoản
     </button>
   </div>
 
-  <!-- Social OAuth Button -->
+  <!-- Google OAuth -->
   <div class="mb-5">
     <a
       href="/api/auth/sign-in/social?provider=google&callbackURL=/"
-      class="w-full flex items-center justify-center gap-3 py-2.5 px-4 bg-slate-800 hover:bg-slate-750 border border-slate-700/80 text-slate-200 rounded-xl text-sm font-medium transition hover:border-slate-600"
+      class="w-full min-h-[48px] flex items-center justify-center gap-3 py-2.5 px-4 bg-brand-white hover:bg-brand-violet-50/70 border-[1.5px] border-brand-input-border hover:border-brand-violet !text-brand-navy rounded-[12px] text-sm font-bold transition shadow-sm"
     >
-      <svg class="w-4 h-4" viewBox="0 0 24 24">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="#4285F4"
           d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-        />
+        ></path>
         <path
           fill="#34A853"
           d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-        />
+        ></path>
         <path
           fill="#FBBC05"
           d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-        />
+        ></path>
         <path
           fill="#EA4335"
           d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-        />
+        ></path>
       </svg>
-      <span>Continue with Google</span>
+      <span>Tiếp tục với Google</span>
     </a>
   </div>
 
+  <!-- Divider -->
   <div class="relative flex py-2 items-center mb-5">
-    <div class="flex-grow border-t border-slate-800"></div>
-    <span class="flex-shrink mx-4 text-xs uppercase tracking-wider text-slate-500 font-semibold">Or use email</span>
-    <div class="flex-grow border-t border-slate-800"></div>
+    <div class="flex-grow border-t border-brand-line"></div>
+    <span class="flex-shrink mx-4 text-[11px] uppercase tracking-[0.08em] text-brand-muted font-bold">
+      Hoặc dùng email
+    </span>
+    <div class="flex-grow border-t border-brand-line"></div>
   </div>
 
   <!-- Email & Password Form -->
-  <form id="auth-email-form" class="space-y-4">
-    {isSignUp && (
-      <div>
-        <label for="name" class="block text-xs font-medium text-slate-300 mb-1.5">Full Name</label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          placeholder="Ada Lovelace"
-          class="w-full px-3.5 py-2.5 bg-slate-950/70 border border-slate-800 rounded-xl text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition placeholder:text-slate-600"
-        />
-      </div>
-    )}
+  <form id="auth-email-form" class="space-y-4" novalidate>
+    {
+      isSignUp && (
+        <div class="field">
+          <label for="auth-name">Họ và tên</label>
+          <input
+            type="text"
+            id="auth-name"
+            name="name"
+            autocomplete="name"
+            required
+            placeholder="Ví dụ: Nguyễn Minh Anh"
+          />
+        </div>
+      )
+    }
 
-    <div>
-      <label for="email" class="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+    <div class="field">
+      <label for="auth-email">Địa chỉ email</label>
       <input
         type="email"
-        id="email"
+        id="auth-email"
         name="email"
+        autocomplete="email"
         required
-        placeholder="you@example.com"
-        class="w-full px-3.5 py-2.5 bg-slate-950/70 border border-slate-800 rounded-xl text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition placeholder:text-slate-600"
+        placeholder="phuhuynh@littledavinci.tech"
       />
     </div>
 
-    <div>
-      <label for="password" class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        required
-        placeholder="••••••••••••"
-        class="w-full px-3.5 py-2.5 bg-slate-950/70 border border-slate-800 rounded-xl text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition placeholder:text-slate-600"
-      />
+    <div class="field">
+      <label for="auth-password">Mật khẩu</label>
+      <div class="relative">
+        <input
+          type="password"
+          id="auth-password"
+          name="password"
+          autocomplete={isSignUp ? 'new-password' : 'current-password'}
+          required
+          minlength="8"
+          placeholder="••••••••••••"
+          class="!pr-12"
+        />
+        <button
+          type="button"
+          id="toggle-password-btn"
+          aria-label="Hiện mật khẩu"
+          aria-pressed="false"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-[8px] flex items-center justify-center text-brand-muted hover:text-brand-violet hover:bg-brand-violet-50 transition cursor-pointer"
+        >
+          <svg
+            id="eye-open-icon"
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <svg
+            id="eye-closed-icon"
+            class="w-4 h-4 hidden"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+            <line x1="2" x2="22" y1="2" y2="22"></line>
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <div id="auth-message" class="hidden text-xs p-3 rounded-lg"></div>
+    <div id="auth-message" role="status" aria-live="polite" class="hidden text-xs font-medium p-3.5 rounded-[12px]"></div>
 
     <button
       type="submit"
       id="submit-auth-btn"
-      class="w-full py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/25 transition cursor-pointer flex items-center justify-center gap-2"
+      class="btn btn--primary w-full !mt-5"
     >
-      <span>{isSignUp ? 'Create Account' : 'Sign In'}</span>
-      <span id="auth-spinner" class="hidden animate-spin w-4 h-4 border-2 border-white/20 border-t-white rounded-full"></span>
+      <span>{isSignUp ? 'Tạo tài khoản & cất cánh' : 'Đăng nhập ngay'}</span>
+      <span id="auth-arrow" class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
+      <span
+        id="auth-spinner"
+        class="hidden animate-spin w-4 h-4 border-2 border-white/30 border-t-brand-lime rounded-full"
+        aria-hidden="true"
+      ></span>
     </button>
+
+    <p class="text-xs text-brand-muted text-center pt-1">
+      {
+        isSignUp
+          ? 'Bằng việc tạo tài khoản, bạn đồng ý với quy định bảo mật thông tin học viên.'
+          : 'Phụ huynh chưa có tài khoản? Chuyển sang tab Tạo tài khoản ở trên.'
+      }
+    </p>
   </form>
 
   <script is:inline define:vars={{ isSignUp }}>
-    const form = document.getElementById('auth-email-form');
-    if (form) {
+    (() => {
+      const container = document.getElementById('auth-form-container');
+      if (!container) return;
+
+      const form = container.querySelector('#auth-email-form');
+      const passwordInput = container.querySelector('#auth-password');
+      const toggleBtn = container.querySelector('#toggle-password-btn');
+      const eyeOpen = container.querySelector('#eye-open-icon');
+      const eyeClosed = container.querySelector('#eye-closed-icon');
+
+      if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', () => {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleBtn.setAttribute('aria-pressed', String(isPassword));
+          toggleBtn.setAttribute('aria-label', isPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+          eyeOpen?.classList.toggle('hidden', isPassword);
+          eyeClosed?.classList.toggle('hidden', !isPassword);
+        });
+      }
+
+      if (!form) return;
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = document.getElementById('submit-auth-btn');
-        const spinner = document.getElementById('auth-spinner');
-        const msg = document.getElementById('auth-message');
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        const btn = container.querySelector('#submit-auth-btn');
+        const spinner = container.querySelector('#auth-spinner');
+        const arrow = container.querySelector('#auth-arrow');
+        const msg = container.querySelector('#auth-message');
 
         const formData = new FormData(form);
-        const email = formData.get('email');
-        const password = formData.get('password');
-        const name = formData.get('name');
+        const email = String(formData.get('email') || '').trim();
+        const password = String(formData.get('password') || '');
+        const name = String(formData.get('name') || '').trim();
 
         if (btn && spinner) {
           btn.disabled = true;
           spinner.classList.remove('hidden');
+          arrow?.classList.add('hidden');
         }
 
         try {
@@ -147,32 +276,49 @@ const isSignUp = mode === 'signup';
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
           });
 
           const data = await res.json().catch(() => ({}));
 
           if (res.ok) {
-            msg.className = 'text-xs p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 block';
-            msg.textContent = isSignUp ? 'Account created successfully! Updating session...' : 'Signed in! Updating session...';
-            // Trigger HTMX refresh of user profile card
+            if (msg) {
+              msg.className =
+                'text-xs font-semibold p-3.5 rounded-[12px] bg-brand-lime-50 border border-brand-lime-border text-brand-lime-ink block';
+              msg.textContent = isSignUp
+                ? 'Tạo tài khoản thành công! Đang cập nhật trạng thái phiên...'
+                : 'Đăng nhập thành công! Đang cập nhật trạng thái phiên...';
+            }
             if (window.htmx) {
-              window.htmx.ajax('GET', '/partials/user-profile', { target: '#user-profile-card', swap: 'outerHTML' });
+              window.htmx.ajax('GET', '/partials/user-profile', {
+                target: '#user-profile-card',
+                swap: 'outerHTML',
+              });
             }
           } else {
-            msg.className = 'text-xs p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 block';
-            msg.textContent = data.message || data.error || 'Authentication failed. Please check credentials or DB setup.';
+            if (msg) {
+              msg.className =
+                'text-xs font-semibold p-3.5 rounded-[12px] bg-red-50 border border-brand-danger/30 text-brand-danger block';
+              msg.textContent =
+                data.message ||
+                data.error ||
+                'Không thể xác thực. Vui lòng kiểm tra thông tin đăng nhập hoặc kết nối cơ sở dữ liệu.';
+            }
           }
         } catch (err) {
-          msg.className = 'text-xs p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 block';
-          msg.textContent = err.message || 'Network error.';
+          if (msg) {
+            msg.className =
+              'text-xs font-semibold p-3.5 rounded-[12px] bg-red-50 border border-brand-danger/30 text-brand-danger block';
+            msg.textContent = err?.message || 'Lỗi kết nối mạng. Vui lòng thử lại.';
+          }
         } finally {
           if (btn && spinner) {
             btn.disabled = false;
             spinner.classList.add('hidden');
+            arrow?.classList.remove('hidden');
           }
         }
       });
-    }
+    })();
   </script>
 </div>

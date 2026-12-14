@@ -1,113 +1,243 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Icon from '../components/ui/Icon.astro';
 import AuthForm from './partials/auth-form.astro';
 import UserProfile from './partials/user-profile.astro';
+
+const PORTAL_HIGHLIGHTS = [
+  {
+    icon: 'cap' as const,
+    title: 'Theo dõi lộ trình 4 học kỳ',
+    desc: 'Xem tiến độ từ Scratch, Minecraft đến Python và robotics VEX IQ.',
+  },
+  {
+    icon: 'gamepad' as const,
+    title: 'Lưu giữ sản phẩm của con',
+    desc: 'Tổng hợp game, mô hình 3D và dự án thực hành sau từng buổi học.',
+  },
+  {
+    icon: 'team' as const,
+    title: 'Đồng hành cùng mentor',
+    desc: 'Nhận nhận xét trực tiếp sau buổi học và quản lý lịch học thử.',
+  },
+];
 ---
 
-<Layout
-  title="Little Da Vinci | HTMX + Better Auth + SOPS"
-  lang="en"
-  bodyClass="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white"
+<SiteLayout
+  title="Đăng nhập | Little Da Vinci Tech Academy"
+  description="Đăng nhập cổng học viên và phụ huynh Little Da Vinci Tech Academy để theo dõi hành trình khám phá công nghệ của con."
+  pageId="login"
+  showMobileCta={false}
 >
-  <main class="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
-    <!-- Top Navigation Bar -->
-    <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-50">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-white shadow-md shadow-indigo-500/20">
-            LD
-          </div>
-          <div>
-            <h1 class="font-bold text-slate-100 text-sm sm:text-base leading-tight">Little Da Vinci</h1>
-            <p class="text-[11px] text-slate-400">Astro SSR • HTMX • Better Auth • SOPS</p>
-          </div>
-        </div>
+  <Fragment slot="head">
+    <script>
+      import htmx from 'htmx.org';
+      (window as any).htmx = htmx;
+      if (document.readyState !== 'loading') {
+        htmx.process(document.body);
+      }
+    </script>
+  </Fragment>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cloudflare SSR
-          </span>
-          <a
-            href="https://better-auth.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-xs text-slate-400 hover:text-slate-200 transition hidden sm:inline"
-          >
-            Better Auth Docs &rarr;
-          </a>
-        </div>
-      </div>
-    </header>
+  <section class="login-stage relative overflow-hidden py-8 sm:py-12 lg:py-16">
+    <!-- Subtle decorative flight route in background -->
+    <svg class="login-stage__route" viewBox="0 0 420 220" aria-hidden="true">
+      <path d="M16 196 C 110 190, 150 56, 268 72 S 372 132, 404 28" />
+      <circle cx="16" cy="196" r="6" fill="#CAF200" stroke="#17112D" stroke-width="2" />
+      <circle cx="268" cy="72" r="5" fill="#3E1EF9" />
+    </svg>
 
-    <!-- Main Content Grid -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 w-full flex-1 space-y-10">
-      <!-- Hero Intro -->
-      <section class="text-center max-w-2xl mx-auto space-y-3">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 mb-1">
-          <span>⚡ Interactive Full-Stack Template</span>
-        </div>
-        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-          Secure Auth & Dynamic UI <span class="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">without Bloat</span>
-        </h2>
-        <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
-          Powered by Astro SSR on Cloudflare, Better Auth for session security, HTMX for server-rendered reactive partials, and Mozilla SOPS + age for encrypted secrets.
-        </p>
-      </section>
+    <div class="ldv-container">
+      <ol class="crumbs">
+        <li><a href="/">Trang chủ</a></li>
+        <li aria-current="page">Cổng đăng nhập</li>
+      </ol>
 
-      <!-- Interactive 2-Column Showcase -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Left: HTMX Auth Card -->
-        <div class="lg:col-span-6 space-y-4">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Authentication Form
-            </h3>
-            <span class="text-xs text-slate-500 font-mono">HTMX Dynamic Partial</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Left: Boarding Pass Brand Showcase (Dark Navy) -->
+        <aside class="lg:col-span-5 order-2 lg:order-1">
+          <div class="boarding-card on-dark relative rounded-[28px] p-6 sm:p-8 text-brand-on-dark shadow-lg border border-scene-runway-border overflow-hidden">
+            <div class="relative z-10">
+              <p class="eyebrow">Cổng đăng nhập · Little Da Vinci</p>
+
+              <h1 class="text-[1.85rem] sm:text-[2.25rem] font-extrabold leading-[1.15] tracking-tight text-white">
+                Sẵn sàng cho <span class="text-brand-lime">chuyến bay</span> khám phá tiếp theo.
+              </h1>
+
+              <p class="text-sm sm:text-base text-brand-on-dark-muted mt-3 leading-relaxed">
+                Không gian kết nối phụ huynh, học viên và mentor — nơi mỗi buổi học là một bước tiến rõ ràng từ tò mò đến tự tay kiến tạo.
+              </p>
+
+              <!-- Mini Flight Deck Route Visual -->
+              <div class="mt-6 rounded-[20px] bg-scene-runway-bg border border-scene-runway-border p-4 sm:p-5">
+                <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-brand-on-dark-muted mb-3">
+                  <span class="inline-flex items-center gap-1.5 text-brand-lime">
+                    <span class="w-2 h-2 rounded-full bg-brand-lime"></span>
+                    Flight Pass · LDV-01
+                  </span>
+                  <span>Học kỳ 1 &ndash; 4</span>
+                </div>
+
+                <svg viewBox="0 0 320 96" class="w-full h-auto block" role="img" aria-label="Hành trình Tò mò đến Chủ động và Sáng tạo">
+                  <defs>
+                    <linearGradient id="login-arc-grad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#5B3DF5" />
+                      <stop offset="100%" stop-color="#CAF200" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M24 68 Q 160 12, 286 38"
+                    fill="none"
+                    stroke="url(#login-arc-grad)"
+                    stroke-width="2.5"
+                    stroke-dasharray="5 6"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="24" cy="68" r="5" fill="#3E1EF9" stroke="#FFFFFF" stroke-width="2" />
+                  <circle cx="158" cy="34" r="5" fill="#5B3DF5" stroke="#FFFFFF" stroke-width="2" />
+
+                  <!-- Little Da Vinci Plane -->
+                  <g transform="translate(262 12) rotate(10) scale(0.28)">
+                    <path
+                      d="M160 94 C136 64 88 20 14 12 Q27.4 19.7 26 35 Q41.2 40.1 43 56 Q57.9 58.4 62 73 Q77.2 72.5 84 86 Q96.6 83.6 104 94 L130 98 Z"
+                      fill="#CAF200"
+                      stroke="#17112D"
+                      stroke-width="2.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M22 97 L10 70 Q10 67 14 67 L22 67 L54 91 Z"
+                      fill="#CAF200"
+                      stroke="#17112D"
+                      stroke-width="2.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M20 97 C32 92 48 90 66 90 L158 90 C176 90 190 95 196 102 C190 109 176 113 158 113 L72 113 C52 113 34 108 20 101 Z"
+                      fill="#FFFFFF"
+                      stroke="#17112D"
+                      stroke-width="2.5"
+                      stroke-linejoin="round"
+                    />
+                    <path d="M30 104.5 C60 107 120 106.5 192 104.6 L191 107 C120 109 60 109.5 33 107 Z" fill="#CAF200" />
+                  </g>
+
+                  <text x="24" y="88" fill="#CAC6E2" font-size="11" font-weight="700" text-anchor="middle">Tò mò</text>
+                  <text x="158" y="56" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">Chủ động</text>
+                  <text x="284" y="64" fill="#CAF200" font-size="11" font-weight="800" text-anchor="middle">Sáng tạo</text>
+                </svg>
+              </div>
+
+              <!-- Perforated Boarding Pass Divider -->
+              <div class="boarding-divider my-6" aria-hidden="true"></div>
+
+              <!-- Highlights -->
+              <ul class="space-y-3.5" aria-label="Tiện ích cổng học viên">
+                {
+                  PORTAL_HIGHLIGHTS.map((item) => (
+                    <li class="flex items-start gap-3.5 rounded-[14px] bg-white/[0.05] border border-white/10 p-3.5">
+                      <span class="w-9 h-9 rounded-[10px] bg-brand-lime text-brand-navy flex items-center justify-center shrink-0">
+                        <Icon name={item.icon} class="w-[18px] h-[18px]" />
+                      </span>
+                      <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-white leading-snug">{item.title}</h3>
+                        <p class="text-xs text-brand-on-dark-muted mt-0.5 leading-relaxed">{item.desc}</p>
+                      </div>
+                    </li>
+                  ))
+                }
+              </ul>
+
+              <!-- Secondary Action -->
+              <div class="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs text-brand-on-dark-muted">Chưa từng học tại Little Da Vinci?</span>
+                <a href="/dang-ky" class="link-more !mt-0 text-sm">
+                  Đăng ký học thử <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
           </div>
+        </aside>
+
+        <!-- Right: Interactive Auth Form + Live Session Status -->
+        <div class="lg:col-span-7 order-1 lg:order-2 space-y-6">
           <AuthForm />
-        </div>
-
-        <!-- Right: Session Profile & SOPS Card -->
-        <div class="lg:col-span-6 space-y-6">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between px-1">
-              <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live Session Profile
-              </h3>
-              <span class="text-xs text-slate-500 font-mono">hx-get="/partials/user-profile"</span>
-            </div>
-            <UserProfile />
-          </div>
-
-          <!-- SOPS Secrets Quick-Guide Card -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 space-y-3">
-            <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-              <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-              SOPS Secrets Management
-            </h4>
-            <p class="text-xs text-slate-400">
-              Secrets are stored in <code class="text-indigo-300 bg-slate-950 px-1 py-0.5 rounded">secrets.dev.enc.yaml</code> with encrypted values. Sync or edit them anytime with:
-            </p>
-            <div class="space-y-2 text-xs font-mono">
-              <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 flex justify-between items-center">
-                <span>pnpm run dev</span>
-                <span class="text-[10px] text-slate-500 font-sans">in-memory SOPS decrypt (0 disk files)</span>
-              </div>
-              <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 flex justify-between items-center">
-                <span>pnpm run secrets:edit</span>
-                <span class="text-[10px] text-slate-500 font-sans">sops secrets.dev.enc.yaml</span>
-              </div>
-            </div>
-          </div>
+          <UserProfile />
         </div>
       </div>
     </div>
+  </section>
+</SiteLayout>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-      <div class="max-w-6xl mx-auto px-4">
-        Built with Astro, Tailwind CSS, Better Auth, HTMX, and Mozilla SOPS.
-      </div>
-    </footer>
-  </main>
-</Layout>
+<style>
+  .login-stage {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(62, 30, 249, 0.08), transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(202, 242, 0, 0.16), transparent 36%),
+      linear-gradient(180deg, var(--violet-50) 0%, var(--paper) 48%, var(--white) 100%);
+  }
+
+  .login-stage__route {
+    position: absolute;
+    right: max(16px, calc((100vw - var(--container)) / 2 - 40px));
+    top: 24px;
+    width: 340px;
+    height: 180px;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  .login-stage__route > path {
+    fill: none;
+    stroke: var(--violet);
+    stroke-width: 2;
+    stroke-dasharray: 4 9;
+    stroke-linecap: round;
+  }
+
+  .boarding-card {
+    background:
+      radial-gradient(ellipse at 92% 0%, var(--navy-glow), transparent 58%),
+      var(--navy);
+  }
+
+  .boarding-divider {
+    position: relative;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.2);
+  }
+
+  .boarding-divider::before,
+  .boarding-divider::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .boarding-divider::before {
+    left: -34px;
+  }
+
+  .boarding-divider::after {
+    right: -34px;
+  }
+
+  @media (max-width: 639px) {
+    .boarding-divider::before {
+      left: -26px;
+    }
+
+    .boarding-divider::after {
+      right: -26px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .login-stage__route {
+      display: none;
+    }
+  }
+</style>
