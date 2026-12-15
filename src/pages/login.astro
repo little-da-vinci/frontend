@@ -1,8 +1,8 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Icon from '../components/ui/Icon.astro';
-import AuthForm from './partials/auth-form.astro';
-import UserProfile from './partials/user-profile.astro';
+import AuthFormCard from '../components/auth/AuthFormCard.astro';
+import UserProfileCard from '../components/auth/UserProfileCard.astro';
 
 const PORTAL_HIGHLIGHTS = [
   {
@@ -161,8 +161,8 @@ const PORTAL_HIGHLIGHTS = [
 
         <!-- Right: Interactive Auth Form + Live Session Status -->
         <div class="lg:col-span-7 order-1 lg:order-2 space-y-6">
-          <AuthForm />
-          <UserProfile />
+          <AuthFormCard />
+          <UserProfileCard />
         </div>
       </div>
     </div>
@@ -203,36 +203,26 @@ const PORTAL_HIGHLIGHTS = [
 
   .boarding-divider {
     position: relative;
-    border-top: 1.5px dashed rgba(255, 255, 255, 0.2);
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.22);
   }
 
   .boarding-divider::before,
   .boarding-divider::after {
     content: "";
     position: absolute;
-    top: -10px;
-    width: 18px;
-    height: 18px;
+    top: -4px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--paper);
+    background: var(--lime);
   }
 
   .boarding-divider::before {
-    left: -34px;
+    left: 0;
   }
 
   .boarding-divider::after {
-    right: -34px;
-  }
-
-  @media (max-width: 639px) {
-    .boarding-divider::before {
-      left: -26px;
-    }
-
-    .boarding-divider::after {
-      right: -26px;
-    }
+    right: 0;
   }
 
   @media (max-width: 1023px) {
