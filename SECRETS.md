@@ -1,11 +1,16 @@
 # Secrets Management with Mozilla SOPS & `age`
 
-This project stores local development secrets in [`secrets.dev.enc.yaml`](./secrets.dev.enc.yaml), encrypted with [Mozilla SOPS](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age).
+This project stores encrypted secrets directly in git using [Mozilla SOPS](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age), split across two environments:
+
+- [`secrets.dev.enc.yaml`](./secrets.dev.enc.yaml) — local development secrets (encrypted for developer `age` keys only).
+- [`secrets.prod.enc.yaml`](./secrets.prod.enc.yaml) — production secrets for Cloudflare Workers (encrypted for developer/admin keys + the dedicated CI key `&ci_prod`).
 
 ## How It Works (30-Second Mental Model)
 
-- **Public key (`age1...`)**: Safe to commit in [`.sops.yaml`](./.sops.yaml). Think of it as the padlock — SOPS uses it to encrypt values for your machine.
-- **Private key (`AGE-SECRET-KEY-1...`)**: Lives **only** on your machine at `~/.config/sops/age/keys.txt` (never in git). SOPS uses it to decrypt values in memory when you run `pnpm run dev` or edit secrets.
+- **Public key (`age1...`)**: Safe to commit in [`.sops.yaml`](./.sops.yaml). Think of it as the padlock — SOPS uses it to encrypt values.
+- **Private key (`AGE-SECRET-KEY-1...`)**: Never committed to git.
+  - Your personal key lives at `~/.config/sops/age/keys.txt`.
+  - The CI key lives only in the GitHub Actions Secret `SOPS_AGE_KEY` and can decrypt **only** `secrets.prod.enc.yaml` (not `secrets.dev.enc.yaml`).
 
 ---
 
@@ -56,7 +61,7 @@ age-keygen -y ~/.config/sops/age/keys.txt
 
 *(Never share or commit the `AGE-SECRET-KEY-1...` line inside `keys.txt`.)*
 
-On macOS/Linux/Windows, `pnpm run dev` automatically looks in `~/.config/sops/age/keys.txt` (plus the platform default `sops/age/keys.txt` path). You can also point to a custom location via `SOPS_AGE_KEY_FILE`:
+On macOS/Linux/Windows, SOPS wrapper scripts automatically check `~/.config/sops/age/keys.txt` (plus the platform default `sops/age/keys.txt` path). You can also set `SOPS_AGE_KEY_FILE`:
 
 ```bash
 export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
@@ -64,15 +69,28 @@ export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 
 ---
 
-## 3. Sharing Access with a Teammate
+## 3. First-Time Production Deploy Checklist
 
-1. Have your teammate generate a keypair and send you their **`age1...` public key**.
-2. Add it under `keys:` and `creation_rules:` in [`.sops.yaml`](./.sops.yaml).
-3. Re-encrypt existing files with the updated key list (done by someone who can already decrypt):
+`SOPS_AGE_KEY` is already configured in GitHub Actions Secrets for the `&ci_prod` recipient in [`.sops.yaml`](./.sops.yaml). Before your first production deploy on `main`:
 
-```bash
-sops updatekeys secrets.dev.enc.yaml
-```
+1. **Add Cloudflare credentials in GitHub Actions Secrets** (**Repo Settings → Secrets and variables → Actions**):
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+2. **Set real production secrets in `secrets.prod.enc.yaml`**:
+   ```bash
+   # Generate a 32-byte secret first:
+   openssl rand -base64 32
+
+   # Edit and save (re-encrypts automatically):
+   pnpm run secrets:edit:prod
+   ```
+   Replace the `REPLACE_ME_*` placeholders for `DATABASE_URL` and `BETTER_AUTH_SECRET` (and optionally add `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
+3. **Dry-run validate locally** (checks all production guardrails without calling Wrangler or printing values):
+   ```bash
+   node scripts/sops-cf-secrets.mjs deploy prod --dry-run
+   ```
+4. **Commit & push `secrets.prod.enc.yaml` to `main`**:
+   [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) verifies encryption, runs a secret-free `pnpm build`, and atomically deploys code + secrets via `wrangler deploy --secrets-file` using a `0600` temp file removed immediately in `finally`.
 
 ---
 
@@ -82,16 +100,42 @@ sops updatekeys secrets.dev.enc.yaml
 | --- | --- |
 | `pnpm run dev` | Decrypts `secrets.dev.enc.yaml` into memory (zero disk files) and starts Astro + Cloudflare `workerd`. |
 | `pnpm run dev:plain` | Starts `astro dev` without SOPS (useful for editing static pages like `/` when no key is configured). |
-| `pnpm run secrets:edit` | Opens `secrets.dev.enc.yaml` decrypted in your `$EDITOR` and re-encrypts automatically on save. |
+| `pnpm run secrets:edit` | Opens `secrets.dev.enc.yaml` in `$EDITOR` and re-encrypts on save. |
+| `pnpm run secrets:edit:prod` | Opens `secrets.prod.enc.yaml` in `$EDITOR` and re-encrypts on save. |
+| `pnpm run secrets:updatekeys` | Re-encrypts `secrets.dev.enc.yaml` and `secrets.prod.enc.yaml` after adding/removing keys in `.sops.yaml`. |
+| `pnpm run secrets:verify` | Verifies `.sops.yaml` and checks that all `secrets*.enc.yaml` files contain no plaintext values. |
+| `pnpm run secrets:push:prod` | Pushes `secrets.prod.enc.yaml` to Cloudflare Workers via `wrangler secret bulk` over stdin. |
+| `pnpm run deploy:prod` | Builds/deploys code + `secrets.prod.enc.yaml` atomically via `wrangler deploy --secrets-file`. |
 | `pnpm run preview` | Runs `astro preview` against `dist/` with decrypted dev secrets injected into `workerd`. |
-| `pnpm run db:push` | Runs `drizzle-kit push` with `DATABASE_URL` decrypted in memory. |
-| `pnpm run secrets:verify` | Verifies `.sops.yaml` and checks that `secrets*.enc.yaml` files contain no plaintext values. |
-| `pnpm run secrets:decrypt` | Prints `.env`-formatted secrets to stdout if an external tool needs them. |
+| `pnpm run db:push` | Runs `drizzle-kit push` with `DATABASE_URL` from `secrets.dev.enc.yaml`. |
+| `pnpm run db:push:prod` | Runs `drizzle-kit push` with `DATABASE_URL` from `secrets.prod.enc.yaml`. |
+| `pnpm run secrets:decrypt` | Prints `.env`-formatted dev secrets to stdout if an external tool needs them. |
 
 ---
 
-## 5. Important Rules & Gotchas
+## 5. Key Sharing & Rotation
+
+### Adding or Removing a Teammate
+1. Add (or remove) their `age1...` public key under `keys:` and `creation_rules:` in [`.sops.yaml`](./.sops.yaml).
+2. Re-encrypt from a machine that can currently decrypt:
+   ```bash
+   pnpm run secrets:updatekeys
+   ```
+
+### Rotating the CI Key (`&ci_prod`)
+```bash
+age-keygen -o /tmp/ci-prod-new.txt
+age-keygen -y /tmp/ci-prod-new.txt   # Put this age1... public key in .sops.yaml under &ci_prod
+pnpm run secrets:updatekeys
+grep '^AGE-SECRET-KEY-' /tmp/ci-prod-new.txt | gh secret set SOPS_AGE_KEY
+rm -f /tmp/ci-prod-new.txt
+```
+
+---
+
+## 6. Important Rules & Gotchas
 
 - **Do not pass secrets into `pnpm run build`**: Server secrets are read at runtime via `astro:env/server` (`getSecret`) and `cloudflare:workers`, so `pnpm run build` produces a secret-free bundle in `dist/`.
-- **Avoid stale `.dev.vars` or `.env` files**: Wrangler gives `.dev.vars` priority over `process.env`. If a `.dev.vars` file exists in the repo root, remove it so SOPS values are not shadowed.
-- **Verify before committing**: Run `pnpm run secrets:verify` to ensure `secrets.dev.enc.yaml` is encrypted (`ENC[...]`) and no plaintext `.env` or `keys.txt` is tracked.
+- **Production guardrails**: `scripts/sops-cf-secrets.mjs` refuses to push/deploy `REPLACE_ME` placeholders, short `BETTER_AUTH_SECRET` values (`< 32` chars), or `localhost` `DATABASE_URL`s to `prod`, and strips empty optional keys (`""`) so Cloudflare's API never rejects unset OAuth fields.
+- **Avoid stale `.dev.vars` or `.env` files**: Wrangler gives `.dev.vars` priority over `process.env`. Remove any `.dev.vars` file in the repo root so SOPS values are not shadowed.
+- **PR guardrail**: [`.github/workflows/secrets-check.yml`](./.github/workflows/secrets-check.yml) runs `pnpm run secrets:verify` on every PR and push to block accidental plaintext commits.
