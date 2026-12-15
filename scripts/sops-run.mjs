@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { assertEncryptedFile } from './sops-check.mjs';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
@@ -46,7 +47,7 @@ function parseArgs(argv) {
   };
 }
 
-function resolveSecretFile(envName) {
+export function resolveSecretFile(envName) {
   for (const ext of ['yaml', 'yml']) {
     const candidate = path.join(ROOT_DIR, `secrets.${envName}.enc.${ext}`);
     if (fs.existsSync(candidate)) {
@@ -83,7 +84,8 @@ function buildSopsEnv() {
     throw new Error(
       [
         'No age private key found.',
-        `Create one at ~/.config/sops/age/keys.txt (or set SOPS_AGE_KEY_FILE / SOPS_AGE_KEY).`,
+        'For local dev, create one at ~/.config/sops/age/keys.txt (or set SOPS_AGE_KEY_FILE).',
+        'For CI, configure SOPS_AGE_KEY in GitHub Actions Secrets.',
         'See SECRETS.md for setup, or run `pnpm run dev:plain` for static pages without secrets.',
       ].join(' '),
     );
@@ -93,7 +95,7 @@ function buildSopsEnv() {
   return env;
 }
 
-function decryptSecretsInMemory(secretFile) {
+export function decryptSecretsInMemory(secretFile) {
   assertEncryptedFile(secretFile, { useSopsCli: false });
   const sopsEnv = buildSopsEnv();
 
@@ -133,7 +135,7 @@ function warnIfDevVarsPresent() {
   }
 }
 
-function resolveBin(command) {
+export function resolveBin(command) {
   const binName = process.platform === 'win32' ? `${command}.cmd` : command;
   const localBin = path.join(ROOT_DIR, 'node_modules', '.bin', binName);
   return fs.existsSync(localBin) ? localBin : command;
@@ -205,4 +207,9 @@ function main() {
   });
 }
 
-main();
+const isDirectEntry =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectEntry) {
+  main();
+}

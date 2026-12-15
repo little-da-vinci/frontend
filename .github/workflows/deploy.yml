@@ -32,14 +32,29 @@ jobs:
           node-version: '22.22.0'
           cache: 'pnpm'
 
+      - name: Install SOPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOPS_VERSION="3.10.2"
+          SOPS_SHA256="79b0f844237bd4b0446e4dc884dbc1765fc7dedc3968f743d5949c6f2e701739"
+          curl -fsSL -o /tmp/sops "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64"
+          echo "${SOPS_SHA256}  /tmp/sops" | sha256sum -c -
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+          rm -f /tmp/sops
+
+      - name: Verify encrypted secrets
+        run: node scripts/sops-check.mjs
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build Astro application
         run: pnpm build
 
-      - name: Deploy to Cloudflare Workers
+      - name: Deploy to Cloudflare Workers with SOPS secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: node scripts/sops-cf-secrets.mjs deploy prod

@@ -1,12 +1,20 @@
 keys:
   # Local developer key (generated at ~/.config/sops/age/keys.txt)
   - &dev_primary age1uq9c9hvvjgq7wu4dydpr2vxhvtayq8samp20nkrukxv60q0xq9gs5kjggv
+  # Dedicated CI key for GitHub Actions (private key stored ONLY in GitHub secret `SOPS_AGE_KEY`)
+  - &ci_prod age1yqlwjq9djh4tsyts4qnqygud3prngfv4k7mnf7zslanwldqplanqdac9a0
 
 creation_rules:
   - path_regex: ^secrets\.dev\.enc\.ya?ml$
     key_groups:
       - age:
           - *dev_primary
+
+  - path_regex: ^secrets\.prod\.enc\.ya?ml$
+    key_groups:
+      - age:
+          - *dev_primary
+          - *ci_prod
 
   - path_regex: .*\.enc\.ya?ml$
     key_groups:
