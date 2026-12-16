@@ -5,11 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertEncryptedFile } from './sops-check.mjs';
 
-const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+const ROOT_DIR = path.resolve(import.meta.dirname, '../../..');
 
 function printUsage() {
   console.error(
-    'Usage: node scripts/sops-run.mjs <dev|prod> [--cloudflare] -- <command> [args...]',
+    'Usage: node src/pkg/sops/sops-run.mjs <dev|prod> [--cloudflare] -- <command> [args...]',
   );
 }
 
@@ -55,7 +55,7 @@ export function resolveSecretFile(envName) {
     }
   }
   throw new Error(
-    `Missing secrets.${envName}.enc.yaml in ${ROOT_DIR}. See SECRETS.md for setup instructions.`,
+    `Missing secrets.${envName}.enc.yaml in ${ROOT_DIR}. See docs/secrets/SECRETS.md for setup instructions.`,
   );
 }
 
@@ -86,7 +86,7 @@ function buildSopsEnv() {
         'No age private key found.',
         'For local dev, create one at ~/.config/sops/age/keys.txt (or set SOPS_AGE_KEY_FILE).',
         'For CI, configure SOPS_AGE_KEY in GitHub Actions Secrets.',
-        'See SECRETS.md for setup, or run `pnpm run dev:plain` for static pages without secrets.',
+        'See docs/secrets/SECRETS.md for setup, or run `pnpm run dev:plain` for static pages without secrets.',
       ].join(' '),
     );
   }
@@ -108,7 +108,7 @@ export function decryptSecretsInMemory(secretFile) {
     });
   } catch (err) {
     if (err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT') {
-      throw new Error('`sops` binary not found on PATH. Install sops + age (see SECRETS.md).');
+      throw new Error('`sops` binary not found on PATH. Install sops + age (see docs/secrets/SECRETS.md).');
     }
     const stderr =
       err && typeof err === 'object' && 'stderr' in err ? String(err.stderr).trim() : '';

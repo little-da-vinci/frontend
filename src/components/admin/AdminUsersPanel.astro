@@ -1,8 +1,8 @@
 ---
 import { desc } from 'drizzle-orm';
-import { schema } from '../../db';
-import { requireAdmin } from '../../lib/admin-guard';
-import { APPROVAL_LABELS, INVITE_STATUS_LABELS, ROLE_LABELS } from '../../lib/invites';
+import { schema } from '@/pkg/db';
+import { requireAdmin } from '@/pkg/auth';
+import { APPROVAL_LABELS, INVITE_STATUS_LABELS, ROLE_LABELS } from '@/pkg/invites';
 
 const gate = await requireAdmin(Astro.request);
 

@@ -1,6 +1,6 @@
 import { and, desc, eq, gt } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import * as schema from '../db/schema';
+import * as schema from '@/pkg/db/schema';
 
 export type StaffRole = 'teacher' | 'admin';
 export type ApprovalStatus = 'approved' | 'pending' | 'rejected';

@@ -1,6 +1,6 @@
-import { getDb } from '../db';
+import { getDb } from '@/pkg/db';
 import { createAuth } from './auth';
-import { resolveEnvVar } from './env';
+import { resolveEnvVar } from '@/pkg/env';
 
 export interface AdminContext {
   auth: ReturnType<typeof createAuth>;

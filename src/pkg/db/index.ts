@@ -20,3 +20,4 @@ export function getDb(connectionString?: string) {
 }
 
 export { schema };
+export type { StaffInvitationRecord, UserRecord } from './schema';

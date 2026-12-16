@@ -1,6 +1,6 @@
 ---
-import { createAuth } from '../../lib/auth';
-import { APPROVAL_LABELS, ROLE_LABELS } from '../../lib/invites';
+import { createAuth } from '@/pkg/auth';
+import { APPROVAL_LABELS, ROLE_LABELS } from '@/pkg/invites';
 
 let session: Awaited<ReturnType<ReturnType<typeof createAuth>['api']['getSession']>> = null;
 let error: string | null = null;

@@ -1,6 +1,6 @@
 # Local SOPS Guide (Simple Version)
 
-This guide covers daily local development with SOPS. For CI/CD, key rotation, and full setup, see [SECRETS.md](../SECRETS.md).
+This guide covers daily local development with SOPS. For CI/CD, key rotation, and full setup, see [SECRETS.md](./secrets/SECRETS.md).
 
 ## How SOPS works in 3 parts
 
@@ -60,7 +60,7 @@ Use this if you only edit static pages and do not need auth or the database.
 1. Install `sops` and `age`:
    - macOS: `brew install sops age`
    - Windows: `winget install Mozilla.sops FiloSottile.age`
-   - Linux: install `age` from apt (`sudo apt install -y age`) and `sops` from [getsops/sops releases](https://github.com/getsops/sops/releases) (see [SECRETS.md](../SECRETS.md)).
+   - Linux: install `age` from apt (`sudo apt install -y age`) and `sops` from [getsops/sops releases](https://github.com/getsops/sops/releases) (see [SECRETS.md](./secrets/SECRETS.md)).
 2. Create a key on the new laptop:
    ```bash
    mkdir -p ~/.config/sops/age && chmod 700 ~/.config/sops/age

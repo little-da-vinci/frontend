@@ -29,7 +29,7 @@ const filterOptions: Array<{ value: 'all' | CourseTrack; label: string }> = [
 </div>
 
 <script>
-  import { initCourseFilter } from '../../lib/course-filter';
+  import { initCourseFilter } from '@/pkg/ui';
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initCourseFilter);

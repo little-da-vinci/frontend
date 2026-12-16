@@ -1,4 +1,4 @@
-import { closeMenu } from './site-ui';
+import { closeMenu } from '@/pkg/ui';
 import { PLANE_SVG } from './plane-svg';
 
 export type ParkKind = 'logo' | 'tr' | 'tl' | 'cabin' | 'runway';

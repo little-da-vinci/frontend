@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
-import { schema } from '../../../../db';
-import { jsonResponse, requireAdmin } from '../../../../lib/admin-guard';
-import { isStaffRole } from '../../../../lib/invites';
+import { schema } from '@/pkg/db';
+import { jsonResponse, requireAdmin } from '@/pkg/auth';
+import { isStaffRole } from '@/pkg/invites';
 
 export const prerender = false;
 

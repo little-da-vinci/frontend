@@ -72,7 +72,7 @@ const resolvedOgDescription = ogDescription ?? description;
     <Footer />
     {showMobileCta && <MobileCta />}
     <script>
-      import { initSiteUI } from '../lib/site-ui';
+      import { initSiteUI } from '@/pkg/ui';
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initSiteUI);

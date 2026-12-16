@@ -5,13 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decryptSecretsInMemory, resolveBin, resolveSecretFile } from './sops-run.mjs';
 
-const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+const ROOT_DIR = path.resolve(import.meta.dirname, '../../..');
 const PLACEHOLDER_PATTERN = /replace[_-]?me|placeholder|change-this-|your-32-character/i;
 const LOCALHOST_PATTERN = /(?:localhost|127\.0\.0\.1|0\.0\.0\.0)/i;
 
 function printUsage() {
   console.error(
-    'Usage: node scripts/sops-cf-secrets.mjs <deploy|push> [envName=prod] [--dry-run] [-- ...extraWranglerArgs]',
+    'Usage: node src/pkg/sops/sops-cf-secrets.mjs <deploy|push> [envName=prod] [--dry-run] [-- ...extraWranglerArgs]',
   );
 }
 

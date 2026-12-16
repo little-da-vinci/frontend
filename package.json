@@ -6,21 +6,21 @@
     "node": ">=22.22.0"
   },
   "scripts": {
-    "dev": "node scripts/sops-run.mjs dev --cloudflare -- astro dev",
+    "dev": "node src/pkg/sops/sops-run.mjs dev --cloudflare -- astro dev",
     "dev:plain": "astro dev",
     "build": "astro build",
-    "preview": "node scripts/sops-run.mjs dev --cloudflare -- astro preview",
+    "preview": "node src/pkg/sops/sops-run.mjs dev --cloudflare -- astro preview",
     "astro": "astro",
     "secrets:edit": "sops secrets.dev.enc.yaml",
     "secrets:edit:prod": "sops secrets.prod.enc.yaml",
     "secrets:decrypt": "sops -d --output-type dotenv secrets.dev.enc.yaml",
     "secrets:updatekeys": "sops updatekeys -y secrets.dev.enc.yaml && sops updatekeys -y secrets.prod.enc.yaml",
-    "secrets:verify": "node scripts/sops-check.mjs",
-    "secrets:push:prod": "node scripts/sops-cf-secrets.mjs push prod",
-    "deploy:prod": "node scripts/sops-cf-secrets.mjs deploy prod",
+    "secrets:verify": "node src/pkg/sops/sops-check.mjs",
+    "secrets:push:prod": "node src/pkg/sops/sops-cf-secrets.mjs push prod",
+    "deploy:prod": "node src/pkg/sops/sops-cf-secrets.mjs deploy prod",
     "db:generate": "drizzle-kit generate",
-    "db:push": "node scripts/sops-run.mjs dev -- drizzle-kit push",
-    "db:push:prod": "node scripts/sops-run.mjs prod -- drizzle-kit push"
+    "db:push": "node src/pkg/sops/sops-run.mjs dev -- drizzle-kit push",
+    "db:push:prod": "node src/pkg/sops/sops-run.mjs prod -- drizzle-kit push"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.0",

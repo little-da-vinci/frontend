@@ -2,14 +2,14 @@ import { APIError, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin } from 'better-auth/plugins';
 import { eq } from 'drizzle-orm';
-import { getDb, schema } from '../db';
-import { getBootstrapAdminEmails, resolveEnvVar } from './env';
+import { getDb, schema } from '@/pkg/db';
+import { getBootstrapAdminEmails, resolveEnvVar } from '@/pkg/env';
 import {
   findActiveInviteByEmail,
   isStaffRole,
   markEmailInvitesAccepted,
   normalizeEmail,
-} from './invites';
+} from '@/pkg/invites';
 
 export function createAuth(env?: Record<string, unknown>, request?: Request) {
   const dbUrl = resolveEnvVar('DATABASE_URL', env);
