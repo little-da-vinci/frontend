@@ -1,5 +1,7 @@
 # Secrets Management with Mozilla SOPS & `age`
 
+> **Want just the simple local dev workflow?** See [docs/sops-local.md](./docs/sops-local.md).
+
 This project stores encrypted secrets directly in git using [Mozilla SOPS](https://github.com/getsops/sops) and [`age`](https://github.com/FiloSottile/age), split across two environments:
 
 - [`secrets.dev.enc.yaml`](./secrets.dev.enc.yaml) — local development secrets (encrypted for developer `age` keys only).
