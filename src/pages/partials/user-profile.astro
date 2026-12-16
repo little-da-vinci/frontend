@@ -2,6 +2,8 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import UserProfileCard from '../../components/auth/UserProfileCard.astro';
 
+export const prerender = false;
+
 const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
 
 Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
@@ -13,7 +15,7 @@ Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
   ) : (
     <SiteLayout
       title="Trạng thái phiên | Little Da Vinci Tech Academy"
-      description="Kiểm tra trạng thái phiên đăng nhập cổng học viên Little Da Vinci Tech Academy."
+      description="Kiểm tra trạng thái phiên đăng nhập cổng Giảng viên Little Da Vinci Tech Academy."
       pageId="login"
       showMobileCta={false}
     >
@@ -31,7 +33,7 @@ Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
         <div class="ldv-container max-w-2xl">
           <ol class="crumbs">
             <li><a href="/">Trang chủ</a></li>
-            <li><a href="/login">Cổng đăng nhập</a></li>
+            <li><a href="/login">Cổng Giảng viên</a></li>
             <li aria-current="page">Trạng thái phiên</li>
           </ol>
 

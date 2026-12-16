@@ -4,28 +4,35 @@ import Icon from '../components/ui/Icon.astro';
 import AuthFormCard from '../components/auth/AuthFormCard.astro';
 import UserProfileCard from '../components/auth/UserProfileCard.astro';
 
+export const prerender = false;
+
+const searchParams = Astro.url.searchParams;
+const inviteToken = searchParams.get('invite') || '';
+const authError = searchParams.get('error');
+const authErrorDescription = searchParams.get('error_description');
+
 const PORTAL_HIGHLIGHTS = [
   {
-    icon: 'cap' as const,
-    title: 'Theo dõi lộ trình 4 học kỳ',
-    desc: 'Xem tiến độ từ Scratch, Minecraft đến Python và robotics VEX IQ.',
-  },
-  {
-    icon: 'gamepad' as const,
-    title: 'Lưu giữ sản phẩm của con',
-    desc: 'Tổng hợp game, mô hình 3D và dự án thực hành sau từng buổi học.',
-  },
-  {
     icon: 'team' as const,
-    title: 'Đồng hành cùng mentor',
-    desc: 'Nhận nhận xét trực tiếp sau buổi học và quản lý lịch học thử.',
+    title: 'Chỉ dành cho Giảng viên & Mentor',
+    desc: 'Không mở đăng ký công khai cho phụ huynh hay học viên; mỗi tài khoản đều phải có lời mời từ Quản trị viên.',
+  },
+  {
+    icon: 'globe' as const,
+    title: 'Mời qua email hoặc liên kết nội bộ',
+    desc: 'Không cần máy chủ email: Admin thêm email để đăng nhập Google ngay, hoặc gửi liên kết mời để đặt mật khẩu.',
+  },
+  {
+    icon: 'cap' as const,
+    title: 'Kiểm soát phê duyệt & phân quyền',
+    desc: 'Quản trị viên có thể bật chế độ chờ duyệt, phê duyệt nhanh hoặc thu hồi quyền truy cập tại trang Nhân sự.',
   },
 ];
 ---
 
 <SiteLayout
-  title="Đăng nhập | Little Da Vinci Tech Academy"
-  description="Đăng nhập cổng học viên và phụ huynh Little Da Vinci Tech Academy để theo dõi hành trình khám phá công nghệ của con."
+  title="Cổng Giảng viên & Quản trị | Little Da Vinci Tech Academy"
+  description="Đăng nhập cổng nội bộ dành riêng cho giảng viên, mentor và quản trị viên Little Da Vinci Tech Academy."
   pageId="login"
   showMobileCta={false}
 >
@@ -50,22 +57,22 @@ const PORTAL_HIGHLIGHTS = [
     <div class="ldv-container">
       <ol class="crumbs">
         <li><a href="/">Trang chủ</a></li>
-        <li aria-current="page">Cổng đăng nhập</li>
+        <li aria-current="page">Cổng Giảng viên</li>
       </ol>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        <!-- Left: Boarding Pass Brand Showcase (Dark Navy) -->
+        <!-- Left: Staff Boarding Pass Brand Showcase (Dark Navy) -->
         <aside class="lg:col-span-5 order-2 lg:order-1">
           <div class="boarding-card on-dark relative rounded-[28px] p-6 sm:p-8 text-brand-on-dark shadow-lg border border-scene-runway-border overflow-hidden">
             <div class="relative z-10">
-              <p class="eyebrow">Cổng đăng nhập · Little Da Vinci</p>
+              <p class="eyebrow">Cổng nội bộ · Giảng viên & Quản trị</p>
 
               <h1 class="text-[1.85rem] sm:text-[2.25rem] font-extrabold leading-[1.15] tracking-tight text-white">
-                Sẵn sàng cho <span class="text-brand-lime">chuyến bay</span> khám phá tiếp theo.
+                Không gian điều phối <span class="text-brand-lime">đội ngũ</span> giảng dạy.
               </h1>
 
               <p class="text-sm sm:text-base text-brand-on-dark-muted mt-3 leading-relaxed">
-                Không gian kết nối phụ huynh, học viên và mentor — nơi mỗi buổi học là một bước tiến rõ ràng từ tò mò đến tự tay kiến tạo.
+                Cổng xác thực dành riêng cho Giảng viên, Mentor và Quản trị viên Little Da Vinci — bảo mật theo danh sách mời và phê duyệt tập trung.
               </p>
 
               <!-- Mini Flight Deck Route Visual -->
@@ -73,12 +80,12 @@ const PORTAL_HIGHLIGHTS = [
                 <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-brand-on-dark-muted mb-3">
                   <span class="inline-flex items-center gap-1.5 text-brand-lime">
                     <span class="w-2 h-2 rounded-full bg-brand-lime"></span>
-                    Flight Pass · LDV-01
+                    Staff Pass · LDV-TEAM
                   </span>
-                  <span>Học kỳ 1 &ndash; 4</span>
+                  <span>Invite-Only</span>
                 </div>
 
-                <svg viewBox="0 0 320 96" class="w-full h-auto block" role="img" aria-label="Hành trình Tò mò đến Chủ động và Sáng tạo">
+                <svg viewBox="0 0 320 96" class="w-full h-auto block" role="img" aria-label="Quy trình Được mời, Phê duyệt và Giảng dạy">
                   <defs>
                     <linearGradient id="login-arc-grad" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stop-color="#5B3DF5" />
@@ -122,9 +129,9 @@ const PORTAL_HIGHLIGHTS = [
                     <path d="M30 104.5 C60 107 120 106.5 192 104.6 L191 107 C120 109 60 109.5 33 107 Z" fill="#CAF200" />
                   </g>
 
-                  <text x="24" y="88" fill="#CAC6E2" font-size="11" font-weight="700" text-anchor="middle">Tò mò</text>
-                  <text x="158" y="56" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">Chủ động</text>
-                  <text x="284" y="64" fill="#CAF200" font-size="11" font-weight="800" text-anchor="middle">Sáng tạo</text>
+                  <text x="32" y="88" fill="#CAC6E2" font-size="11" font-weight="700" text-anchor="middle">Được mời</text>
+                  <text x="158" y="56" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">Phê duyệt</text>
+                  <text x="280" y="64" fill="#CAF200" font-size="11" font-weight="800" text-anchor="middle">Giảng dạy</text>
                 </svg>
               </div>
 
@@ -132,7 +139,7 @@ const PORTAL_HIGHLIGHTS = [
               <div class="boarding-divider my-6" aria-hidden="true"></div>
 
               <!-- Highlights -->
-              <ul class="space-y-3.5" aria-label="Tiện ích cổng học viên">
+              <ul class="space-y-3.5" aria-label="Quy định cổng nội bộ">
                 {
                   PORTAL_HIGHLIGHTS.map((item) => (
                     <li class="flex items-start gap-3.5 rounded-[14px] bg-white/[0.05] border border-white/10 p-3.5">
@@ -148,9 +155,8 @@ const PORTAL_HIGHLIGHTS = [
                 }
               </ul>
 
-              <!-- Secondary Action -->
-              <div class="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-                <span class="text-xs text-brand-on-dark-muted">Chưa từng học tại Little Da Vinci?</span>
+              <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs text-brand-on-dark-muted">Phụ huynh cần đăng ký học thử cho con?</p>
                 <a href="/dang-ky" class="link-more !mt-0 text-sm">
                   Đăng ký học thử <span aria-hidden="true">&rarr;</span>
                 </a>
@@ -159,9 +165,13 @@ const PORTAL_HIGHLIGHTS = [
           </div>
         </aside>
 
-        <!-- Right: Interactive Auth Form + Live Session Status -->
+        <!-- Right: Interactive Invite-Only Auth Form + Live Session Status -->
         <div class="lg:col-span-7 order-1 lg:order-2 space-y-6">
-          <AuthFormCard />
+          <AuthFormCard
+            inviteToken={inviteToken}
+            authError={authError}
+            authErrorDescription={authErrorDescription}
+          />
           <UserProfileCard />
         </div>
       </div>
