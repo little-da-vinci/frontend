@@ -2,8 +2,10 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import AuthFormCard from '../../components/auth/AuthFormCard.astro';
 
+export const prerender = false;
+
 const url = new URL(Astro.request.url);
-const mode = url.searchParams.get('mode') || 'signin';
+const inviteToken = url.searchParams.get('invite') || '';
 const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
 
 Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
@@ -11,11 +13,11 @@ Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
 
 {
   isHtmx ? (
-    <AuthFormCard mode={mode} />
+    <AuthFormCard inviteToken={inviteToken} />
   ) : (
     <SiteLayout
-      title="Đăng nhập & Tạo tài khoản | Little Da Vinci Tech Academy"
-      description="Biểu mẫu đăng nhập và tạo tài khoản cổng học viên Little Da Vinci Tech Academy."
+      title="Đăng nhập Giảng viên | Little Da Vinci Tech Academy"
+      description="Biểu mẫu xác thực cổng Giảng viên & Quản trị Little Da Vinci Tech Academy."
       pageId="login"
       showMobileCta={false}
     >
@@ -33,11 +35,11 @@ Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
         <div class="ldv-container max-w-2xl">
           <ol class="crumbs">
             <li><a href="/">Trang chủ</a></li>
-            <li><a href="/login">Cổng đăng nhập</a></li>
+            <li><a href="/login">Cổng Giảng viên</a></li>
             <li aria-current="page">Biểu mẫu xác thực</li>
           </ol>
 
-          <AuthFormCard mode={mode} />
+          <AuthFormCard inviteToken={inviteToken} />
 
           <p class="text-xs text-brand-muted text-center mt-6">
             <a href="/login" class="font-bold text-brand-violet hover:underline">

@@ -1,0 +1,44 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import AdminUsersPanel from '../../components/admin/AdminUsersPanel.astro';
+
+export const prerender = false;
+
+const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
+Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
+---
+
+{
+  isHtmx ? (
+    <AdminUsersPanel />
+  ) : (
+    <SiteLayout
+      title="Quản lý nhân sự | Little Da Vinci Tech Academy"
+      description="Bảng điều phối nhân sự và lời mời giảng viên Little Da Vinci Tech Academy."
+      pageId="admin-users"
+      showMobileCta={false}
+    >
+      <Fragment slot="head">
+        <script>
+          import htmx from 'htmx.org';
+          (window as any).htmx = htmx;
+          if (document.readyState !== 'loading') {
+            htmx.process(document.body);
+          }
+        </script>
+      </Fragment>
+
+      <section class="min-h-[calc(100vh-var(--header))] py-8 sm:py-12 bg-gradient-to-b from-brand-violet-50/70 via-brand-paper to-brand-white">
+        <div class="ldv-container space-y-6">
+          <ol class="crumbs">
+            <li><a href="/">Trang chủ</a></li>
+            <li><a href="/login">Cổng Giảng viên</a></li>
+            <li aria-current="page">Quản lý nhân sự</li>
+          </ol>
+
+          <AdminUsersPanel />
+        </div>
+      </section>
+    </SiteLayout>
+  )
+}

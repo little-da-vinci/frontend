@@ -1,17 +1,31 @@
 ---
 import { createAuth } from '../../lib/auth';
+import { APPROVAL_LABELS, ROLE_LABELS } from '../../lib/invites';
 
-let session = null;
-let error = null;
+let session: Awaited<ReturnType<ReturnType<typeof createAuth>['api']['getSession']>> = null;
+let error: string | null = null;
 
 try {
   const currentAuth = createAuth(undefined, Astro.request);
   session = await currentAuth.api.getSession({
     headers: Astro.request.headers,
   });
-} catch (e: any) {
-  error = e?.message || 'Chưa kết nối cơ sở dữ liệu';
+} catch (e: unknown) {
+  error = e instanceof Error ? e.message : 'Chưa kết nối cơ sở dữ liệu';
 }
+
+const sessionUser = session?.user as
+  | (NonNullable<typeof session>['user'] & {
+      role?: string;
+      approvalStatus?: string;
+    })
+  | undefined;
+
+const isAdmin = sessionUser?.role === 'admin';
+const roleLabel = sessionUser?.role ? ROLE_LABELS[sessionUser.role] || sessionUser.role : 'Giảng viên';
+const approvalLabel = sessionUser?.approvalStatus
+  ? APPROVAL_LABELS[sessionUser.approvalStatus] || sessionUser.approvalStatus
+  : 'Đã phê duyệt';
 ---
 
 <div
@@ -19,13 +33,24 @@ try {
   class="bg-brand-white border border-brand-line rounded-[20px] p-5 sm:p-6 shadow-sm transition-all"
 >
   {
-    session?.user ? (
+    sessionUser && session ? (
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy">
-            <span class="w-2 h-2 rounded-full bg-brand-violet animate-pulse" />
-            Phiên đã xác thực
-          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy">
+              <span class="w-2 h-2 rounded-full bg-brand-violet animate-pulse" />
+              Phiên nội bộ đã xác thực
+            </span>
+            <span
+              class:list={[
+                'inline-flex items-center px-2.5 py-1 rounded-pill text-xs font-bold',
+                isAdmin ? 'bg-brand-navy text-brand-lime' : 'bg-brand-violet-50 text-brand-violet',
+              ]}
+            >
+              {roleLabel}
+            </span>
+          </div>
+
           <button
             type="button"
             id="sign-out-btn"
@@ -37,24 +62,28 @@ try {
 
         <div class="flex items-center gap-4 pt-1">
           <div class="w-14 h-14 rounded-full bg-brand-violet flex items-center justify-center text-brand-lime text-xl font-extrabold ring-4 ring-brand-violet-100 shrink-0 overflow-hidden">
-            {session.user.image ? (
-              <img src={session.user.image} alt={session.user.name || 'Học viên'} class="w-full h-full object-cover" />
-            ) : session.user.name ? (
-              session.user.name.charAt(0).toUpperCase()
+            {sessionUser.image ? (
+              <img src={sessionUser.image} alt={sessionUser.name || 'Giảng viên'} class="w-full h-full object-cover" />
+            ) : sessionUser.name ? (
+              sessionUser.name.charAt(0).toUpperCase()
             ) : (
-              'L'
+              'G'
             )}
           </div>
           <div class="min-w-0">
-            <h3 class="font-extrabold text-lg text-brand-navy truncate">{session.user.name || 'Học viên'}</h3>
-            <p class="text-sm text-brand-muted truncate">{session.user.email}</p>
+            <h3 class="font-extrabold text-lg text-brand-navy truncate">{sessionUser.name || 'Giảng viên'}</h3>
+            <p class="text-sm text-brand-muted truncate">{sessionUser.email}</p>
           </div>
         </div>
 
         <div class="bg-brand-violet-50/70 border border-brand-violet-100 rounded-[12px] p-3.5 text-xs text-brand-text space-y-1.5">
           <div class="flex items-center justify-between gap-3">
-            <span class="text-brand-muted font-medium">Mã tài khoản</span>
-            <span class="font-mono font-semibold text-brand-navy">{session.user.id.slice(0, 12)}...</span>
+            <span class="text-brand-muted font-medium">Trạng thái duyệt</span>
+            <span class="font-bold text-brand-navy">{approvalLabel}</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-brand-muted font-medium">Mã nhân sự</span>
+            <span class="font-mono font-semibold text-brand-navy">{sessionUser.id.slice(0, 12)}...</span>
           </div>
           <div class="flex items-center justify-between gap-3">
             <span class="text-brand-muted font-medium">Phiên hết hạn</span>
@@ -65,9 +94,15 @@ try {
         </div>
 
         <div class="flex flex-wrap gap-2.5 pt-1">
-          <a href="/" class="btn btn--primary btn--sm flex-1">
-            Về trang chủ <span class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
-          </a>
+          {isAdmin ? (
+            <a href="/admin/users" class="btn btn--primary btn--sm flex-1">
+              Quản lý nhân sự & Lời mời <span class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
+            </a>
+          ) : (
+            <a href="/" class="btn btn--primary btn--sm flex-1">
+              Về trang chủ <span class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
+            </a>
+          )}
           <button
             type="button"
             hx-get="/partials/user-profile"
@@ -125,14 +160,14 @@ try {
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                 />
               </svg>
             </div>
             <div>
-              <h3 class="font-bold text-sm sm:text-base text-brand-navy">Trạng thái phiên: Khách</h3>
+              <h3 class="font-bold text-sm sm:text-base text-brand-navy">Trạng thái phiên: Chưa đăng nhập</h3>
               <p class="text-xs text-brand-muted mt-0.5">
-                Đăng nhập ở biểu mẫu phía trên để kích hoạt cổng học viên.
+                Cổng nội bộ chỉ dành cho Giảng viên & Quản trị viên có email được mời.
               </p>
             </div>
           </div>
