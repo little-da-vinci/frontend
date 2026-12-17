@@ -29,8 +29,10 @@
     "cf:types": "wrangler types"
   },
   "dependencies": {
+    "@astrojs/alpinejs": "^1.0.0",
     "@astrojs/cloudflare": "^14.4.0",
     "@tailwindcss/vite": "^4.3.3",
+    "alpinejs": "^3.17.6",
     "astro": "^7.4.1",
     "better-auth": "^1.7.10",
     "drizzle-orm": "^0.45.4",

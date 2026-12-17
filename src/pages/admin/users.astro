@@ -10,17 +10,8 @@ export const prerender = false;
   description="Trang quản trị danh sách giảng viên, phê duyệt tài khoản và tạo liên kết mời nội bộ."
   pageId="admin-users"
   showMobileCta={false}
+  withHtmx={true}
 >
-  <Fragment slot="head">
-    <script>
-      import htmx from 'htmx.org';
-      window.htmx = htmx;
-      if (document.readyState !== 'loading') {
-        htmx.process(document.body);
-      }
-    </script>
-  </Fragment>
-
   <section class="min-h-[calc(100vh-var(--header))] py-8 sm:py-12 bg-gradient-to-b from-brand-violet-50/70 via-brand-paper to-brand-white">
     <div class="ldv-container space-y-6">
       <ol class="crumbs">
