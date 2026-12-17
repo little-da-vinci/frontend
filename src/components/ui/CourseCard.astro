@@ -3,12 +3,19 @@ import { TERMS, TRACKS, type Course } from '../../data/courses';
 
 interface Props {
   course: Course;
+  filterable?: boolean;
 }
 
-const { course } = Astro.props;
+const { course, filterable = false } = Astro.props;
 ---
 
-<a class="course" href={`/khoa-hoc/${course.slug}`} data-track={course.track} data-term={course.term}>
+<a
+  class="course"
+  href={`/khoa-hoc/${course.slug}`}
+  data-track={course.track}
+  data-term={course.term}
+  x-show={filterable ? `track === 'all' || track === '${course.track}'` : undefined}
+>
   <div class="course__meta">
     <span class="badge badge--navy">
       HK{course.term} · {TERMS[course.term]}

@@ -9,7 +9,14 @@ interface Props {
 const { activeNav } = Astro.props;
 ---
 
-<header class="site-header">
+<header
+  class="site-header"
+  x-data="{ open: false }"
+  x-init="$watch('open', (v) => { document.body.classList.toggle('menu-open', v); if (v) $el.classList.remove('is-hidden'); })"
+  @keydown.escape.window="open = false"
+  @ldv:close-menu.window="open = false"
+  @focusin="$el.classList.remove('is-hidden')"
+>
   <div class="ldv-container header__inner">
     <a href="/" class="brand" aria-label="Little Da Vinci Tech Academy, trang chủ">
       <img src="/images/brand-logo.png" alt="" width="32" height="36" />
@@ -19,7 +26,13 @@ const { activeNav } = Astro.props;
       </span>
     </a>
 
-    <nav id="navlinks" class="nav" aria-label="Điều hướng chính">
+    <nav
+      id="navlinks"
+      class="nav"
+      aria-label="Điều hướng chính"
+      :class="{ open }"
+      @click="if ($event.target?.closest?.('a')) open = false"
+    >
       {NAV_ITEMS.map((item) => (
         <a data-page={item.id} href={item.href} aria-current={activeNav === item.id ? 'page' : undefined}>
           {item.label}
@@ -41,6 +54,8 @@ const { activeNav } = Astro.props;
       aria-label="Menu"
       aria-expanded="false"
       aria-controls="navlinks"
+      :aria-expanded="String(open)"
+      @click="open = !open"
     >
       <Icon name="menu-open" class="i-open" />
       <Icon name="menu-close" class="i-close" />

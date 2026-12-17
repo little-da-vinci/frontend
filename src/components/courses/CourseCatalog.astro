@@ -8,32 +8,37 @@ const filterOptions: Array<{ value: 'all' | CourseTrack; label: string }> = [
   { value: 'code', label: TRACKS.code },
   { value: 'stem', label: TRACKS.stem },
 ];
+
+const trackCounts: Record<'all' | CourseTrack, number> = {
+  all: COURSES.length,
+  game: COURSES.filter((course) => course.track === 'game').length,
+  code: COURSES.filter((course) => course.track === 'code').length,
+  stem: COURSES.filter((course) => course.track === 'stem').length,
+};
 ---
 
-<div class="filters" role="group" aria-label="Lọc theo chủ đề">
-  {filterOptions.map((opt) => (
-    <button type="button" data-filter={opt.value} aria-pressed={opt.value === 'all' ? 'true' : 'false'}>
-      {opt.label}
-    </button>
-  ))}
+<div x-data={`{ track: 'all', counts: ${JSON.stringify(trackCounts)} }`}>
+  <div class="filters" role="group" aria-label="Lọc theo chủ đề">
+    {filterOptions.map((opt) => (
+      <button
+        type="button"
+        data-filter={opt.value}
+        aria-pressed={opt.value === 'all' ? 'true' : 'false'}
+        :aria-pressed={`String(track === '${opt.value}')`}
+        @click={`track = '${opt.value}'`}
+      >
+        {opt.label}
+      </button>
+    ))}
+  </div>
+
+  <p id="courseCount" class="sr-only" aria-live="polite" x-text="`Đang hiển thị ${counts[track]} khóa học`">
+    Đang hiển thị {COURSES.length} khóa học
+  </p>
+
+  <div id="courseList" class="grid-3">
+    {COURSES.map((course) => (
+      <CourseCard course={course} filterable />
+    ))}
+  </div>
 </div>
-
-<p id="courseCount" class="sr-only" aria-live="polite">
-  Đang hiển thị {COURSES.length} khóa học
-</p>
-
-<div id="courseList" class="grid-3">
-  {COURSES.map((course) => (
-    <CourseCard course={course} />
-  ))}
-</div>
-
-<script>
-  import { initCourseFilter } from '@/features/courses';
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCourseFilter);
-  } else {
-    initCourseFilter();
-  }
-</script>
