@@ -199,8 +199,7 @@ function main() {
   }
 }
 
-const isDirectEntry =
-  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isDirectEntry = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectEntry) {
   main();

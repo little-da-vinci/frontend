@@ -23,23 +23,27 @@ Combine **Tier 1 (zero-critical-path loading, GPU/DOM hygiene, SEO visibility sa
 ## User Stories
 
 ### Fast First Paint & Progressive Enhancement
+
 1. As a first-time visitor loading `/`, I want the Hero headline, classroom photo (LCP), and CTAs to paint immediately without waiting on airplane animation JS or forced synchronous layout calculations, so that the page feels instant.
 2. As a visitor clicking the Hero `Bắt đầu hành trình` CTA before the flight script finishes idle-loading (or with reduced motion / Save-Data / mobile viewport), I want it to navigate smoothly to `#tran-tro` using a standard anchor link, so that the primary CTA never feels broken.
 3. As a visitor with `prefers-reduced-motion: reduce`, Data Saver (`saveData`), or a mobile viewport (`< 768px`), I want the homepage to skip downloading `flight-engine.ts` altogether while still rendering the sticky header scroll shadow, Stage 04 cabin seat pagination, Stage 05 suitcase cards, and Stage 07 runway cleanly.
 
 ### Smooth Native Scrolling & Flight Choreography
+
 4. As a desktop visitor scrolling `/` with a trackpad, mouse wheel, scrollbar, or keyboard, I want completely native, 60 fps compositor-thread scrolling with gentle proximity snapping between stages and zero scroll blocking or 1-second scroll lag.
 5. As a desktop visitor scrolling from one stage to the next, I want the airplane to launch from the header logo (after the idle intro), fly along its curved Bézier arcs between landing pads (`tr`, `tl`, `runway`), and land cleanly on the active stage's pad ring without fighting my scroll direction.
 6. As a desktop visitor scrolling natively into or out of Stage 04 (`Đội ngũ`), I want the plane to transition cleanly out of view and reveal the drifting clouds and cabin fuselage without abrupt `window.scrollTo` jumps or scroll locking.
 7. As a desktop visitor clicking a `.rail` stage dot, the Hero `Bắt đầu hành trình` CTA, or a `#section` anchor link, I want the full intentional flight choreography (including smooth scrolling to the target stage and the signature Stage 04 `15×` cabin zoom-in / zoom-out veil transition) to play cleanly.
 
 ### Visual Efficiency & SEO Safety
+
 8. As a visitor on a laptop or integrated GPU, I want the airplane's ground shadow to render softly beneath the plane without duplicating the 21-node SVG or running a per-frame Gaussian blur filter, and without holding idle `will-change` compositor layers when the plane is parked or off-stage.
 9. As a search engine crawler (such as Googlebot WRS) rendering `/` without scrolling, I want all 4 Stage 05 semester suitcase cards (`.case`) and all stage copy to remain visible (`opacity: 1`) in the rendered DOM rather than hidden behind a scroll-gated JS class.
 
 ## Implementation Decisions
 
 ### 1. Deferred, Guarded Dynamic Boot (`src/components/home/FlightController.astro`)
+
 - Replace eager static `import { initFlightEngine } from '../../lib/flight-engine'` with a lightweight inline bootstrap script:
   - Always initialize `initCabinSeats()` lazily (either via `IntersectionObserver` on `[data-seats]` with `rootMargin: '200px'` or on idle — keeping `cabin-seats.ts` out of the critical path too).
   - Compute eligibility before requesting `flight-engine.ts`:
@@ -61,10 +65,12 @@ Combine **Tier 1 (zero-critical-path loading, GPU/DOM hygiene, SEO visibility sa
   - If a desktop user resizes across `768px` or toggles `prefers-reduced-motion` during a session, handle graceful teardown (`destroy` / hide plane + disconnect observers) when motion is disabled or viewport drops below `768px`.
 
 ### 2. Progressive Fallbacks Outside `flight-engine.ts`
+
 - **`src/components/home/HeroStage.astro`:** Change the primary CTA from `<button class="btn btn--primary" type="button" data-next>` to `<a class="btn btn--primary" href="#tran-tro" data-next>`. When `flight-engine.ts` is not loaded (or before idle boot), clicking it performs native anchor navigation to `#tran-tro`. When `flight-engine.ts` is active, its click handler intercepts `[data-next]` and runs `goTo(currentIndex + 1, { focus: true })`.
 - **`src/lib/site-ui.ts`:** Remove the `if (!document.querySelector('[data-stage]'))` guard around the passive `.site-header` `is-scrolled` listener so every page — including `/` when `flight-engine.ts` is skipped or deferred — gets the sticky header elevation shadow from one single place. Remove the duplicate `headerState()` function from `flight-engine.ts`.
 
 ### 3. Passive Native Scrolling + `IntersectionObserver` Stage Tracking (`src/lib/flight-engine.ts` & `src/styles/flight.css`)
+
 - **Remove all non-passive scroll hijacking** from `src/lib/flight-engine.ts`:
   - Delete `wheel` (`{ passive: false }`), `touchstart`, `touchmove` (`{ passive: false }`), `touchend`, `keydown` (`ArrowUp`/`ArrowDown`/`PageUp`/`PageDown`/`Space` hijack), `canScrollInside()`, `step()`, `lastWheelT`, `lastMag`, and `takeoffLead()` delay-before-scroll.
   - Keep **only** `{ passive: true }` listeners on `scroll` (lightweight `rAF`-throttled parked-plane position sync) and `resize`.
@@ -97,6 +103,7 @@ Combine **Tier 1 (zero-critical-path loading, GPU/DOM hygiene, SEO visibility sa
   - When `F.mode === 'parked'` and the plane is hidden (`logo`, `cabin`, or `F.away`), the scroll listener exits in O(1) without queuing a `rAF`.
 
 ### 4. Debounced Layout & Narrower Observation (`src/lib/flight-engine.ts`)
+
 - Coalesce `relayout()` behind a single `requestAnimationFrame` token (`relayoutRaf`):
   ```ts
   let relayoutRaf = 0;
@@ -114,6 +121,7 @@ Combine **Tier 1 (zero-critical-path loading, GPU/DOM hygiene, SEO visibility sa
 - Gate `window.__flight` debug exposure behind `if (import.meta.env.DEV)`.
 
 ### 5. Lighter Plane Shadow & GPU Layer Hygiene (`src/lib/flight-engine.ts` & `src/styles/flight.css`)
+
 - **Single SVG injection:** Change `src/lib/flight-engine.ts:165` from:
   ```ts
   plane.innerHTML = `<div class="plane__shadow">${PLANE_SVG}</div><div class="plane__body">${PLANE_SVG}</div>`;
@@ -131,6 +139,7 @@ Combine **Tier 1 (zero-critical-path loading, GPU/DOM hygiene, SEO visibility sa
   - Apply `will-change: transform` only on `.plane.is-flying`, `.plane.is-flying .plane__body`, `.plane.is-flying .plane__shadow`, and `.is-current .cloud` (and `.zoomveil` only while visible via an `.is-veiling` class).
 
 ### 6. SEO Visibility Safeguard for Stage 05 Suitcases (`src/styles/flight.css` & `src/lib/flight-engine.ts`)
+
 - Remove the `opacity: 0; transform: translateX(-60px);` default hidden state on `.case` in `src/styles/flight.css:1057-1071`.
 - Keep `.case` rendered at `opacity: 1; transform: none;` by default (so initial HTML, Googlebot WRS, reduced-motion, mobile, and Save-Data all render every semester card visibly).
 - For the desktop arrival motion when scrolling/navigating into Stage 05:
@@ -144,8 +153,8 @@ Combine **Tier 1 (zero-critical-path loading, GPU/DOM hygiene, SEO visibility sa
   - `pnpm astro check` and `pnpm build` pass cleanly with zero TypeScript or Astro errors.
   - Inspect `dist/client/_astro/` output to confirm `flight-engine` is emitted as a separate async chunk (not statically imported in the initial entry chunk) and is smaller than the current 16.6 KB baseline.
 - **Manual browser & Lighthouse verification (desktop `1440×900` + mobile `390×844`):**
-  1. **Network / lazy-load check:** On desktop, verify `flight-engine` chunk loads *after* initial paint; on mobile (`390×844`), `prefers-reduced-motion: reduce`, and Save-Data (`navigator.connection.saveData`), verify `flight-engine` chunk is **never fetched** (0 requests).
-  2. **Lighthouse audit on `/`:** Confirm zero *"Does not use passive listeners to improve scrolling performance"* warnings, zero CLS, improved TBT/LCP, and visible Stage 05 content in a tall non-scrolled viewport snapshot (simulating Googlebot WRS).
+  1. **Network / lazy-load check:** On desktop, verify `flight-engine` chunk loads _after_ initial paint; on mobile (`390×844`), `prefers-reduced-motion: reduce`, and Save-Data (`navigator.connection.saveData`), verify `flight-engine` chunk is **never fetched** (0 requests).
+  2. **Lighthouse audit on `/`:** Confirm zero _"Does not use passive listeners to improve scrolling performance"_ warnings, zero CLS, improved TBT/LCP, and visible Stage 05 content in a tall non-scrolled viewport snapshot (simulating Googlebot WRS).
   3. **Interactive choreography check (desktop):**
      - Smooth native wheel/trackpad/keyboard scrolling through all 7 stages + footer, with proximity snapping and zero scroll blocking.
      - Logo takeoff intro fires cleanly; plane flies and lands on pads for Stages 02, 03, 05, 06, and 07 runway; parked plane stays aligned to its pad during scroll.

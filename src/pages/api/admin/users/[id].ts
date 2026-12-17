@@ -27,11 +27,7 @@ export const PATCH: APIRoute = async ({ params, request }) => {
   const action = typeof body.action === 'string' ? body.action : '';
   const { db, auth, session } = gate.ctx;
 
-  const targetRows = await db
-    .select()
-    .from(schema.user)
-    .where(eq(schema.user.id, userId))
-    .limit(1);
+  const targetRows = await db.select().from(schema.user).where(eq(schema.user.id, userId)).limit(1);
 
   const target = targetRows[0];
   if (!target) {

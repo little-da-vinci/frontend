@@ -515,8 +515,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
     plane!.style.opacity = String(vis);
     plane!.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     planeBody.style.transform =
-      `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) ` +
-      `rotate(${tilt.toFixed(2)}deg) scale(${sc})`;
+      `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) ` + `rotate(${tilt.toFixed(2)}deg) scale(${sc})`;
     const so = 10 + alt * (small ? 22 : 36);
     planeShadow.style.transform =
       `translate(-56%, calc(-84% + ${so}px)) scaleX(${fs.toFixed(3)}) ` +
@@ -761,7 +760,8 @@ export function initFlightEngine(): FlightEngineHandle | null {
     };
 
     if (zoomy) {
-      busyUntil = performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 300;
+      busyUntil =
+        performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 300;
       fly(i);
       focusIt();
       return;
@@ -857,7 +857,8 @@ export function initFlightEngine(): FlightEngineHandle | null {
   window.addEventListener(
     'keydown',
     (ev) => {
-      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || isTyping(document.activeElement)) return;
+      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || isTyping(document.activeElement))
+        return;
       if (!G) layout();
       const k = ev.key;
       if (k === 'PageDown' || (k === ' ' && !ev.shiftKey) || k === 'ArrowDown') {

@@ -26,18 +26,18 @@ import QuoteCard from '../ui/QuoteCard.astro';
             loading="lazy"
           />
         </figure>
-        {VOICES_HOME_DATA.photoSlots.map((slot) => <PlaceholderSlot label={slot} />)}
+        {VOICES_HOME_DATA.photoSlots.map((slot) => (
+          <PlaceholderSlot label={slot} />
+        ))}
       </div>
 
-      {
-        VOICES_HOME_DATA.showQuotes && (
-          <div class="quotes">
-            {HOMEPAGE_TESTIMONIAL_DRAFTS.map((t) => (
-              <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
-            ))}
-          </div>
-        )
-      }
+      {VOICES_HOME_DATA.showQuotes && (
+        <div class="quotes">
+          {HOMEPAGE_TESTIMONIAL_DRAFTS.map((t) => (
+            <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
+          ))}
+        </div>
+      )}
     </div>
 
     <a class="link-more" href={VOICES_HOME_DATA.moreLink.href}>

@@ -33,7 +33,9 @@ export const prerender = true;
         Kinh nghiệm từ NUS, MIT, DBS, Bosch và lớp học công nghệ tại Anh Quốc
       </SectionHead>
       <div class="mentors">
-        {ADVISORS.map((advisor) => <MentorDetailCard advisor={advisor} />)}
+        {ADVISORS.map((advisor) => (
+          <MentorDetailCard advisor={advisor} />
+        ))}
       </div>
     </div>
   </section>
@@ -47,14 +49,14 @@ export const prerender = true;
         Thành viên trẻ: giáo viên, trợ giảng, tình nguyện viên
       </SectionHead>
       <div class="gallery" aria-label="Thành viên trẻ">
-        {YOUNG_TEAM_SLOTS.map((label) => <PlaceholderSlot label={label} />)}
+        {YOUNG_TEAM_SLOTS.map((label) => (
+          <PlaceholderSlot label={label} />
+        ))}
       </div>
       <div class="grid-3 mt-s6">
-        {
-          YOUNG_TEAM_CRITERIA.map((item) => (
-            <InfoCard icon={item.icon} title={item.title} description={item.description} />
-          ))
-        }
+        {YOUNG_TEAM_CRITERIA.map((item) => (
+          <InfoCard icon={item.icon} title={item.title} description={item.description} />
+        ))}
       </div>
     </div>
   </section>

@@ -10,22 +10,23 @@ import SectionHead from '../ui/SectionHead.astro';
     </SectionHead>
 
     <div class="grid-2 paths-2">
-      {
-        RUNWAY_PATHS.map((item) => (
-          <article class:list={['path', item.variant === 'lime' && 'path--lime']}>
-            <span class="path__tag">{item.tag}</span>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-            <div class="actions">
-              {item.actions.map((action) => (
-                <a href={action.href} class={`btn btn--${action.variant}`}>
-                  {action.label} <span class="arrow" aria-hidden="true">→</span>
-                </a>
-              ))}
-            </div>
-          </article>
-        ))
-      }
+      {RUNWAY_PATHS.map((item) => (
+        <article class:list={['path', item.variant === 'lime' && 'path--lime']}>
+          <span class="path__tag">{item.tag}</span>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+          <div class="actions">
+            {item.actions.map((action) => (
+              <a href={action.href} class={`btn btn--${action.variant}`}>
+                {action.label}{' '}
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
     </div>
   </div>
 

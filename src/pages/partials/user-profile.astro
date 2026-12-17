@@ -9,43 +9,45 @@ const isHtmx = Astro.request.headers.get('HX-Request') === 'true';
 Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
 ---
 
-{
-  isHtmx ? (
-    <UserProfileCard />
-  ) : (
-    <SiteLayout
-      title="Trạng thái phiên | Little Da Vinci Tech Academy"
-      description="Kiểm tra trạng thái phiên đăng nhập cổng Giảng viên Little Da Vinci Tech Academy."
-      pageId="login"
-      showMobileCta={false}
-    >
-      <Fragment slot="head">
-        <script>
-          import htmx from 'htmx.org';
-          (window as any).htmx = htmx;
-          if (document.readyState !== 'loading') {
-            htmx.process(document.body);
-          }
-        </script>
-      </Fragment>
+{isHtmx ? (
+  <UserProfileCard />
+) : (
+  <SiteLayout
+    title="Trạng thái phiên | Little Da Vinci Tech Academy"
+    description="Kiểm tra trạng thái phiên đăng nhập cổng Giảng viên Little Da Vinci Tech Academy."
+    pageId="login"
+    showMobileCta={false}
+  >
+    <Fragment slot="head">
+      <script>
+        import htmx from 'htmx.org';
+        (window as any).htmx = htmx;
+        if (document.readyState !== 'loading') {
+          htmx.process(document.body);
+        }
+      </script>
+    </Fragment>
 
-      <section class="min-h-[calc(100vh-var(--header))] py-10 sm:py-14 bg-gradient-to-b from-brand-violet-50 via-brand-paper to-brand-white">
-        <div class="ldv-container max-w-2xl">
-          <ol class="crumbs">
-            <li><a href="/">Trang chủ</a></li>
-            <li><a href="/login">Cổng Giảng viên</a></li>
-            <li aria-current="page">Trạng thái phiên</li>
-          </ol>
+    <section class="min-h-[calc(100vh-var(--header))] py-10 sm:py-14 bg-gradient-to-b from-brand-violet-50 via-brand-paper to-brand-white">
+      <div class="ldv-container max-w-2xl">
+        <ol class="crumbs">
+          <li>
+            <a href="/">Trang chủ</a>
+          </li>
+          <li>
+            <a href="/login">Cổng Giảng viên</a>
+          </li>
+          <li aria-current="page">Trạng thái phiên</li>
+        </ol>
 
-          <UserProfileCard />
+        <UserProfileCard />
 
-          <p class="text-xs text-brand-muted text-center mt-6">
-            <a href="/login" class="font-bold text-brand-violet hover:underline">
-              &larr; Mở trang cổng đăng nhập đầy đủ
-            </a>
-          </p>
-        </div>
-      </section>
-    </SiteLayout>
-  )
-}
+        <p class="text-xs text-brand-muted text-center mt-6">
+          <a href="/login" class="font-bold text-brand-violet hover:underline">
+            &larr; Mở trang cổng đăng nhập đầy đủ
+          </a>
+        </p>
+      </div>
+    </section>
+  </SiteLayout>
+)}

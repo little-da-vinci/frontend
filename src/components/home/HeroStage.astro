@@ -16,12 +16,17 @@ import Icon from '../ui/Icon.astro';
       <p class="lead">{HERO_DATA.lead}</p>
 
       <ul class="chips chips--values" aria-label="Từ khóa nổi bật">
-        {HERO_DATA.values.map((value) => <li>{value}</li>)}
+        {HERO_DATA.values.map((value) => (
+          <li>{value}</li>
+        ))}
       </ul>
 
       <div class="actions">
         <a class="btn btn--primary" href="#tran-tro" data-next>
-          {HERO_DATA.primaryCtaLabel} <span class="arrow" aria-hidden="true">↓</span>
+          {HERO_DATA.primaryCtaLabel}{' '}
+          <span class="arrow" aria-hidden="true">
+            ↓
+          </span>
         </a>
         <a class="btn btn--outline" href={HERO_DATA.secondaryCta.href}>
           {HERO_DATA.secondaryCta.label}
@@ -29,14 +34,12 @@ import Icon from '../ui/Icon.astro';
       </div>
 
       <ul class:list={['trust', HERO_DATA.trust.length === 1 && 'trust--single']}>
-        {
-          HERO_DATA.trust.map((item) => (
-            <li>
-              <Icon name={item.icon} />
-              <span>{item.text}</span>
-            </li>
-          ))
-        }
+        {HERO_DATA.trust.map((item) => (
+          <li>
+            <Icon name={item.icon} />
+            <span>{item.text}</span>
+          </li>
+        ))}
       </ul>
     </div>
 
@@ -49,11 +52,9 @@ import Icon from '../ui/Icon.astro';
           alt={HERO_DATA.photo.alt}
           fetchpriority="high"
         />
-        {
-          HERO_DATA.tags.map((tag) => (
-            <span class={`tag tag--${tag.variant}`}>{tag.text}</span>
-          ))
-        }
+        {HERO_DATA.tags.map((tag) => (
+          <span class={`tag tag--${tag.variant}`}>{tag.text}</span>
+        ))}
       </figure>
     </div>
   </div>

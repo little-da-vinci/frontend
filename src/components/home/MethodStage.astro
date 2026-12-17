@@ -17,11 +17,9 @@ import InfoCard from '../ui/InfoCard.astro';
     <div class="method-block">
       <h3 class="method-block__label">{METHOD_HOME_DATA.principlesLabel}</h3>
       <div class="grid-4 mt-s3">
-        {
-          METHOD_HOME_DATA.principles.map((item) => (
-            <InfoCard title={item.title} description={item.description} flat />
-          ))
-        }
+        {METHOD_HOME_DATA.principles.map((item) => (
+          <InfoCard title={item.title} description={item.description} flat />
+        ))}
       </div>
     </div>
 

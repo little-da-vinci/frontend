@@ -44,13 +44,13 @@ export const POST: APIRoute = async ({ request }) => {
     if (invite.status === 'accepted') {
       return jsonResponse(
         { error: 'Lời mời này đã được sử dụng. Vui lòng đăng nhập tại cổng Giảng viên.' },
-        409
+        409,
       );
     }
     if (invite.isExpired) {
       return jsonResponse(
         { error: 'Liên kết mời đã hết hạn. Vui lòng nhờ Quản trị viên tạo lời mời mới.' },
-        410
+        410,
       );
     }
 
@@ -66,7 +66,7 @@ export const POST: APIRoute = async ({ request }) => {
           error:
             'Email này đã có tài khoản trên hệ thống. Vui lòng đăng nhập bằng Google hoặc mật khẩu đã thiết lập.',
         },
-        409
+        409,
       );
     }
 
@@ -92,8 +92,7 @@ export const POST: APIRoute = async ({ request }) => {
       return jsonResponse({
         ok: true,
         status: 'pending_approval',
-        message:
-          'Tài khoản đã được tạo! Vui lòng chờ Quản trị viên phê duyệt trước khi đăng nhập.',
+        message: 'Tài khoản đã được tạo! Vui lòng chờ Quản trị viên phê duyệt trước khi đăng nhập.',
       });
     }
 
@@ -108,9 +107,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     const responseHeaders = new Headers();
     const setCookies =
-      typeof signInRes.headers.getSetCookie === 'function'
-        ? signInRes.headers.getSetCookie()
-        : [];
+      typeof signInRes.headers.getSetCookie === 'function' ? signInRes.headers.getSetCookie() : [];
     for (const cookie of setCookies) {
       responseHeaders.append('Set-Cookie', cookie);
     }
@@ -126,7 +123,7 @@ export const POST: APIRoute = async ({ request }) => {
         message: 'Kích hoạt tài khoản thành công! Đang chuyển hướng...',
       },
       200,
-      responseHeaders
+      responseHeaders,
     );
   } catch (err) {
     console.error('Invite accept error:', err);

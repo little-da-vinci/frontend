@@ -19,6 +19,7 @@ This project stores encrypted secrets directly in git using [Mozilla SOPS](https
 ## 1. Prerequisites (Install `sops` and `age`)
 
 ### Linux (Ubuntu / Debian)
+
 `age` is in apt; install `sops` from the [getsops/sops releases](https://github.com/getsops/sops/releases):
 
 ```bash
@@ -31,11 +32,13 @@ rm -f /tmp/sops
 ```
 
 ### macOS
+
 ```bash
 brew install sops age
 ```
 
 ### Windows
+
 ```powershell
 winget install Mozilla.sops
 winget install FiloSottile.age
@@ -61,7 +64,7 @@ Print your **public** key (starts with `age1...`):
 age-keygen -y ~/.config/sops/age/keys.txt
 ```
 
-*(Never share or commit the `AGE-SECRET-KEY-1...` line inside `keys.txt`.)*
+_(Never share or commit the `AGE-SECRET-KEY-1...` line inside `keys.txt`.)_
 
 On macOS/Linux/Windows, SOPS wrapper scripts automatically check `~/.config/sops/age/keys.txt` (plus the platform default `sops/age/keys.txt` path). You can also set `SOPS_AGE_KEY_FILE`:
 
@@ -98,27 +101,28 @@ export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 
 ## 4. Day-to-Day Commands
 
-| Command | What it does |
-| --- | --- |
-| `pnpm run dev` | Decrypts `secrets.dev.enc.yaml` into memory (zero disk files) and starts Astro + Cloudflare `workerd`. |
-| `pnpm run dev:plain` | Starts `astro dev` without SOPS (useful for editing static pages like `/` when no key is configured). |
-| `pnpm run secrets:edit` | Opens `secrets.dev.enc.yaml` in `$EDITOR` and re-encrypts on save. |
-| `pnpm run secrets:edit:prod` | Opens `secrets.prod.enc.yaml` in `$EDITOR` and re-encrypts on save. |
+| Command                       | What it does                                                                                               |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm run dev`                | Decrypts `secrets.dev.enc.yaml` into memory (zero disk files) and starts Astro + Cloudflare `workerd`.     |
+| `pnpm run dev:plain`          | Starts `astro dev` without SOPS (useful for editing static pages like `/` when no key is configured).      |
+| `pnpm run secrets:edit`       | Opens `secrets.dev.enc.yaml` in `$EDITOR` and re-encrypts on save.                                         |
+| `pnpm run secrets:edit:prod`  | Opens `secrets.prod.enc.yaml` in `$EDITOR` and re-encrypts on save.                                        |
 | `pnpm run secrets:updatekeys` | Re-encrypts `secrets.dev.enc.yaml` and `secrets.prod.enc.yaml` after adding/removing keys in `.sops.yaml`. |
-| `pnpm run secrets:verify` | Verifies `.sops.yaml` and checks that all `secrets*.enc.yaml` files contain no plaintext values. |
-| `pnpm run secrets:push:prod` | Pushes `secrets.prod.enc.yaml` to Cloudflare Workers via `wrangler secret bulk` over stdin. |
-| `pnpm run deploy:prod` | Builds/deploys code + `secrets.prod.enc.yaml` atomically via `wrangler deploy --secrets-file`. |
-| `pnpm run preview` | Runs `astro preview` against `dist/` with decrypted dev secrets injected into `workerd`. |
-| `pnpm run db:generate` | Generates SQLite/D1 Drizzle migrations into `drizzle/` from `src/pkg/db/schema.ts`. |
-| `pnpm run db:migrate:local` | Applies `drizzle/` migrations to the local Wrangler D1 database (`DB`). |
-| `pnpm run db:migrate:prod` | Applies `drizzle/` migrations to the remote production D1 database (`DB`). |
-| `pnpm run secrets:decrypt` | Prints `.env`-formatted dev secrets to stdout if an external tool needs them. |
+| `pnpm run secrets:verify`     | Verifies `.sops.yaml` and checks that all `secrets*.enc.yaml` files contain no plaintext values.           |
+| `pnpm run secrets:push:prod`  | Pushes `secrets.prod.enc.yaml` to Cloudflare Workers via `wrangler secret bulk` over stdin.                |
+| `pnpm run deploy:prod`        | Builds/deploys code + `secrets.prod.enc.yaml` atomically via `wrangler deploy --secrets-file`.             |
+| `pnpm run preview`            | Runs `astro preview` against `dist/` with decrypted dev secrets injected into `workerd`.                   |
+| `pnpm run db:generate`        | Generates SQLite/D1 Drizzle migrations into `drizzle/` from `src/pkg/db/schema.ts`.                        |
+| `pnpm run db:migrate:local`   | Applies `drizzle/` migrations to the local Wrangler D1 database (`DB`).                                    |
+| `pnpm run db:migrate:prod`    | Applies `drizzle/` migrations to the remote production D1 database (`DB`).                                 |
+| `pnpm run secrets:decrypt`    | Prints `.env`-formatted dev secrets to stdout if an external tool needs them.                              |
 
 ---
 
 ## 5. Key Sharing & Rotation
 
 ### Adding or Removing a Teammate
+
 1. Add (or remove) their `age1...` public key under `keys:` and `creation_rules:` in [`.sops.yaml`](../../.sops.yaml).
 2. Re-encrypt from a machine that can currently decrypt:
    ```bash
@@ -126,6 +130,7 @@ export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
    ```
 
 ### Rotating the CI Key (`&ci_prod`)
+
 ```bash
 age-keygen -o /tmp/ci-prod-new.txt
 age-keygen -y /tmp/ci-prod-new.txt   # Put this age1... public key in .sops.yaml under &ci_prod

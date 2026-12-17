@@ -3,7 +3,9 @@ const PHONE = /^(0|\+?84)(3|5|7|8|9)\d{8}$/;
 function validateForm(form: HTMLFormElement): HTMLElement | null {
   let firstBad: HTMLElement | null = null;
   const fields = Array.from(
-    form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[required], [data-phone]'),
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      '[required], [data-phone]',
+    ),
   );
 
   fields.forEach((el) => {

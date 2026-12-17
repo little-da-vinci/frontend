@@ -28,7 +28,7 @@ pnpm run secrets:edit
 
 This opens `secrets.dev.enc.yaml` in your text editor as plain text. Change a value, save, and close the editor. SOPS locks the file again automatically. Then commit `secrets.dev.enc.yaml` to git like any normal file.
 
-*(To choose which editor opens, set `EDITOR=nano` or `EDITOR=code --wait` first.)*
+_(To choose which editor opens, set `EDITOR=nano` or `EDITOR=code --wait` first.)_
 
 ### 3. Apply database migrations (Cloudflare D1)
 

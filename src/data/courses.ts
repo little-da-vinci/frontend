@@ -83,11 +83,7 @@ export const TERM_SUMMARIES: TermSummary[] = [
     label: 'Học kỳ 2 · Sáng tạo',
     title: 'Sáng tạo',
     suitcaseVariant: 'lime',
-    suitcaseOutcomes: [
-      'Game platform nhiều màn',
-      'Game arcade hoàn chỉnh',
-      'Xe dò đường như xe tự lái',
-    ],
+    suitcaseOutcomes: ['Game platform nhiều màn', 'Game arcade hoàn chỉnh', 'Xe dò đường như xe tự lái'],
     toolSummaries: [
       { name: 'Bloxels', description: 'Tự thiết kế màn chơi' },
       { name: 'MakeCode Arcade', description: 'Lập trình game cổ điển' },
@@ -143,7 +139,8 @@ export const COURSES: Course[] = [
     track: 'game',
     tool: 'Minecraft Education',
     title: 'Kiến trúc sư thế giới Minecraft',
-    outcome: 'Con thiết kế một thế giới theo chủ đề, dùng khối lệnh để tự động hóa công việc và tạo nhiệm vụ cho bạn bè chơi thử.',
+    outcome:
+      'Con thiết kế một thế giới theo chủ đề, dùng khối lệnh để tự động hóa công việc và tạo nhiệm vụ cho bạn bè chơi thử.',
     project: 'Một thế giới Minecraft có nhiệm vụ và cơ chế tự động do con thiết kế.',
     life: 'Thiết kế ngôi nhà, khu vườn hay ngôi trường mơ ước, và hiểu cách một kiến trúc sư lên kế hoạch cho công trình.',
     skills: ['Tư duy không gian', 'Lập kế hoạch', 'Làm việc nhóm'],
@@ -154,7 +151,8 @@ export const COURSES: Course[] = [
     track: 'code',
     tool: 'Scratch',
     title: 'Lập trình game đầu tiên với Scratch',
-    outcome: 'Con kéo thả khối lệnh để điều khiển nhân vật, dùng điều kiện, vòng lặp và biến điểm số để làm game của riêng mình.',
+    outcome:
+      'Con kéo thả khối lệnh để điều khiển nhân vật, dùng điều kiện, vòng lặp và biến điểm số để làm game của riêng mình.',
     project: 'Một game hoặc truyện tranh tương tác con tự lên ý tưởng và lập trình.',
     life: 'Làm thiệp chúc mừng động, trò chơi ôn bài cho em nhỏ, hay kể lại một câu chuyện bằng hoạt hình.',
     skills: ['Tư duy logic', 'Chia nhỏ vấn đề', 'Kể chuyện'],
@@ -165,7 +163,8 @@ export const COURSES: Course[] = [
     track: 'stem',
     tool: 'micro:bit',
     title: 'Nhà phát minh nhí với micro:bit',
-    outcome: 'Con lập trình bo mạch micro:bit hiển thị đèn LED, đọc cảm biến ánh sáng, nhiệt độ, chuyển động và phản hồi bằng âm thanh.',
+    outcome:
+      'Con lập trình bo mạch micro:bit hiển thị đèn LED, đọc cảm biến ánh sáng, nhiệt độ, chuyển động và phản hồi bằng âm thanh.',
     project: 'Một thiết bị nhỏ hữu ích: xúc xắc điện tử, máy đếm bước hoặc đèn báo thông minh.',
     life: 'Đèn ngủ tự bật khi trời tối, máy đo nhiệt độ phòng học, máy đếm bước khi tập thể dục.',
     skills: ['Tư duy kỹ thuật', 'Thử và sửa lỗi', 'Quan sát'],
@@ -176,7 +175,8 @@ export const COURSES: Course[] = [
     track: 'game',
     tool: 'Bloxels',
     title: 'Thiết kế game platform với Bloxels',
-    outcome: 'Con vẽ nhân vật, thiết kế màn chơi bằng khối màu, cân bằng độ khó và kể một câu chuyện qua game.',
+    outcome:
+      'Con vẽ nhân vật, thiết kế màn chơi bằng khối màu, cân bằng độ khó và kể một câu chuyện qua game.',
     project: 'Một game platform nhiều màn chơi, bạn bè chơi được ngay.',
     life: 'Hiểu các trò chơi mình yêu thích được tạo ra thế nào, và biến một câu chuyện thành thế giới để bạn bè cùng chơi.',
     skills: ['Thiết kế', 'Sáng tạo', 'Nhận và dùng góp ý'],
@@ -187,7 +187,8 @@ export const COURSES: Course[] = [
     track: 'code',
     tool: 'MakeCode Arcade',
     title: 'Lập trình game arcade',
-    outcome: 'Con làm game arcade với sprite, va chạm, điểm số và nhiều màn; chơi trên trình duyệt hoặc máy chơi game cầm tay.',
+    outcome:
+      'Con làm game arcade với sprite, va chạm, điểm số và nhiều màn; chơi trên trình duyệt hoặc máy chơi game cầm tay.',
     project: 'Một game arcade hoàn chỉnh có màn hình bắt đầu, điểm và màn kết thúc.',
     life: 'Làm trò chơi ôn từ vựng, ôn toán cho cả lớp; hiểu vì sao game hấp dẫn để chơi có chừng mực.',
     skills: ['Tư duy thuật toán', 'Gỡ lỗi', 'Kiên nhẫn'],
@@ -209,7 +210,8 @@ export const COURSES: Course[] = [
     track: 'game',
     tool: 'Kodu',
     title: 'Thế giới 3D với Kodu',
-    outcome: 'Con dựng thế giới 3D và lập trình nhân vật theo quy tắc “khi… thì…”, tạo luật chơi và thử thách.',
+    outcome:
+      'Con dựng thế giới 3D và lập trình nhân vật theo quy tắc “khi… thì…”, tạo luật chơi và thử thách.',
     project: 'Một game phiêu lưu 3D có nhiệm vụ và nhân vật tự hành động.',
     life: 'Mô phỏng một hệ sinh thái nhỏ, nơi cây, nước và động vật tương tác theo quy luật.',
     skills: ['Tư duy hệ thống', 'Thiết kế luật chơi', 'Sáng tạo'],
@@ -242,7 +244,8 @@ export const COURSES: Course[] = [
     track: 'game',
     tool: 'Unity',
     title: 'Làm game 3D với Unity',
-    outcome: 'Con làm quen công cụ làm game chuyên nghiệp: cảnh 3D, vật lý, camera và script điều khiển nhân vật.',
+    outcome:
+      'Con làm quen công cụ làm game chuyên nghiệp: cảnh 3D, vật lý, camera và script điều khiển nhân vật.',
     project: 'Một game 3D mini con tự thiết kế từ đầu đến cuối.',
     life: 'Hiểu công nghệ phía sau game, phim hoạt hình 3D và thực tế ảo trong y học, kiến trúc.',
     skills: ['Tư duy dự án', 'Lập trình hướng sự kiện', 'Tự học'],
@@ -253,7 +256,8 @@ export const COURSES: Course[] = [
     track: 'code',
     tool: 'Python',
     title: 'Lập trình Python',
-    outcome: 'Con viết code bằng ngôn ngữ lập trình thật: biến, hàm, vòng lặp, danh sách và xử lý dữ liệu nhỏ.',
+    outcome:
+      'Con viết code bằng ngôn ngữ lập trình thật: biến, hàm, vòng lặp, danh sách và xử lý dữ liệu nhỏ.',
     project: 'Một chương trình hoàn chỉnh như trò chơi đoán số, máy tính điểm hoặc chatbot đơn giản.',
     life: 'Tính điểm trung bình, vẽ biểu đồ thời tiết, viết chatbot đơn giản; đây cũng là ngôn ngữ của AI và khoa học dữ liệu.',
     skills: ['Tư duy trừu tượng', 'Viết code sạch', 'Giải quyết vấn đề'],
@@ -304,11 +308,13 @@ export const COURSE_FACTS: string[] = [
 export const ROADMAP_NOTES = [
   {
     title: 'Không học thuộc công cụ',
-    description: 'Công cụ là phương tiện để khám phá; điều các em mang theo là cách đặt câu hỏi và tìm lời giải.',
+    description:
+      'Công cụ là phương tiện để khám phá; điều các em mang theo là cách đặt câu hỏi và tìm lời giải.',
   },
   {
     title: 'Ứng dụng quanh em',
-    description: 'Mỗi khóa đều trả lời: công nghệ này xuất hiện ở đâu trong đời sống, trong những ngành nghề nào?',
+    description:
+      'Mỗi khóa đều trả lời: công nghệ này xuất hiện ở đâu trong đời sống, trong những ngành nghề nào?',
   },
   {
     title: 'Hơn cả công nghệ',

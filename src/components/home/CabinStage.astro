@@ -13,15 +13,13 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
   </svg>
 
   <div class="cabin__sky" aria-hidden="true">
-    {
-      CABIN_BG_CLOUDS.map((c) => (
-        <span class="cloud cloud--bg" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
-          <svg viewBox="0 0 200 80">
-            <use href="#cl" />
-          </svg>
-        </span>
-      ))
-    }
+    {CABIN_BG_CLOUDS.map((c) => (
+      <span class="cloud cloud--bg" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
+        <svg viewBox="0 0 200 80">
+          <use href="#cl" />
+        </svg>
+      </span>
+    ))}
   </div>
 
   <div class="cabin__scene">
@@ -40,7 +38,10 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
           Little Da Vinci
         </span>
         <span class="hull__dash">
-          <i></i><i class="on"></i><i class="on"></i><i></i>
+          <i></i>
+          <i class="on"></i>
+          <i class="on"></i>
+          <i></i>
         </span>
         <span>Đội ngũ đồng hành</span>
       </div>
@@ -48,7 +49,9 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
       <div class="ldv-container seats-viewport" data-seats>
         <div class="seats-track">
           <ol class="seats" aria-label="Các cố vấn chương trình đào tạo">
-            {ADVISORS.map((advisor) => <CabinMentorSeat advisor={advisor} />)}
+            {ADVISORS.map((advisor) => (
+              <CabinMentorSeat advisor={advisor} />
+            ))}
           </ol>
         </div>
       </div>
@@ -70,14 +73,12 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
   </div>
 
   <div class="cabin__fore" aria-hidden="true">
-    {
-      CABIN_FORE_CLOUDS.map((c) => (
-        <span class="cloud cloud--fore" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
-          <svg viewBox="0 0 200 80">
-            <use href="#cl" />
-          </svg>
-        </span>
-      ))
-    }
+    {CABIN_FORE_CLOUDS.map((c) => (
+      <span class="cloud cloud--fore" style={`--y:${c.y};--sc:${c.sc};--d:${c.d};--dl:${c.dl}`}>
+        <svg viewBox="0 0 200 80">
+          <use href="#cl" />
+        </svg>
+      </span>
+    ))}
   </div>
 </section>

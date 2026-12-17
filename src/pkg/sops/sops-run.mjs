@@ -8,9 +8,7 @@ import { assertEncryptedFile } from './sops-check.mjs';
 const ROOT_DIR = path.resolve(import.meta.dirname, '../../..');
 
 function printUsage() {
-  console.error(
-    'Usage: node src/pkg/sops/sops-run.mjs <dev|prod> [--cloudflare] -- <command> [args...]',
-  );
+  console.error('Usage: node src/pkg/sops/sops-run.mjs <dev|prod> [--cloudflare] -- <command> [args...]');
 }
 
 function parseArgs(argv) {
@@ -110,8 +108,7 @@ export function decryptSecretsInMemory(secretFile) {
     if (err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT') {
       throw new Error('`sops` binary not found on PATH. Install sops + age (see docs/secrets/SECRETS.md).');
     }
-    const stderr =
-      err && typeof err === 'object' && 'stderr' in err ? String(err.stderr).trim() : '';
+    const stderr = err && typeof err === 'object' && 'stderr' in err ? String(err.stderr).trim() : '';
     throw new Error(stderr || (err instanceof Error ? err.message : String(err)));
   }
 
@@ -207,8 +204,7 @@ function main() {
   });
 }
 
-const isDirectEntry =
-  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isDirectEntry = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectEntry) {
   main();

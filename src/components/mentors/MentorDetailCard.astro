@@ -14,7 +14,9 @@ const { advisor } = Astro.props;
     <h3>{advisor.name}</h3>
     <p class="mentor__role">{advisor.role}</p>
     <ul>
-      {advisor.detailBullets.map((bullet) => <li>{bullet}</li>)}
+      {advisor.detailBullets.map((bullet) => (
+        <li>{bullet}</li>
+      ))}
     </ul>
     <div class="mentor__more">
       <p>

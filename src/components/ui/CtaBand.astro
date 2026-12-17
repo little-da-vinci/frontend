@@ -22,13 +22,11 @@ const { title, description, actions } = Astro.props;
         <p>{description}</p>
       </div>
       <div class="actions">
-        {
-          actions.map((action) => (
-            <a class={`btn btn--${action.variant}`} href={action.href}>
-              {action.label}
-            </a>
-          ))
-        }
+        {actions.map((action) => (
+          <a class={`btn btn--${action.variant}`} href={action.href}>
+            {action.label}
+          </a>
+        ))}
       </div>
     </div>
   </div>

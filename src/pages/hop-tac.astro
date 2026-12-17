@@ -28,15 +28,18 @@ export const prerender = true;
       Cùng chúng tôi xây dựng <span class="accent">không gian khám phá</span> cho trẻ
     </Fragment>
     <div class="actions">
-      <a class="btn btn--primary" href="#lien-he-hop-tac">Kết nối cùng chúng tôi</a>
+      <a class="btn btn--primary" href="#lien-he-hop-tac">
+        Kết nối cùng chúng tôi
+      </a>
     </div>
   </PageHero>
 
   <section class="section">
     <div class="ldv-container">
       <p class="honest">
-        Little Da Vinci là một dự án còn non trẻ, còn nhiều điều bỡ ngỡ. Chúng tôi chân thành chia sẻ điều đó, vì tin
-        rằng hợp tác cùng những người chung giá trị là cách tạo ra những bước đi bền vững ngay từ thời điểm đầu.
+        Little Da Vinci là một dự án còn non trẻ, còn nhiều điều bỡ ngỡ. Chúng tôi chân thành chia sẻ điều đó,
+        vì tin rằng hợp tác cùng những người chung giá trị là cách tạo ra những bước đi bền vững ngay từ thời
+        điểm đầu.
       </p>
       <SectionHead eyebrow="Chúng tôi tìm kiếm" class="mt-s7">
         Ba hình thức đồng hành
@@ -54,8 +57,8 @@ export const prerender = true;
         />
         <InfoCard icon="star" title="Tổ chức đồng hành dài hạn">
           <p>
-            Doanh nghiệp, quỹ, tổ chức xã hội muốn kết nối lâu dài, tài trợ ý tưởng sản phẩm của học sinh trong{' '}
-            <a href="/phuong-phap#cong-dong">cộng đồng khám phá khoa học</a>.
+            Doanh nghiệp, quỹ, tổ chức xã hội muốn kết nối lâu dài, tài trợ ý tưởng sản phẩm của học sinh
+            trong <a href="/phuong-phap#cong-dong">cộng đồng khám phá khoa học</a>.
           </p>
         </InfoCard>
       </div>
@@ -71,16 +74,14 @@ export const prerender = true;
         Mô hình triển khai
       </SectionHead>
       <div class="grid-3">
-        {
-          SCHOOL_MODELS.map((model) => (
-            <InfoCard
-              icon={model.icon}
-              title={model.title}
-              description={model.description}
-              bullets={model.bullets}
-            />
-          ))
-        }
+        {SCHOOL_MODELS.map((model) => (
+          <InfoCard
+            icon={model.icon}
+            title={model.title}
+            description={model.description}
+            bullets={model.bullets}
+          />
+        ))}
       </div>
       <StepsGrid steps={PARTNER_STEPS} columns={4} class="mt-s6" />
     </div>
@@ -92,11 +93,15 @@ export const prerender = true;
         <p class="eyebrow">Giá trị khi đồng hành</p>
         <h2>Đối tác nhận được gì?</h2>
         <ul class="outcomes mt-s5">
-          {PARTNER_BENEFITS.map((benefit) => <li>{benefit}</li>)}
+          {PARTNER_BENEFITS.map((benefit) => (
+            <li>{benefit}</li>
+          ))}
         </ul>
       </div>
       <div class="gallery" aria-label="Logo đối tác">
-        {PARTNER_LOGO_SLOTS.map((label) => <PlaceholderSlot label={label} />)}
+        {PARTNER_LOGO_SLOTS.map((label) => (
+          <PlaceholderSlot label={label} />
+        ))}
       </div>
     </div>
   </section>

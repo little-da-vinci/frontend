@@ -27,8 +27,12 @@ export const prerender = true;
       Những điều <span class="accent">đọng lại</span> sau mỗi lớp học
     </Fragment>
     <div class="actions">
-      <a class="btn btn--outline" href="#san-pham">Xem sản phẩm học viên</a>
-      <a class="btn btn--outline" href="#hinh-anh">Hình ảnh lớp học</a>
+      <a class="btn btn--outline" href="#san-pham">
+        Xem sản phẩm học viên
+      </a>
+      <a class="btn btn--outline" href="#hinh-anh">
+        Hình ảnh lớp học
+      </a>
     </div>
   </PageHero>
 
@@ -36,11 +40,9 @@ export const prerender = true;
     <div class="ldv-container">
       <SectionHead eyebrow="Cảm nhận">Phụ huynh và học viên nói gì?</SectionHead>
       <div class="grid-3">
-        {
-          TESTIMONIALS.map((t) => (
-            <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
-          ))
-        }
+        {TESTIMONIALS.map((t) => (
+          <QuoteCard quote={t.quote} avatar={t.avatar} author={t.author} meta={t.meta} />
+        ))}
         <MediaSlot
           icon="chat"
           ariaLabel="Video cảm nhận phụ huynh"
@@ -48,7 +50,9 @@ export const prerender = true;
           note="Vị trí dành cho video 30–60 giây."
         />
       </div>
-      <p class="disclaimer">Chỉ đăng cảm nhận thật, có sự đồng ý của phụ huynh. Ghi rõ tên, lớp và thời gian học.</p>
+      <p class="disclaimer">
+        Chỉ đăng cảm nhận thật, có sự đồng ý của phụ huynh. Ghi rõ tên, lớp và thời gian học.
+      </p>
       <div class="partner-slot mt-s6">
         <b>Đối tác đồng hành nói gì</b>
         <span>
@@ -68,7 +72,9 @@ export const prerender = true;
         Các bạn nhỏ đã làm được gì?
       </SectionHead>
       <div class="showcase">
-        {STUDENT_PRODUCTS.map((product) => <ProductShowcaseCard product={product} />)}
+        {STUDENT_PRODUCTS.map((product) => (
+          <ProductShowcaseCard product={product} />
+        ))}
       </div>
       <p class="disclaimer">Hình minh họa. Sẽ thay bằng ảnh, video hoặc link chơi thử sản phẩm thật.</p>
     </div>
@@ -87,7 +93,9 @@ export const prerender = true;
             loading="lazy"
           />
         </figure>
-        {GALLERY_SLOTS.map((label) => <PlaceholderSlot label={label} />)}
+        {GALLERY_SLOTS.map((label) => (
+          <PlaceholderSlot label={label} />
+        ))}
       </div>
       <p class="disclaimer">Nên dùng ảnh lớp học thật (đã xin phép phụ huynh) thay cho ảnh minh họa.</p>
     </div>

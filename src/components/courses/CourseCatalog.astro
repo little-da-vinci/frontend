@@ -11,13 +11,11 @@ const filterOptions: Array<{ value: 'all' | CourseTrack; label: string }> = [
 ---
 
 <div class="filters" role="group" aria-label="Lọc theo chủ đề">
-  {
-    filterOptions.map((opt) => (
-      <button type="button" data-filter={opt.value} aria-pressed={opt.value === 'all' ? 'true' : 'false'}>
-        {opt.label}
-      </button>
-    ))
-  }
+  {filterOptions.map((opt) => (
+    <button type="button" data-filter={opt.value} aria-pressed={opt.value === 'all' ? 'true' : 'false'}>
+      {opt.label}
+    </button>
+  ))}
 </div>
 
 <p id="courseCount" class="sr-only" aria-live="polite">
@@ -25,7 +23,9 @@ const filterOptions: Array<{ value: 'all' | CourseTrack; label: string }> = [
 </p>
 
 <div id="courseList" class="grid-3">
-  {COURSES.map((course) => <CourseCard course={course} />)}
+  {COURSES.map((course) => (
+    <CourseCard course={course} />
+  ))}
 </div>
 
 <script>

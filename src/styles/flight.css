@@ -110,7 +110,9 @@
     aspect-ratio: 6 / 4.7;
     object-fit: cover;
     border-radius: 46% 46% var(--r-lg) var(--r-lg) / 32% 32% var(--r-lg) var(--r-lg);
-    box-shadow: 18px 18px 0 var(--lime), var(--shadow-lg);
+    box-shadow:
+      18px 18px 0 var(--lime),
+      var(--shadow-lg);
   }
 
   .hero__photo .tag--lime {
@@ -146,7 +148,9 @@
     }
 
     .hero__photo img {
-      box-shadow: 10px 10px 0 var(--lime), var(--shadow-md);
+      box-shadow:
+        10px 10px 0 var(--lime),
+        var(--shadow-md);
     }
 
     .hero__photo .tag--white {
@@ -335,7 +339,9 @@
       radial-gradient(circle, var(--lime) 0 5px, transparent 6px),
       radial-gradient(circle, transparent 0 17px, rgba(62, 30, 249, 0.16) 18px 19px, transparent 20px),
       rgba(255, 255, 255, 0.7);
-    transition: box-shadow 0.35s, border-color 0.35s;
+    transition:
+      box-shadow 0.35s,
+      border-color 0.35s;
   }
 
   .on-dark .pad__ring {
@@ -417,7 +423,7 @@
   }
 
   .runway::before {
-    content: "";
+    content: '';
     position: absolute;
     left: 3%;
     top: 8px;
@@ -427,7 +433,7 @@
   }
 
   .runway::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: auto 0 -10px 0;
     height: 6px;
@@ -592,13 +598,15 @@
   }
 
   .rail__dot::before {
-    content: "";
+    content: '';
     width: 12px;
     height: 12px;
     border-radius: 50%;
     border: 2px solid var(--violet);
     background: var(--white);
-    transition: transform 0.2s, background 0.2s;
+    transition:
+      transform 0.2s,
+      background 0.2s;
   }
 
   .rail__dot[aria-current]::before {
@@ -730,7 +738,7 @@
 
   .seats::before,
   .seats::after {
-    content: "";
+    content: '';
     position: absolute;
     pointer-events: none;
   }
@@ -765,7 +773,9 @@
     padding: 8px;
     flex: none;
     background: linear-gradient(150deg, var(--white) 0%, var(--port-rim-mid) 45%, var(--port-rim-dark) 100%);
-    box-shadow: 0 6px 14px rgba(23, 17, 45, 0.22), inset 0 0 0 1px rgba(23, 17, 45, 0.25);
+    box-shadow:
+      0 6px 14px rgba(23, 17, 45, 0.22),
+      inset 0 0 0 1px rgba(23, 17, 45, 0.25);
   }
 
   .port__glass {
@@ -774,8 +784,15 @@
     height: 100%;
     overflow: hidden;
     border-radius: 46% / 40%;
-    background: linear-gradient(180deg, var(--port-sky-top) 0%, var(--port-sky-mid) 58%, var(--port-sky-warm) 100%);
-    box-shadow: inset 0 0 0 3px var(--navy), inset 0 6px 10px rgba(23, 17, 45, 0.35);
+    background: linear-gradient(
+      180deg,
+      var(--port-sky-top) 0%,
+      var(--port-sky-mid) 58%,
+      var(--port-sky-warm) 100%
+    );
+    box-shadow:
+      inset 0 0 0 3px var(--navy),
+      inset 0 6px 10px rgba(23, 17, 45, 0.35);
   }
 
   .port img {
@@ -848,7 +865,7 @@
   }
 
   .seat__list li::before {
-    content: "";
+    content: '';
     position: absolute;
     left: 0;
     top: 0.6em;
@@ -865,21 +882,34 @@
     color: var(--text);
     border-block: 4px solid var(--navy);
     background:
-      repeating-linear-gradient(90deg, transparent 0 calc(25vw - 1px), rgba(23, 17, 45, 0.07) calc(25vw - 1px) 25vw),
-      linear-gradient(180deg, var(--hull-top) 0%, var(--hull-top-soft) 9%, var(--white) 22%, var(--white) 74%, var(--hull-bottom-soft) 88%, var(--hull-bottom) 100%);
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(25vw - 1px),
+        rgba(23, 17, 45, 0.07) calc(25vw - 1px) 25vw
+      ),
+      linear-gradient(
+        180deg,
+        var(--hull-top) 0%,
+        var(--hull-top-soft) 9%,
+        var(--white) 22%,
+        var(--white) 74%,
+        var(--hull-bottom-soft) 88%,
+        var(--hull-bottom) 100%
+      );
     box-shadow: 0 26px 50px rgba(6, 2, 30, 0.45);
     padding: 0 0 34px;
   }
 
   .hull::before,
   .hull::after {
-    content: "";
+    content: '';
     position: absolute;
     left: 0;
     right: 0;
     height: 4px;
     pointer-events: none;
-    background: radial-gradient(circle, rgba(23, 17, 45, 0.28) 0 1.4px, transparent 1.8px) 0 0 / 14px 4px repeat-x;
+    background: radial-gradient(circle, rgba(23, 17, 45, 0.28) 0 1.4px, transparent 1.8px) 0 0 / 14px 4px
+      repeat-x;
   }
 
   .hull::before {
@@ -1035,7 +1065,15 @@
 
   @media (max-width: 899px) {
     .hull {
-      background: linear-gradient(180deg, var(--hull-top) 0%, var(--hull-top-soft) 6%, var(--white) 16%, var(--white) 84%, var(--hull-bottom-soft) 94%, var(--hull-bottom) 100%);
+      background: linear-gradient(
+        180deg,
+        var(--hull-top) 0%,
+        var(--hull-top-soft) 6%,
+        var(--white) 16%,
+        var(--white) 84%,
+        var(--hull-bottom-soft) 94%,
+        var(--hull-bottom) 100%
+      );
     }
 
     .seat {
@@ -1182,7 +1220,9 @@
   html.flight-interactive .case {
     opacity: 0;
     transform: translateX(-60px);
-    transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition:
+      opacity 0.6s ease,
+      transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition-delay: calc(var(--i) * 120ms);
   }
 
@@ -1209,12 +1249,14 @@
     border-radius: 22px;
     padding: 38px 20px 22px;
     overflow: hidden;
-    box-shadow: 0 10px 0 rgba(23, 17, 45, 0.12), var(--shadow-md);
+    box-shadow:
+      0 10px 0 rgba(23, 17, 45, 0.12),
+      var(--shadow-md);
     transition: transform 0.25s ease;
   }
 
   .case__body::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -1236,7 +1278,7 @@
 
   .case__wheels::before,
   .case__wheels::after {
-    content: "";
+    content: '';
     position: absolute;
     bottom: 0;
     width: 22px;
@@ -1344,7 +1386,7 @@
   }
 
   .case__outs li::before {
-    content: "";
+    content: '';
     position: absolute;
     left: 0;
     top: 0.5em;

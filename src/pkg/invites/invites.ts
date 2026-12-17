@@ -68,8 +68,8 @@ export async function findActiveInviteByEmail(db: Db, email: string) {
       and(
         eq(schema.staffInvitation.email, normalized),
         eq(schema.staffInvitation.status, 'pending'),
-        gt(schema.staffInvitation.expiresAt, now)
-      )
+        gt(schema.staffInvitation.expiresAt, now),
+      ),
     )
     .orderBy(desc(schema.staffInvitation.createdAt))
     .limit(1);

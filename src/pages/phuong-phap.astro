@@ -54,7 +54,9 @@ export const prerender = true;
 
   <section class="section section--paper">
     <div class="ldv-container">
-      <SectionHead eyebrow="Ba giá trị cốt lõi">Một vòng tuần hoàn khiến thế giới của con rộng dần ra</SectionHead>
+      <SectionHead eyebrow="Ba giá trị cốt lõi">
+        Một vòng tuần hoàn khiến thế giới của con rộng dần ra
+      </SectionHead>
       <ValueCycle
         items={EXTENDED_CYCLE}
         loopCaption="↺ Mỗi thành tựu là sự thỏa mãn cho đam mê ban đầu, và vòng tuần hoàn tiếp tục"
@@ -69,12 +71,12 @@ export const prerender = true;
         <p class="eyebrow">Một ví dụ các em sẽ thích</p>
         <h2>Từ chơi game, đến hiểu game, đến tạo ra lối chơi mới</h2>
         <p class="lead mt-s5">
-          Trong thể thao điện tử, người chơi giỏi không chỉ nhờ năng khiếu mà vì họ hiểu game hơn người khác. Những đội
-          tuyển mạnh nhất còn tìm ra cơ chế mới mà chính nhà phát triển cũng không lường trước.
+          Trong thể thao điện tử, người chơi giỏi không chỉ nhờ năng khiếu mà vì họ hiểu game hơn người khác.
+          Những đội tuyển mạnh nhất còn tìm ra cơ chế mới mà chính nhà phát triển cũng không lường trước.
         </p>
         <p class="mt-s5">
-          Lĩnh vực nào cũng rộng lớn như vậy: công nghệ, y học, âm nhạc, lịch sử, ẩm thực… Khi có đam mê, tò mò và chủ
-          động, các em sẽ tạo ra giá trị mới trong bất kỳ lĩnh vực nào mình chọn.
+          Lĩnh vực nào cũng rộng lớn như vậy: công nghệ, y học, âm nhạc, lịch sử, ẩm thực… Khi có đam mê, tò
+          mò và chủ động, các em sẽ tạo ra giá trị mới trong bất kỳ lĩnh vực nào mình chọn.
         </p>
       </div>
       <StepsGrid steps={ESPORTS_STEPS} columns={1} />
@@ -92,7 +94,9 @@ export const prerender = true;
       <StepsGrid steps={SAMPLE_CLASS_STEPS} columns={4} />
       <p class="lead mt-s6">Làm tới đâu, quan sát tới đó, và luyện thói quen đặt câu hỏi:</p>
       <ul class="questions">
-        {HABIT_QUESTIONS.map((q) => <li>{q}</li>)}
+        {HABIT_QUESTIONS.map((q) => (
+          <li>{q}</li>
+        ))}
       </ul>
       <p class="disclaimer">Thời lượng mỗi buổi: 90 phút. Nội dung buổi học mẫu mang tính minh họa.</p>
     </div>
@@ -102,11 +106,9 @@ export const prerender = true;
     <div class="ldv-container">
       <SectionHead eyebrow="Điều làm nên khác biệt">Ba giá trị được củng cố thêm bằng</SectionHead>
       <div class="grid-2">
-        {
-          DIFFERENTIATORS.map((item) => (
-            <InfoCard icon={item.icon} title={item.title} description={item.description} />
-          ))
-        }
+        {DIFFERENTIATORS.map((item) => (
+          <InfoCard icon={item.icon} title={item.title} description={item.description} />
+        ))}
       </div>
     </div>
   </section>
@@ -121,7 +123,9 @@ export const prerender = true;
       </SectionHead>
       <StepsGrid steps={COMMUNITY_STEPS} columns={4} />
       <div class="actions">
-        <a class="btn btn--lime" href="/hop-tac?ai=to-chuc#lien-he-hop-tac">Đồng hành cùng cộng đồng</a>
+        <a class="btn btn--lime" href="/hop-tac?ai=to-chuc#lien-he-hop-tac">
+          Đồng hành cùng cộng đồng
+        </a>
       </div>
     </div>
   </section>

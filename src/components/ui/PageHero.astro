@@ -16,29 +16,23 @@ const { crumbs, eyebrow, lead } = Astro.props;
 <section class="page-hero">
   <div class="ldv-container">
     <ol class="crumbs">
-      {
-        crumbs.map((item, idx) => {
-          const isCurrent = idx === crumbs.length - 1;
-          return (
-            <li aria-current={isCurrent ? 'page' : undefined}>
-              {item.href && !isCurrent ? <a href={item.href}>{item.label}</a> : item.label}
-            </li>
-          );
-        })
-      }
+      {crumbs.map((item, idx) => {
+        const isCurrent = idx === crumbs.length - 1;
+        return (
+          <li aria-current={isCurrent ? 'page' : undefined}>
+            {item.href && !isCurrent ? <a href={item.href}>{item.label}</a> : item.label}
+          </li>
+        );
+      })}
     </ol>
 
-    <slot name="eyebrow">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    </slot>
+    <slot name="eyebrow">{eyebrow && <p class="eyebrow">{eyebrow}</p>}</slot>
 
     <h1>
       <slot name="title" />
     </h1>
 
-    <slot name="lead">
-      {lead && <p class="lead">{lead}</p>}
-    </slot>
+    <slot name="lead">{lead && <p class="lead">{lead}</p>}</slot>
 
     <slot />
   </div>

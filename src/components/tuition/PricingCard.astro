@@ -13,7 +13,9 @@ const { tier } = Astro.props;
   <p class="price__amount">{tier.amount}</p>
   <p class="price__unit">{tier.unit}</p>
   <ul class="outcomes">
-    {tier.outcomes.map((item) => <li>{item}</li>)}
+    {tier.outcomes.map((item) => (
+      <li>{item}</li>
+    ))}
   </ul>
   <a class={`btn btn--${tier.ctaVariant}`} href={tier.ctaHref}>
     {tier.ctaLabel}

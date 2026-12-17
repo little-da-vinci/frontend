@@ -12,11 +12,9 @@ import Icon from '../ui/Icon.astro';
       <div class="field field--full">
         <label for="p-type">Bạn là *</label>
         <select id="p-type" name="type" data-param="ai" required aria-describedby="p-type-err">
-          {
-            PARTNER_AUDIENCE_OPTIONS.map((opt) => (
-              <option value={opt.value}>{opt.label}</option>
-            ))
-          }
+          {PARTNER_AUDIENCE_OPTIONS.map((opt) => (
+            <option value={opt.value}>{opt.label}</option>
+          ))}
         </select>
         <span class="field__error" id="p-type-err" aria-live="polite"></span>
       </div>
@@ -65,7 +63,9 @@ import Icon from '../ui/Icon.astro';
       </div>
     </div>
 
-    <button class="btn btn--primary" type="submit">Gửi thông tin</button>
+    <button class="btn btn--primary" type="submit">
+      Gửi thông tin
+    </button>
   </form>
 
   <div class="form form__success" hidden>

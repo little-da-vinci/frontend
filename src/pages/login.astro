@@ -56,7 +56,9 @@ const PORTAL_HIGHLIGHTS = [
 
     <div class="ldv-container">
       <ol class="crumbs">
-        <li><a href="/">Trang chủ</a></li>
+        <li>
+          <a href="/">Trang chủ</a>
+        </li>
         <li aria-current="page">Cổng Giảng viên</li>
       </ol>
 
@@ -72,7 +74,8 @@ const PORTAL_HIGHLIGHTS = [
               </h1>
 
               <p class="text-sm sm:text-base text-brand-on-dark-muted mt-3 leading-relaxed">
-                Cổng xác thực dành riêng cho Giảng viên, Mentor và Quản trị viên Little Da Vinci — bảo mật theo danh sách mời và phê duyệt tập trung.
+                Cổng xác thực dành riêng cho Giảng viên, Mentor và Quản trị viên Little Da Vinci — bảo mật
+                theo danh sách mời và phê duyệt tập trung.
               </p>
 
               <!-- Mini Flight Deck Route Visual -->
@@ -85,7 +88,12 @@ const PORTAL_HIGHLIGHTS = [
                   <span>Invite-Only</span>
                 </div>
 
-                <svg viewBox="0 0 320 96" class="w-full h-auto block" role="img" aria-label="Quy trình Được mời, Phê duyệt và Giảng dạy">
+                <svg
+                  viewBox="0 0 320 96"
+                  class="w-full h-auto block"
+                  role="img"
+                  aria-label="Quy trình Được mời, Phê duyệt và Giảng dạy"
+                >
                   <defs>
                     <linearGradient id="login-arc-grad" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stop-color="#5B3DF5" />
@@ -126,12 +134,21 @@ const PORTAL_HIGHLIGHTS = [
                       stroke-width="2.5"
                       stroke-linejoin="round"
                     />
-                    <path d="M30 104.5 C60 107 120 106.5 192 104.6 L191 107 C120 109 60 109.5 33 107 Z" fill="#CAF200" />
+                    <path
+                      d="M30 104.5 C60 107 120 106.5 192 104.6 L191 107 C120 109 60 109.5 33 107 Z"
+                      fill="#CAF200"
+                    />
                   </g>
 
-                  <text x="32" y="88" fill="#CAC6E2" font-size="11" font-weight="700" text-anchor="middle">Được mời</text>
-                  <text x="158" y="56" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">Phê duyệt</text>
-                  <text x="280" y="64" fill="#CAF200" font-size="11" font-weight="800" text-anchor="middle">Giảng dạy</text>
+                  <text x="32" y="88" fill="#CAC6E2" font-size="11" font-weight="700" text-anchor="middle">
+                    Được mời
+                  </text>
+                  <text x="158" y="56" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">
+                    Phê duyệt
+                  </text>
+                  <text x="280" y="64" fill="#CAF200" font-size="11" font-weight="800" text-anchor="middle">
+                    Giảng dạy
+                  </text>
                 </svg>
               </div>
 
@@ -140,19 +157,17 @@ const PORTAL_HIGHLIGHTS = [
 
               <!-- Highlights -->
               <ul class="space-y-3.5" aria-label="Quy định cổng nội bộ">
-                {
-                  PORTAL_HIGHLIGHTS.map((item) => (
-                    <li class="flex items-start gap-3.5 rounded-[14px] bg-white/[0.05] border border-white/10 p-3.5">
-                      <span class="w-9 h-9 rounded-[10px] bg-brand-lime text-brand-navy flex items-center justify-center shrink-0">
-                        <Icon name={item.icon} class="w-[18px] h-[18px]" />
-                      </span>
-                      <div class="min-w-0">
-                        <h3 class="text-sm font-bold text-white leading-snug">{item.title}</h3>
-                        <p class="text-xs text-brand-on-dark-muted mt-0.5 leading-relaxed">{item.desc}</p>
-                      </div>
-                    </li>
-                  ))
-                }
+                {PORTAL_HIGHLIGHTS.map((item) => (
+                  <li class="flex items-start gap-3.5 rounded-[14px] bg-white/[0.05] border border-white/10 p-3.5">
+                    <span class="w-9 h-9 rounded-[10px] bg-brand-lime text-brand-navy flex items-center justify-center shrink-0">
+                      <Icon name={item.icon} class="w-[18px] h-[18px]" />
+                    </span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white leading-snug">{item.title}</h3>
+                      <p class="text-xs text-brand-on-dark-muted mt-0.5 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </li>
+                ))}
               </ul>
 
               <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -206,9 +221,7 @@ const PORTAL_HIGHLIGHTS = [
   }
 
   .boarding-card {
-    background:
-      radial-gradient(ellipse at 92% 0%, var(--navy-glow), transparent 58%),
-      var(--navy);
+    background: radial-gradient(ellipse at 92% 0%, var(--navy-glow), transparent 58%), var(--navy);
   }
 
   .boarding-divider {
@@ -218,7 +231,7 @@ const PORTAL_HIGHLIGHTS = [
 
   .boarding-divider::before,
   .boarding-divider::after {
-    content: "";
+    content: '';
     position: absolute;
     top: -4px;
     width: 7px;
