@@ -17,17 +17,8 @@ const authErrorDescription = searchParams.get('error_description');
   description="Đăng nhập cổng nội bộ dành riêng cho giảng viên, mentor và quản trị viên Little Da Vinci Tech Academy."
   pageId="login"
   showMobileCta={false}
+  withHtmx={true}
 >
-  <Fragment slot="head">
-    <script>
-      import htmx from 'htmx.org';
-      window.htmx = htmx;
-      if (document.readyState !== 'loading') {
-        htmx.process(document.body);
-      }
-    </script>
-  </Fragment>
-
   <section class="login-stage relative overflow-hidden py-8 sm:py-12 lg:py-16">
     <!-- Subtle decorative flight route in background -->
     <svg class="login-stage__route" viewBox="0 0 420 220" aria-hidden="true">
