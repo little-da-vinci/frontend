@@ -1,1 +1,1 @@
-export { initCourseFilter } from './course-filter';
+export {};
