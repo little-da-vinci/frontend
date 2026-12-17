@@ -86,7 +86,7 @@ export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
    # Edit and save (re-encrypts automatically):
    pnpm run secrets:edit:prod
    ```
-   Replace the `REPLACE_ME_*` placeholders for `DATABASE_URL` and `BETTER_AUTH_SECRET` (and optionally add `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
+   Replace the `REPLACE_ME_*` placeholder for `BETTER_AUTH_SECRET` (and optionally add `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`). The database uses the Cloudflare D1 `DB` binding configured in `wrangler.jsonc`.
 3. **Dry-run validate locally** (checks all production guardrails without calling Wrangler or printing values):
    ```bash
    node src/pkg/sops/sops-cf-secrets.mjs deploy prod --dry-run
@@ -109,8 +109,9 @@ export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 | `pnpm run secrets:push:prod` | Pushes `secrets.prod.enc.yaml` to Cloudflare Workers via `wrangler secret bulk` over stdin. |
 | `pnpm run deploy:prod` | Builds/deploys code + `secrets.prod.enc.yaml` atomically via `wrangler deploy --secrets-file`. |
 | `pnpm run preview` | Runs `astro preview` against `dist/` with decrypted dev secrets injected into `workerd`. |
-| `pnpm run db:push` | Runs `drizzle-kit push` with `DATABASE_URL` from `secrets.dev.enc.yaml`. |
-| `pnpm run db:push:prod` | Runs `drizzle-kit push` with `DATABASE_URL` from `secrets.prod.enc.yaml`. |
+| `pnpm run db:generate` | Generates SQLite/D1 Drizzle migrations into `drizzle/` from `src/pkg/db/schema.ts`. |
+| `pnpm run db:migrate:local` | Applies `drizzle/` migrations to the local Wrangler D1 database (`DB`). |
+| `pnpm run db:migrate:prod` | Applies `drizzle/` migrations to the remote production D1 database (`DB`). |
 | `pnpm run secrets:decrypt` | Prints `.env`-formatted dev secrets to stdout if an external tool needs them. |
 
 ---
@@ -138,6 +139,6 @@ rm -f /tmp/ci-prod-new.txt
 ## 6. Important Rules & Gotchas
 
 - **Do not pass secrets into `pnpm run build`**: Server secrets are read at runtime via `astro:env/server` (`getSecret`) and `cloudflare:workers`, so `pnpm run build` produces a secret-free bundle in `dist/`.
-- **Production guardrails**: `src/pkg/sops/sops-cf-secrets.mjs` refuses to push/deploy `REPLACE_ME` placeholders, short `BETTER_AUTH_SECRET` values (`< 32` chars), or `localhost` `DATABASE_URL`s to `prod`, and strips empty optional keys (`""`) so Cloudflare's API never rejects unset OAuth fields.
+- **Production guardrails**: `src/pkg/sops/sops-cf-secrets.mjs` refuses to push/deploy `REPLACE_ME` placeholders or short `BETTER_AUTH_SECRET` values (`< 32` chars) to `prod`, skips legacy `DATABASE_URL` entries, and strips empty optional keys (`""`) so Cloudflare's API never rejects unset OAuth fields.
 - **Avoid stale `.dev.vars` or `.env` files**: Wrangler gives `.dev.vars` priority over `process.env`. Remove any `.dev.vars` file in the repo root so SOPS values are not shadowed.
 - **PR guardrail**: [`.github/workflows/secrets-check.yml`](../../.github/workflows/secrets-check.yml) runs `pnpm run secrets:verify` on every PR and push to block accidental plaintext commits.

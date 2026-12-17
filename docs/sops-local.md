@@ -30,13 +30,13 @@ This opens `secrets.dev.enc.yaml` in your text editor as plain text. Change a va
 
 *(To choose which editor opens, set `EDITOR=nano` or `EDITOR=code --wait` first.)*
 
-### 3. Push database tables (when you use Postgres)
+### 3. Apply database migrations (Cloudflare D1)
 
 ```bash
-pnpm run db:push
+pnpm run db:migrate:local
 ```
 
-This unlocks `DATABASE_URL` in memory and runs `drizzle-kit push`.
+This applies the Drizzle SQL migrations in `drizzle/` to your local Wrangler D1 database (no credentials needed).
 
 ### Bonus: Work without secrets
 

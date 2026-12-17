@@ -1,5 +1,5 @@
 import { and, desc, eq, gt } from 'drizzle-orm';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { DrizzleD1Database } from 'drizzle-orm/d1';
 import * as schema from '@/pkg/db/schema';
 
 export type StaffRole = 'teacher' | 'admin';
@@ -55,7 +55,7 @@ export function generateInviteToken(byteLength = 24): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-type Db = PostgresJsDatabase<typeof schema>;
+type Db = DrizzleD1Database<typeof schema>;
 
 /** Find the newest active (pending and unexpired) invitation for a normalized email. */
 export async function findActiveInviteByEmail(db: Db, email: string) {

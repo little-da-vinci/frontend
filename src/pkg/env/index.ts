@@ -1,1 +1,1 @@
-export { getBootstrapAdminEmails, resolveEnvVar } from './env';
+export { getBootstrapAdminEmails, resolveD1Binding, resolveEnvVar } from './env';

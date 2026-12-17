@@ -1,6 +1,6 @@
 import { getDb } from '@/pkg/db';
 import { createAuth } from './auth';
-import { resolveEnvVar } from '@/pkg/env';
+import { resolveD1Binding } from '@/pkg/env';
 
 export interface AdminContext {
   auth: ReturnType<typeof createAuth>;
@@ -17,18 +17,18 @@ export type AdminGateResult =
  * Returns structured failure details so both API routes and Astro pages can share one check.
  */
 export async function requireAdmin(request: Request): Promise<AdminGateResult> {
-  const dbUrl = resolveEnvVar('DATABASE_URL');
-  if (!dbUrl) {
+  const d1 = resolveD1Binding();
+  if (!d1) {
     return {
       ok: false,
       status: 503,
       code: 'DB_NOT_CONFIGURED',
-      message: 'Cơ sở dữ liệu chưa được cấu hình (thiếu DATABASE_URL).',
+      message: 'Cơ sở dữ liệu Cloudflare D1 chưa được cấu hình (thiếu binding DB).',
     };
   }
 
   try {
-    const db = getDb(dbUrl);
+    const db = getDb(d1);
     const auth = createAuth(undefined, request);
     const session = await auth.api.getSession({ headers: request.headers });
 

@@ -1,6 +1,6 @@
 ---
 import { getDb } from '@/pkg/db';
-import { resolveEnvVar } from '@/pkg/env';
+import { resolveD1Binding } from '@/pkg/env';
 import { ROLE_LABELS, findInviteByToken } from '@/pkg/invites';
 
 interface Props {
@@ -19,15 +19,15 @@ type InviteState =
 let inviteState: InviteState = { kind: 'none' };
 
 if (inviteToken) {
-  const dbUrl = resolveEnvVar('DATABASE_URL');
-  if (!dbUrl) {
+  const d1 = resolveD1Binding();
+  if (!d1) {
     inviteState = {
       kind: 'invalid',
       message: 'Cơ sở dữ liệu chưa được kết nối nên chưa thể xác thực liên kết mời.',
     };
   } else {
     try {
-      const db = getDb(dbUrl);
+      const db = getDb(d1);
       const invite = await findInviteByToken(db, inviteToken);
       if (!invite) {
         inviteState = { kind: 'invalid', message: 'Liên kết mời không tồn tại hoặc đã bị xóa.' };

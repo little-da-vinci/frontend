@@ -12,8 +12,7 @@ import {
 } from '@/pkg/invites';
 
 export function createAuth(env?: Record<string, unknown>, request?: Request) {
-  const dbUrl = resolveEnvVar('DATABASE_URL', env);
-  const db = getDb(dbUrl);
+  const db = getDb(env);
 
   const secret = resolveEnvVar('BETTER_AUTH_SECRET', env);
   if (!secret) {
@@ -29,7 +28,7 @@ export function createAuth(env?: Record<string, unknown>, request?: Request) {
 
   return betterAuth({
     database: drizzleAdapter(db, {
-      provider: 'pg',
+      provider: 'sqlite',
       schema: {
         user: schema.user,
         session: schema.session,
