@@ -36,6 +36,7 @@ const { currentUserEmail, totalUsers, approvedUsersCount, pendingApprovalCount, 
       hx-get="/partials/admin-users-panel"
       hx-target="#admin-users-panel"
       hx-swap="outerHTML"
+      hx-disabled-elt="this"
       class="btn btn--primary btn--sm cursor-pointer"
     >
       Làm mới danh sách
