@@ -121,7 +121,7 @@ function runCli() {
 
   for (const filePath of files) {
     assertEncryptedFile(filePath, { useSopsCli: true });
-    console.log(`OK: ${path.basename(filePath)} is properly encrypted with SOPS.`);
+    process.stdout.write(`OK: ${path.basename(filePath)} is properly encrypted with SOPS.\n`);
   }
 }
 

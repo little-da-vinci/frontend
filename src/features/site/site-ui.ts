@@ -39,7 +39,9 @@ export function initHeaderMenu(): void {
     if (target?.closest('a')) closeMenu();
   });
 
-  header?.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+  header?.addEventListener('focusin', () => {
+    header.classList.remove('is-hidden');
+  });
 
   let lastY = Math.max(0, window.scrollY);
   let raf = 0;

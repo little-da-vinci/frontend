@@ -24,7 +24,7 @@ export function initCabinSeats(): void {
 
   const dots = document.createElement('div');
   dots.className = 'seats-dots';
-  vp.after(dots);
+  vp.parentNode?.insertBefore(dots, vp.nextSibling);
 
   let cur = 0;
   let timer = 0;
@@ -33,7 +33,7 @@ export function initCabinSeats(): void {
   const btns = pages.map((_, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.setAttribute('aria-label', `Hàng ghế ${i + 1}`);
+    b.setAttribute('aria-label', `Hàng ghế ${String(i + 1)}`);
     b.addEventListener('click', () => {
       show(i);
       restart();
@@ -43,20 +43,29 @@ export function initCabinSeats(): void {
   });
 
   function show(i: number): void {
+    if (!track) return;
     cur = (i + pages.length) % pages.length;
-    track!.style.transform = `translateX(${-100 * cur}%)`;
+    track.style.transform = `translateX(${String(-100 * cur)}%)`;
     btns.forEach((b, k) => b.toggleAttribute('aria-current', k === cur));
     pages.forEach((p, k) => p.toggleAttribute('inert', k !== cur));
   }
 
   function restart(): void {
     window.clearInterval(timer);
-    if (!reduce) timer = window.setInterval(() => show(cur + 1), 5000);
+    if (!reduce) {
+      timer = window.setInterval(() => {
+        show(cur + 1);
+      }, 5000);
+    }
   }
 
-  vp.addEventListener('mouseenter', () => window.clearInterval(timer));
+  vp.addEventListener('mouseenter', () => {
+    window.clearInterval(timer);
+  });
   vp.addEventListener('mouseleave', restart);
-  vp.addEventListener('focusin', () => window.clearInterval(timer));
+  vp.addEventListener('focusin', () => {
+    window.clearInterval(timer);
+  });
 
   show(0);
   restart();

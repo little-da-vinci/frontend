@@ -160,48 +160,55 @@ export function initFlightEngine(): FlightEngineHandle | null {
     return 'tr';
   };
 
-  let plane = document.querySelector<HTMLElement>('.plane');
-  if (!plane) {
-    plane = document.createElement('div');
-    plane.className = 'plane';
-    plane.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(plane);
+  let planeNode = document.querySelector<HTMLElement>('.plane');
+  if (!planeNode) {
+    planeNode = document.createElement('div');
+    planeNode.className = 'plane';
+    planeNode.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(planeNode);
   }
+  const plane = planeNode;
   plane.innerHTML = `<div class="plane__shadow">${PLANE_SVG}</div><div class="plane__body">${PLANE_SVG}</div>`;
-  const planeBody = plane.querySelector<HTMLElement>('.plane__body')!;
-  const planeShadow = plane.querySelector<HTMLElement>('.plane__shadow')!;
+  const planeBody = plane.querySelector<HTMLElement>('.plane__body') ?? document.createElement('div');
+  const planeShadow = plane.querySelector<HTMLElement>('.plane__shadow') ?? document.createElement('div');
 
-  let veil = document.querySelector<HTMLElement>('.zoomveil');
-  if (!veil) {
-    veil = document.createElement('div');
-    veil.className = 'zoomveil';
-    veil.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(veil);
+  let veilNode = document.querySelector<HTMLElement>('.zoomveil');
+  if (!veilNode) {
+    veilNode = document.createElement('div');
+    veilNode.className = 'zoomveil';
+    veilNode.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(veilNode);
   }
+  const veil = veilNode;
 
-  let rail = document.querySelector<HTMLElement>('.rail');
-  if (!rail) {
-    rail = document.createElement('nav');
-    rail.className = 'rail';
-    rail.setAttribute('aria-label', 'Các chặng trên trang');
-    document.body.appendChild(rail);
+  let railNode = document.querySelector<HTMLElement>('.rail');
+  if (!railNode) {
+    railNode = document.createElement('nav');
+    railNode.className = 'rail';
+    railNode.setAttribute('aria-label', 'Các chặng trên trang');
+    document.body.appendChild(railNode);
   }
+  const rail = railNode;
   rail.innerHTML = '';
   const railDots = sections.map((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'rail__dot';
-    const label = s.getAttribute('data-stage') || `Chặng ${i + 1}`;
+    const label = s.getAttribute('data-stage') || `Chặng ${String(i + 1)}`;
     b.setAttribute('aria-label', `Chặng ${String(i + 1).padStart(2, '0')}: ${label}`);
     b.title = label;
-    b.addEventListener('click', () => goTo(i), { signal });
+    b.addEventListener(
+      'click',
+      () => {
+        goTo(i);
+      },
+      { signal },
+    );
     rail.appendChild(b);
     return b;
   });
 
-  let G: FlightGeometry | null = null;
-
-  function layout(): void {
+  function computeGeometry(): FlightGeometry {
     const sy = window.scrollY;
     const hr = header ? header.getBoundingClientRect() : null;
     const hh = hr ? hr.height : 0;
@@ -220,30 +227,36 @@ export function initFlightEngine(): FlightEngineHandle | null {
     const logo = lr
       ? { x: lr.left + lr.width * 0.55, y: lr.top - headerOffset + lr.height * 0.4 }
       : { x: 60, y: 36 };
-    G = { hh, vh, vw: window.innerWidth, avail: vh - hh, tops, pads, logo };
+    return { hh, vh, vw: window.innerWidth, avail: vh - hh, tops, pads, logo };
   }
 
-  const dip = (y: number): number => clamp(Math.min(G!.vh * 0.36, G!.vh - 90 - y), 50, 300);
+  let G: FlightGeometry = computeGeometry();
+
+  function layout(): void {
+    G = computeGeometry();
+  }
+
+  const dip = (y: number): number => clamp(Math.min(G.vh * 0.36, G.vh - 90 - y), 50, 300);
 
   function takeoffPath(S: Point, side: 'left' | 'right'): [Point, Point, Point, Point] {
     const dir = side === 'right' ? 1 : -1;
-    const exitX = side === 'right' ? G!.vw + 160 : -160;
+    const exitX = side === 'right' ? G.vw + 160 : -160;
     const dist = Math.abs(exitX - S.x);
     const A = dip(S.y);
     return [
       { x: S.x, y: S.y },
       { x: S.x + dir * dist * 0.3, y: S.y + A },
       { x: S.x + dir * dist * 0.66, y: S.y + A * 0.95 },
-      { x: exitX, y: S.y - G!.vh * 0.05 },
+      { x: exitX, y: S.y - G.vh * 0.05 },
     ];
   }
 
   function landingPath(E: Point, type: ParkKind, side: 'left' | 'right'): [Point, Point, Point, Point] {
     const dir = side === 'left' ? 1 : -1;
-    const startX = side === 'left' ? -160 : G!.vw + 160;
+    const startX = side === 'left' ? -160 : G.vw + 160;
     const dist = Math.abs(E.x - startX);
     if (type === 'runway') {
-      const y0 = Math.max(G!.hh + 60, E.y - G!.vh * 0.5);
+      const y0 = Math.max(G.hh + 60, E.y - G.vh * 0.5);
       return [
         { x: startX, y: y0 },
         { x: startX + dir * dist * 0.35, y: y0 + 10 },
@@ -251,8 +264,8 @@ export function initFlightEngine(): FlightEngineHandle | null {
         { x: E.x, y: E.y },
       ];
     }
-    const y0 = clamp(E.y - 10, G!.hh + 30, G!.vh - 140);
-    const A = clamp(Math.min(G!.vh * 0.2, G!.vh - 100 - E.y), 40, 170);
+    const y0 = clamp(E.y - 10, G.hh + 30, G.vh - 140);
+    const A = clamp(Math.min(G.vh * 0.2, G.vh - 100 - E.y), 40, 170);
     return [
       { x: startX, y: y0 },
       { x: startX + dir * dist * 0.35, y: y0 + A },
@@ -263,25 +276,25 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
   function home(k: number, sy: number): HomeTarget | null {
     const t = parkOf(k);
-    if (t === 'logo') return { x: G!.logo.x, y: G!.logo.y, vis: 0, face: 1, hidden: true };
-    if (t === 'cabin') return { x: G!.vw / 2, y: G!.vh / 2, vis: 0, face: 1, hidden: true };
-    const p = G!.pads[k];
+    if (t === 'logo') return { x: G.logo.x, y: G.logo.y, vis: 0, face: 1, hidden: true };
+    if (t === 'cabin') return { x: G.vw / 2, y: G.vh / 2, vis: 0, face: 1, hidden: true };
+    const p = G.pads[k];
     if (!p) return null;
     const y = p.y - sy;
-    const vis = clamp((y - G!.hh + 10) / 40, 0, 1) * clamp((G!.vh + 30 - y) / 40, 0, 1);
-    return { x: p.x, y, vis, face: FACE_DIR[t] || 1 };
+    const vis = clamp((y - G.hh + 10) / 40, 0, 1) * clamp((G.vh + 30 - y) / 40, 0, 1);
+    return { x: p.x, y, vis, face: FACE_DIR[t] };
   }
 
   function viewIndex(sy: number): number {
-    const mid = sy + G!.avail / 2;
+    const mid = sy + G.avail / 2;
     let k = 0;
-    G!.tops.forEach((t, i) => {
+    G.tops.forEach((t, i) => {
       if (t <= mid) k = i;
     });
-    const maxScroll = document.documentElement.scrollHeight - G!.vh;
+    const maxScroll = document.documentElement.scrollHeight - G.vh;
     if (sy >= maxScroll - 2) {
       for (let i = N - 1; i > k; i--) {
-        if (G!.tops[i] <= sy + G!.avail - 40) {
+        if (G.tops[i] <= sy + G.avail - 40) {
           k = i;
           break;
         }
@@ -310,7 +323,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
   function landedOn(k: number): void {
     if (k === landedIdx) return;
     landedIdx = k;
-    G!.pads.forEach((p, j) => {
+    G.pads.forEach((p, j) => {
       if (p) p.el.classList.toggle('is-landed', j === k);
     });
   }
@@ -343,7 +356,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
   const isZoomPhase = (): boolean => F.mode === 'zoomin' || F.mode === 'zoomout' || F.mode === 'reveal';
   const isLocked = (): boolean => isZoomPhase() || (F.mode !== 'parked' && performance.now() < busyUntil);
-  const topOf = (i: number): number => Math.min(G!.tops[i], document.documentElement.scrollHeight - G!.vh);
+  const topOf = (i: number): number => Math.min(G.tops[i], document.documentElement.scrollHeight - G.vh);
 
   function seenOrigin(minVis: number): FromOrigin {
     const seen = Boolean(F.pos && F.pos.vis > minVis);
@@ -366,23 +379,29 @@ export function initFlightEngine(): FlightEngineHandle | null {
       () => {
         if (destroyed) return;
         if (F.mode === 'parked' && !document.hidden && F.pos && F.pos.vis > 0.9) {
-          plane!.classList.remove('is-wobble');
-          void plane!.offsetWidth;
-          plane!.classList.add('is-wobble');
+          plane.classList.remove('is-wobble');
+          plane.getBoundingClientRect();
+          plane.classList.add('is-wobble');
         }
         scheduleWobble(false);
       },
       first ? 1600 : 4500 + Math.random() * 3500,
     );
   }
-  plane.addEventListener('animationend', () => plane!.classList.remove('is-wobble'), { signal });
+  plane.addEventListener(
+    'animationend',
+    () => {
+      plane.classList.remove('is-wobble');
+    },
+    { signal },
+  );
 
   function visibleSpot(): PlanePos {
     const p = home(F.target, window.scrollY);
     const ok = Boolean(p && !p.hidden);
     return {
-      x: ok && p ? clamp(p.x, 60, G!.vw - 60) : G!.vw * 0.8,
-      y: clamp(ok && p ? p.y : G!.hh + 70, G!.hh + 60, G!.vh - 100),
+      x: ok && p ? clamp(p.x, 60, G.vw - 60) : G.vw * 0.8,
+      y: clamp(ok && p ? p.y : G.hh + 70, G.hh + 60, G.vh - 100),
       face: ok && p ? p.face : 1,
       vis: 1,
     };
@@ -421,7 +440,6 @@ export function initFlightEngine(): FlightEngineHandle | null {
   }
 
   function fly(k: number, { overshoot = false }: { overshoot?: boolean } = {}): void {
-    if (!G) layout();
     k = clamp(k, 0, N - 1);
     if (reduce()) {
       F.mode = 'parked';
@@ -434,7 +452,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
     const now = performance.now();
     window.clearTimeout(wobbleTimer);
-    plane!.classList.remove('is-wobble');
+    plane.classList.remove('is-wobble');
 
     const prev = parkOf(F.target);
     const next = parkOf(k);
@@ -482,10 +500,10 @@ export function initFlightEngine(): FlightEngineHandle | null {
     } else if (F.mode === 'parked' || F.mode === 'landing') {
       F.from =
         F.mode === 'parked' && prev === 'logo'
-          ? { x: G!.logo.x, y: G!.logo.y, fixed: true, kind: 'logo' }
+          ? { x: G.logo.x, y: G.logo.y, fixed: true, kind: 'logo' }
           : seenOrigin(0.5);
       F.sy0 = window.scrollY;
-      F.exitSide = EXIT_SIDE[next] || 'left';
+      F.exitSide = EXIT_SIDE[next];
       F.mode = 'takeoff';
       F.t0 = now;
     }
@@ -512,23 +530,24 @@ export function initFlightEngine(): FlightEngineHandle | null {
     const fs = Math.abs(F.faceS) < 0.08 ? 0.08 * Math.sign(F.faceS || face) : F.faceS;
     F.pos = { x, y, alt, face, vis, zoom };
     const sc = (1 + alt * 0.14) * zoom;
-    plane!.style.opacity = String(vis);
-    plane!.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    plane.style.opacity = String(vis);
+    plane.style.transform = `translate3d(${String(x)}px, ${String(y)}px, 0)`;
     planeBody.style.transform =
-      `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) ` + `rotate(${tilt.toFixed(2)}deg) scale(${sc})`;
+      `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) ` +
+      `rotate(${tilt.toFixed(2)}deg) scale(${String(sc)})`;
     const so = 10 + alt * (small ? 22 : 36);
     planeShadow.style.transform =
-      `translate(-56%, calc(-84% + ${so}px)) scaleX(${fs.toFixed(3)}) ` +
-      `rotate(${tilt.toFixed(2)}deg) scale(${(1 - alt * 0.12) * zoom}) scaleY(.5)`;
+      `translate(-56%, calc(-84% + ${String(so)}px)) scaleX(${fs.toFixed(3)}) ` +
+      `rotate(${tilt.toFixed(2)}deg) scale(${String((1 - alt * 0.12) * zoom)}) scaleY(.5)`;
     const hideShadow = zoom > 1.6;
     planeShadow.style.opacity = String(hideShadow ? 0 : Number((0.22 - alt * 0.12).toFixed(3)));
     planeShadow.style.visibility = hideShadow ? 'hidden' : 'visible';
-    plane!.classList.toggle('is-flying', F.mode !== 'parked');
+    plane.classList.toggle('is-flying', F.mode !== 'parked');
   }
 
   function hidePlane(): void {
-    plane!.style.opacity = '0';
-    plane!.classList.remove('is-flying');
+    plane.style.opacity = '0';
+    plane.classList.remove('is-flying');
     F.pos = { x: 0, y: 0, vis: 0, face: F.faceS >= 0 ? 1 : -1 };
   }
 
@@ -542,10 +561,9 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
   function render(now?: number): void {
     if (destroyed) return;
-    if (!G) layout();
     const tNow = now || performance.now();
     let sy = window.scrollY;
-    const small = G!.vw < 768;
+    const small = G.vw < 768;
     const view = viewIndex(sy);
     setActive(view);
 
@@ -596,7 +614,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
       const S = F.from;
       const pe = easeInOut(t);
       const zoom = Math.pow(ZOOM_MAX, easeIn(t));
-      draw(lerp(S.x, G!.vw / 2, pe), lerp(S.y, G!.vh / 2, pe), 0, 1, 0, small, 1, zoom);
+      draw(lerp(S.x, G.vw / 2, pe), lerp(S.y, G.vh / 2, pe), 0, 1, 0, small, 1, zoom);
       F.veil = clamp((t - 0.35) / 0.65, 0, 1);
       landedOn(-1);
       if (t >= 1) {
@@ -613,7 +631,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
       }
     } else if (F.mode === 'reveal') {
       const t = clamp((tNow - F.t0) / REVEAL_MS, 0, 1);
-      draw(G!.vw / 2, G!.vh / 2, 0, 1, 0, small, 1 - clamp(t / 0.3, 0, 1), ZOOM_MAX);
+      draw(G.vw / 2, G.vh / 2, 0, 1, 0, small, 1 - clamp(t / 0.3, 0, 1), ZOOM_MAX);
       F.veil = 1 - easeOut(t);
       landedOn(-1);
       if (t >= 1) {
@@ -658,7 +676,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
         if (F.fromZoom) {
           const e = easeOut(t);
-          const c = { x: G!.vw / 2, y: G!.vh / 2 };
+          const c = { x: G.vw / 2, y: G.vh / 2 };
           const P: [Point, Point, Point, Point] = [
             c,
             { x: lerp(c.x, E.x, 0.3), y: c.y + 60 },
@@ -709,8 +727,8 @@ export function initFlightEngine(): FlightEngineHandle | null {
       }
     }
 
-    veil!.style.opacity = String(F.veil);
-    veil!.classList.toggle('is-veiling', F.veil > 0);
+    veil.style.opacity = String(F.veil);
+    veil.classList.toggle('is-veiling', F.veil > 0);
   }
 
   function onScroll(): void {
@@ -729,14 +747,13 @@ export function initFlightEngine(): FlightEngineHandle | null {
   function currentIndex(): number {
     const sy = window.scrollY;
     let k = 0;
-    G!.tops.forEach((t, i) => {
+    G.tops.forEach((t, i) => {
       if (t <= sy + 4) k = i;
     });
     return k;
   }
 
   function goTo(i: number, opts: GoToOptions = {}): void {
-    if (!G) layout();
     i = clamp(i, 0, N - 1);
     const top = topOf(i);
     const smooth = !reduce() && opts.smooth !== false;
@@ -798,7 +815,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
     const sy = window.scrollY;
     const r = sections[i].getBoundingClientRect();
     if (dir > 0) return r.bottom > window.innerHeight + 2;
-    return sy > G!.tops[i] + 2;
+    return sy > G.tops[i] + 2;
   }
 
   const isTyping = (el: Element | null): boolean =>
@@ -813,7 +830,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
     const sy = window.scrollY;
     const last = N - 1;
     if (dir > 0 && i === last) return false;
-    if (dir < 0 && i === last && sy > G!.tops[last] + 2) return false;
+    if (dir < 0 && i === last && sy > G.tops[last] + 2) return false;
     if (canScrollInside(i, dir)) return false;
     if (ev) ev.preventDefault();
     markInteractive();
@@ -827,7 +844,6 @@ export function initFlightEngine(): FlightEngineHandle | null {
       if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
       const evTarget = ev.target as Element | null;
       if (evTarget?.closest('[data-free-scroll]')) return;
-      if (!G) layout();
       const now = performance.now();
       const mag = Math.abs(ev.deltaY);
       const newGesture = now - lastWheelT > 160 || mag > lastMag * 1.6 + 6;
@@ -844,7 +860,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
       const last = N - 1;
       const inside =
         (dir > 0 && i === last) ||
-        (dir < 0 && i === last && window.scrollY > G!.tops[last] + 2) ||
+        (dir < 0 && i === last && window.scrollY > G.tops[last] + 2) ||
         canScrollInside(i, dir);
       if (inside) return;
       ev.preventDefault();
@@ -859,7 +875,6 @@ export function initFlightEngine(): FlightEngineHandle | null {
     (ev) => {
       if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || isTyping(document.activeElement))
         return;
-      if (!G) layout();
       const k = ev.key;
       if (k === 'PageDown' || (k === ' ' && !ev.shiftKey) || k === 'ArrowDown') {
         if (k === ' ' && document.activeElement?.matches('button, a, summary')) return;
@@ -925,14 +940,13 @@ export function initFlightEngine(): FlightEngineHandle | null {
           ty = null;
           return;
         }
-        if (!G) layout();
         tDir = dy > 0 ? 1 : -1;
         const i = currentIndex();
         const last = N - 1;
         const native =
           (tDir > 0 && i === last) ||
           (tDir < 0 && i === 0) ||
-          (tDir < 0 && i === last && window.scrollY > G!.tops[last] + 2) ||
+          (tDir < 0 && i === last && window.scrollY > G.tops[last] + 2) ||
           canScrollInside(i, tDir);
         tOwn = !native && ev.cancelable;
       }
@@ -1003,7 +1017,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
   if (document.readyState !== 'complete') {
     window.addEventListener('load', scheduleRelayout, { once: true, signal });
   }
-  if (document.fonts?.ready) {
+  if ('fonts' in document) {
     void document.fonts.ready.then(() => {
       if (!destroyed) scheduleRelayout();
     });
@@ -1011,11 +1025,11 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
   let resizeObserver: ResizeObserver | null = null;
   const observeTarget = document.getElementById('main') || document.body;
-  if ('ResizeObserver' in window && observeTarget) {
+  if ('ResizeObserver' in window) {
     let lastW = -1;
     let lastH = -1;
     resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
+      const entry = entries.at(0);
       if (!entry) return;
       const { width, height } = entry.contentRect;
       if (lastW === -1) {
@@ -1030,7 +1044,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
     });
     resizeObserver.observe(observeTarget);
   }
-  reduceMQ.addEventListener?.('change', scheduleRelayout, { signal });
+  reduceMQ.addEventListener('change', scheduleRelayout, { signal });
 
   layout();
   let startIdx = viewIndex(window.scrollY);
@@ -1079,15 +1093,23 @@ export function initFlightEngine(): FlightEngineHandle | null {
       loopOn = false;
       busyUntil = 0;
       ac.abort();
-      [tickRaf, scrollRaf, relayoutRaf].forEach((id) => id && cancelAnimationFrame(id));
+      [tickRaf, scrollRaf, relayoutRaf].forEach((id) => {
+        if (id) cancelAnimationFrame(id);
+      });
       tickRaf = scrollRaf = relayoutRaf = 0;
-      [wobbleTimer, cabinArriveTimer, scrollTimer].forEach((id) => window.clearTimeout(id));
+      [wobbleTimer, cabinArriveTimer, scrollTimer].forEach((id) => {
+        window.clearTimeout(id);
+      });
       resizeObserver?.disconnect();
-      plane?.remove();
-      veil?.remove();
-      rail?.remove();
-      G?.pads.forEach((p) => p?.el.classList.remove('is-landed'));
-      sections.forEach((s) => s.classList.remove('is-current'));
+      plane.remove();
+      veil.remove();
+      rail.remove();
+      G.pads.forEach((p) => {
+        p?.el.classList.remove('is-landed');
+      });
+      sections.forEach((s) => {
+        s.classList.remove('is-current');
+      });
       root.classList.remove('flight-ready', 'flight-interactive', 'cabin-arrive', 'cabin-leave');
       delete root.dataset.flightInit;
       if (import.meta.env.DEV) {

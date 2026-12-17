@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, envField, sessionDrivers } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import cloudflare from '@astrojs/cloudflare';
 
@@ -16,7 +16,7 @@ export default defineConfig({
     },
   },
   session: {
-    driver: sessionDrivers.memory(),
+    driver: { entrypoint: 'unstorage/drivers/memory' },
   },
   adapter: cloudflare({
     imageService: 'passthrough',

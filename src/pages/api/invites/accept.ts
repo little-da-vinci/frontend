@@ -1,14 +1,12 @@
 import type { APIRoute } from 'astro';
 import { acceptStaffInvite } from '@/features/invites';
-import { jsonResponse } from '@/pkg/http';
+import { jsonResponse, readJsonObject } from '@/pkg/http';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+  const body = await readJsonObject(request);
+  if (!body) {
     return jsonResponse({ error: 'Dữ liệu gửi lên không hợp lệ.' }, 400);
   }
 

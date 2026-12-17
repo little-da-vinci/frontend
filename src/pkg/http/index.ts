@@ -1,1 +1,1 @@
-export { jsonResponse } from './json-response';
+export { jsonResponse, readJsonObject } from './json-response';

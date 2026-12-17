@@ -13,7 +13,7 @@ export async function findInviteById(db: AppDb, inviteId: string): Promise<Staff
     .from(schema.staffInvitation)
     .where(eq(schema.staffInvitation.id, inviteId))
     .limit(1);
-  return rows[0] ?? null;
+  return rows.at(0) ?? null;
 }
 
 /** Find the newest active (pending and unexpired) invitation for an email. */
@@ -33,7 +33,7 @@ export async function findActiveInviteByEmail(db: AppDb, email: string) {
     .orderBy(desc(schema.staffInvitation.createdAt))
     .limit(1);
 
-  return rows[0] ?? null;
+  return rows.at(0) ?? null;
 }
 
 /** Look up an invitation by token and derive expiry/usability flags. */
@@ -47,7 +47,7 @@ export async function findInviteByToken(db: AppDb, token: string) {
     .where(eq(schema.staffInvitation.token, trimmed))
     .limit(1);
 
-  const invite = rows[0];
+  const invite = rows.at(0);
   if (!invite) return null;
 
   const isExpired = invite.expiresAt.getTime() <= Date.now();

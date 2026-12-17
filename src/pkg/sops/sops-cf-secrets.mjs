@@ -179,8 +179,8 @@ function main() {
 
   const keyNames = Object.keys(filtered);
   const actionLabel = options.dryRun ? `dry-run (${options.mode})` : options.mode;
-  console.log(
-    `[sops-cf] Ready to ${actionLabel} ${keyNames.length} secret(s) from ${path.basename(secretFile)}: ${keyNames.join(', ')}`,
+  process.stdout.write(
+    `[sops-cf] Ready to ${actionLabel} ${keyNames.length} secret(s) from ${path.basename(secretFile)}: ${keyNames.join(', ')}\n`,
   );
 
   if (options.dryRun) {
