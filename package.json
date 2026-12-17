@@ -31,6 +31,7 @@
   "dependencies": {
     "@astrojs/alpinejs": "^1.0.0",
     "@astrojs/cloudflare": "^14.4.0",
+    "@casl/ability": "^7.1.4",
     "@tailwindcss/vite": "^4.3.3",
     "alpinejs": "^3.17.6",
     "astro": "^7.4.1",

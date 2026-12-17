@@ -80,7 +80,7 @@ export async function updateAdminUser(params: {
     }
     await auth.api.setRole({
       headers,
-      body: { userId: targetUserId, role: body.role as 'admin' },
+      body: { userId: targetUserId, role: body.role },
     });
     return { ok: true, message: 'Đã cập nhật vai trò.' };
   }

@@ -2,6 +2,7 @@ import { getDb, type AppDb, type StaffInvitationRecord } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
 import { getUserIdByEmail } from '@/features/users';
 import {
+  DEFAULT_STAFF_ROLE,
   generateInviteToken,
   INVITE_TTL_DAYS,
   isStaffRole,
@@ -85,7 +86,7 @@ export async function createStaffInvite(params: {
   const email = normalizeEmail(rawEmail);
   const name = typeof body.name === 'string' ? body.name.trim() || null : null;
   const note = typeof body.note === 'string' ? body.note.trim() || null : null;
-  const role = isStaffRole(body.role) ? body.role : 'teacher';
+  const role = isStaffRole(body.role) ? body.role : DEFAULT_STAFF_ROLE;
   const requiresApproval = Boolean(body.requiresApproval);
 
   if (!isValidEmail(email)) {

@@ -1,7 +1,7 @@
 ---
 import {
   AUTH_MESSAGE_CLASSES,
-  createAuth,
+  defineAbilityFor,
   parseSignInResponsePayload,
   type SignedInUserProfile,
 } from '@/features/auth';
@@ -30,19 +30,18 @@ let error: string | null = null;
 if (!forceSignedOut && signedInUser !== undefined) {
   sessionUser = signedInUser;
 } else if (!forceSignedOut) {
-  try {
-    const currentAuth = createAuth(undefined, Astro.request);
-    const session = await currentAuth.api.getSession({ headers: Astro.request.headers });
-    if (session) {
-      sessionUser = parseSignInResponsePayload({ user: session.user }).user;
-      resolvedExpiresAt = session.session.expiresAt;
-    }
-  } catch (e: unknown) {
-    error = e instanceof Error ? e.message : 'Chưa kết nối cơ sở dữ liệu';
+  if (Astro.locals.user && Astro.locals.session) {
+    sessionUser = parseSignInResponsePayload({ user: Astro.locals.user }).user;
+    resolvedExpiresAt = Astro.locals.session.session.expiresAt;
+  } else {
+    error = Astro.locals.authError;
   }
 }
 
-const isAdmin = sessionUser?.role === 'admin';
+const isAdmin = (signedInUser !== undefined ? defineAbilityFor(signedInUser) : Astro.locals.ability).can(
+  'manage',
+  'all',
+);
 const roleLabel = sessionUser?.role ? ROLE_LABELS[sessionUser.role] || sessionUser.role : 'Giảng viên';
 const approvalLabel = sessionUser?.approvalStatus
   ? APPROVAL_LABELS[sessionUser.approvalStatus] || sessionUser.approvalStatus

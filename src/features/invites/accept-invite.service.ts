@@ -2,7 +2,7 @@ import { getDb } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
 import { createAuth } from '@/features/auth';
 import { getUserIdByEmail } from '@/features/users';
-import { isStaffRole } from './invites.constants';
+import { DEFAULT_STAFF_ROLE, isStaffRole } from './invites.constants';
 import { findInviteByToken } from './invites.repo';
 
 export type AcceptInviteResult =
@@ -67,7 +67,7 @@ export async function acceptStaffInvite(params: {
     }
 
     const displayName = name || invite.name || invite.email.split('@')[0] || 'Giảng viên';
-    const role = isStaffRole(invite.role) ? invite.role : 'teacher';
+    const role = isStaffRole(invite.role) ? invite.role : DEFAULT_STAFF_ROLE;
     const approvalStatus = invite.requiresApproval ? 'pending' : 'approved';
 
     const auth = createAuth(undefined, request);
@@ -76,7 +76,7 @@ export async function acceptStaffInvite(params: {
         email: invite.email,
         password,
         name: displayName,
-        role: role as 'admin',
+        role,
         data: {
           approvalStatus,
           emailVerified: true,

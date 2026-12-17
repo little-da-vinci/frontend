@@ -1,9 +1,11 @@
 import { APIError, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin } from 'better-auth/plugins';
+import { adminAc, userAc } from 'better-auth/plugins/admin/access';
 import { getDb, schema } from '@/pkg/db';
 import { getBootstrapAdminEmails, resolveEnvVar } from '@/pkg/env';
 import {
+  DEFAULT_STAFF_ROLE,
   findActiveInviteByEmail,
   isStaffRole,
   markEmailInvitesAccepted,
@@ -69,9 +71,21 @@ export function createAuth(env?: Record<string, unknown>, request?: Request) {
         },
       },
     },
+    session: {
+      cookieCache: {
+        enabled: true,
+        maxAge: 5 * 60,
+        strategy: 'jwt',
+      },
+    },
     plugins: [
       admin({
-        defaultRole: 'teacher',
+        roles: {
+          admin: adminAc,
+          instructor: userAc,
+          content_creator: userAc,
+        },
+        defaultRole: DEFAULT_STAFF_ROLE,
         adminRoles: ['admin'],
         bannedUserMessage: 'Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ Quản trị viên.',
       }),
@@ -103,7 +117,7 @@ export function createAuth(env?: Record<string, unknown>, request?: Request) {
               });
             }
 
-            const role = isStaffRole(invite.role) ? invite.role : 'teacher';
+            const role = isStaffRole(invite.role) ? invite.role : DEFAULT_STAFF_ROLE;
             const approvalStatus = invite.requiresApproval ? 'pending' : 'approved';
             const displayName = (newUser.name || invite.name || email.split('@')[0] || 'Giảng viên').trim();
 
