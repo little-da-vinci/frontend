@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  buildCookieHeaderWithSetCookies,
   copySetCookies,
   parseInviteAcceptFormData,
   parseSignInResponsePayload,
@@ -37,6 +38,24 @@ void describe('copySetCookies', () => {
     const to = new Headers();
     copySetCookies(from, to);
     assert.deepEqual(to.getSetCookie(), ['a=1; Path=/; HttpOnly', 'b=2; Path=/; HttpOnly']);
+  });
+});
+
+void describe('buildCookieHeaderWithSetCookies', () => {
+  void it('merges existing Cookie header with newly minted Set-Cookie values', () => {
+    const from = new Headers();
+    from.append('Set-Cookie', 'better-auth.session_token=new_tok; Path=/; HttpOnly; SameSite=Lax');
+    from.append('Set-Cookie', 'extra=abc; Path=/');
+
+    const merged = buildCookieHeaderWithSetCookies('theme=dark; better-auth.session_token=old_tok', from);
+    assert.equal(merged, 'theme=dark; better-auth.session_token=new_tok; extra=abc');
+  });
+
+  void it('builds Cookie header from Set-Cookie alone when existing Cookie is null', () => {
+    const from = new Headers();
+    from.append('Set-Cookie', 'session=xyz; Path=/; HttpOnly');
+
+    assert.equal(buildCookieHeaderWithSetCookies(null, from), 'session=xyz');
   });
 });
 

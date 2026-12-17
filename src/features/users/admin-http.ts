@@ -1,4 +1,10 @@
-import { jsonResponse, readJsonObject } from '../../pkg/http/json-response.ts';
+import {
+  escapeHtml,
+  htmlResponse,
+  isHtmxRequest,
+  jsonResponse,
+  readJsonObject,
+} from '../../pkg/http/index.ts';
 
 export interface AdminToastState {
   text: string;
@@ -8,22 +14,6 @@ export interface AdminToastState {
 const TOAST_BASE_CLASSES = 'text-xs sm:text-sm font-semibold p-3.5 rounded-[14px]';
 const TOAST_SUCCESS_CLASSES = 'bg-brand-lime-50 border border-brand-lime-border text-brand-lime-ink block';
 const TOAST_ERROR_CLASSES = 'bg-red-50 border border-brand-danger/30 text-brand-danger block';
-
-const HTML_ESCAPE_MAP: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-export function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] ?? ch);
-}
-
-export function isHtmxRequest(request: Request): boolean {
-  return request.headers.get('HX-Request') === 'true';
-}
 
 /**
  * Reads JSON for API callers or FormData for htmx requests, normalizing
@@ -62,12 +52,6 @@ export function getAdminToastClass(toast?: AdminToastState | null): string {
 export function renderAdminToastOobHtml(toast: AdminToastState): string {
   const classes = getAdminToastClass(toast);
   return `<div id="admin-toast" role="status" aria-live="polite" hx-swap-oob="true" class="${classes}">${escapeHtml(toast.text)}</div>`;
-}
-
-export function htmlResponse(html: string, status = 200, extraHeaders?: HeadersInit): Response {
-  const headers = new Headers(extraHeaders);
-  headers.set('Content-Type', 'text/html; charset=utf-8');
-  return new Response(html, { status, headers });
 }
 
 export function adminOobToastResponse(toast: AdminToastState, status = 200, extraHtml = ''): Response {

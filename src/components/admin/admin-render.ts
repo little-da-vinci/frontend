@@ -1,10 +1,6 @@
 import { experimental_AstroContainer } from 'astro/container';
-import {
-  htmlResponse,
-  renderAdminToastOobHtml,
-  type AdminToastState,
-  type UserRecord,
-} from '@/features/users';
+import { renderAdminToastOobHtml, type AdminToastState, type UserRecord } from '@/features/users';
+import { htmlResponse } from '@/pkg/http';
 import AdminUsersPanel from './AdminUsersPanel.astro';
 import AdminUserRow from './AdminUserRow.astro';
 

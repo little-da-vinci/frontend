@@ -1,5 +1,6 @@
 ---
 import { INVITE_STATUS_LABELS, ROLE_LABELS, type StaffInvitationRecord } from '@/features/invites';
+import AdminCopyButton from './AdminCopyButton.astro';
 
 interface Props {
   invites: StaffInvitationRecord[];
@@ -58,16 +59,7 @@ const { invites, nowMs, origin } = Astro.props;
 
             {effectiveStatus === 'pending' && (
               <div class="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  data-copy-link={inviteLink}
-                  x-data="{ copied: false }"
-                  @click="navigator.clipboard?.writeText($el.dataset.copyLink ?? '').then(() => { copied = true; setTimeout(() => { copied = false; }, 1800); }).catch(() => {})"
-                  x-text="copied ? 'Đã sao chép!' : 'Sao chép link'"
-                  class="px-3 py-1.5 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 hover:bg-brand-violet hover:text-white transition cursor-pointer"
-                >
-                  Sao chép link
-                </button>
+                <AdminCopyButton value={inviteLink} />
                 <button
                   type="button"
                   hx-delete={`/api/admin/invites/${inv.id}`}

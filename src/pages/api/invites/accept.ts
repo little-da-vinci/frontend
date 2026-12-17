@@ -1,15 +1,9 @@
 import type { APIRoute } from 'astro';
 import { parseInviteAcceptFormData, renderAuthMessage, renderInvitePendingCard } from '@/features/auth';
 import { acceptStaffInvite } from '@/features/invites';
-import { jsonResponse, readJsonObject } from '@/pkg/http';
+import { htmlResponse, isHtmxRequest, jsonResponse, readJsonObject } from '@/pkg/http';
 
 export const prerender = false;
-
-function htmlResponse(html: string, status = 200, extraHeaders?: Headers): Response {
-  const headers = new Headers(extraHeaders);
-  headers.set('Content-Type', 'text/html; charset=utf-8');
-  return new Response(html, { status, headers });
-}
 
 async function handleHtmxAccept(request: Request): Promise<Response> {
   let formData: FormData;
@@ -46,7 +40,7 @@ async function handleHtmxAccept(request: Request): Promise<Response> {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  if (request.headers.get('HX-Request') === 'true') {
+  if (isHtmxRequest(request)) {
     return handleHtmxAccept(request);
   }
 

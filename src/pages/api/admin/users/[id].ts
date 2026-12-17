@@ -1,18 +1,37 @@
 import type { APIRoute } from 'astro';
 import { renderAdminPanelResponse, renderSetRoleErrorResponse } from '@/components/admin/admin-render';
-import { requireAdmin } from '@/features/auth';
+import { requireAdmin, type AdminContext } from '@/features/auth';
 import {
   adminOobToastResponse,
   getAdminUserById,
-  isHtmxRequest,
   readAdminRequestBody,
   removeAdminUser,
   respondAdminError,
   updateAdminUser,
 } from '@/features/users';
-import { jsonResponse } from '@/pkg/http';
+import { isHtmxRequest, jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
+
+async function respondWithRowRevert(params: {
+  request: Request;
+  db: AdminContext['db'];
+  userId: string;
+  actorUserId: string;
+  status: number;
+  errorText: string;
+  skipLookup?: boolean;
+}): Promise<Response> {
+  const { request, db, userId, actorUserId, status, errorText, skipLookup = false } = params;
+  const targetUser = skipLookup ? null : await getAdminUserById(db, userId).catch(() => null);
+  return renderSetRoleErrorResponse({
+    request,
+    status,
+    errorText,
+    user: targetUser,
+    actorUserId,
+  });
+}
 
 export const PATCH: APIRoute = async ({ params, request }) => {
   const gate = await requireAdmin(request);
@@ -25,12 +44,22 @@ export const PATCH: APIRoute = async ({ params, request }) => {
     return respondAdminError(request, 400, 'Thiếu mã người dùng.');
   }
 
+  const htmxRequest = isHtmxRequest(request);
   const body = await readAdminRequestBody(request);
   if (!body) {
+    if (htmxRequest) {
+      return respondWithRowRevert({
+        request,
+        db: gate.ctx.db,
+        userId,
+        actorUserId: gate.ctx.session.user.id,
+        status: 400,
+        errorText: 'Dữ liệu gửi lên không hợp lệ.',
+      });
+    }
     return respondAdminError(request, 400, 'Dữ liệu gửi lên không hợp lệ.');
   }
 
-  const htmxRequest = isHtmxRequest(request);
   const isSetRole = body.action === 'set_role';
 
   try {
@@ -45,13 +74,14 @@ export const PATCH: APIRoute = async ({ params, request }) => {
 
     if (!result.ok) {
       if (htmxRequest && isSetRole) {
-        const targetUser = result.status === 404 ? null : await getAdminUserById(gate.ctx.db, userId);
-        return await renderSetRoleErrorResponse({
+        return await respondWithRowRevert({
           request,
+          db: gate.ctx.db,
+          userId,
+          actorUserId: gate.ctx.session.user.id,
           status: result.status,
           errorText: result.error,
-          user: targetUser,
-          actorUserId: gate.ctx.session.user.id,
+          skipLookup: result.status === 404,
         });
       }
       return respondAdminError(request, result.status, result.error);
@@ -72,13 +102,13 @@ export const PATCH: APIRoute = async ({ params, request }) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Không thể cập nhật tài khoản.';
     if (htmxRequest && isSetRole) {
-      const targetUser = await getAdminUserById(gate.ctx.db, userId).catch(() => null);
-      return renderSetRoleErrorResponse({
+      return respondWithRowRevert({
         request,
+        db: gate.ctx.db,
+        userId,
+        actorUserId: gate.ctx.session.user.id,
         status: 500,
         errorText: message,
-        user: targetUser,
-        actorUserId: gate.ctx.session.user.id,
       });
     }
     return respondAdminError(request, 500, message);
