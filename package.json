@@ -19,8 +19,9 @@
     "secrets:push:prod": "node src/pkg/sops/sops-cf-secrets.mjs push prod",
     "deploy:prod": "node src/pkg/sops/sops-cf-secrets.mjs deploy prod",
     "db:generate": "drizzle-kit generate",
-    "db:push": "node src/pkg/sops/sops-run.mjs dev -- drizzle-kit push",
-    "db:push:prod": "node src/pkg/sops/sops-run.mjs prod -- drizzle-kit push"
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:prod": "wrangler d1 migrations apply DB --remote",
+    "cf:types": "wrangler types"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.0",
@@ -30,7 +31,6 @@
     "drizzle-orm": "^0.45.4",
     "gsap": "^3.15.1",
     "htmx.org": "^2.0.11",
-    "postgres": "^3.4.9",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {

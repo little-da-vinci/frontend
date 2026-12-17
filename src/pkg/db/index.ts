@@ -1,22 +1,27 @@
-import postgres from 'postgres';
-import { drizzle } from 'drizzle-orm/postgres-js';
-import { getSecret } from 'astro:env/server';
+import { drizzle, type AnyD1Database, type DrizzleD1Database } from 'drizzle-orm/d1';
+import { resolveD1Binding } from '@/pkg/env';
 import * as schema from './schema';
 
-export function getDb(connectionString?: string) {
-  const url = connectionString || getSecret('DATABASE_URL') || process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error('DATABASE_URL is not defined in environment');
+export type AppDb = DrizzleD1Database<typeof schema>;
+
+function isD1Database(value: unknown): value is AnyD1Database {
+  return Boolean(
+    value &&
+      typeof value === 'object' &&
+      'prepare' in value &&
+      typeof (value as { prepare?: unknown }).prepare === 'function'
+  );
+}
+
+export function getDb(d1OrEnv?: AnyD1Database | Record<string, unknown>): AppDb {
+  const binding = isD1Database(d1OrEnv) ? d1OrEnv : resolveD1Binding(d1OrEnv);
+  if (!binding) {
+    throw new Error(
+      'D1 database binding "DB" is not configured. Check wrangler.jsonc d1_databases and run with Cloudflare runtime (`pnpm run dev`).'
+    );
   }
 
-  const client = postgres(url, {
-    max: 1,
-    idle_timeout: 20,
-    connect_timeout: 10,
-    prepare: false, // Required if using PgBouncer / Supavisor / Hyperdrive transaction pooling
-  });
-
-  return drizzle(client, { schema });
+  return drizzle(binding, { schema });
 }
 
 export { schema };

@@ -7,7 +7,6 @@ import { decryptSecretsInMemory, resolveBin, resolveSecretFile } from './sops-ru
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '../../..');
 const PLACEHOLDER_PATTERN = /replace[_-]?me|placeholder|change-this-|your-32-character/i;
-const LOCALHOST_PATTERN = /(?:localhost|127\.0\.0\.1|0\.0\.0\.0)/i;
 
 function printUsage() {
   console.error(
@@ -64,6 +63,10 @@ export function validateAndFilterSecrets(decrypted, envName = 'prod') {
 
   const filtered = {};
   for (const key of Object.keys(decrypted).sort()) {
+    // D1 uses the `DB` Wrangler binding instead of a connection string secret.
+    if (key === 'DATABASE_URL') {
+      continue;
+    }
     const raw = decrypted[key];
     if (raw === null || raw === undefined) {
       continue;
@@ -82,19 +85,11 @@ export function validateAndFilterSecrets(decrypted, envName = 'prod') {
     filtered[key] = raw;
   }
 
-  if (!filtered.DATABASE_URL) {
-    throw new Error(`DATABASE_URL is required in secrets.${envName}.enc.yaml.`);
-  }
   if (!filtered.BETTER_AUTH_SECRET) {
     throw new Error(`BETTER_AUTH_SECRET is required in secrets.${envName}.enc.yaml.`);
   }
   if (filtered.BETTER_AUTH_SECRET.length < 32) {
     throw new Error('BETTER_AUTH_SECRET must be at least 32 characters long.');
-  }
-  if (envName === 'prod' && LOCALHOST_PATTERN.test(filtered.DATABASE_URL)) {
-    throw new Error(
-      'DATABASE_URL in secrets.prod.enc.yaml cannot point to localhost/127.0.0.1/0.0.0.0.',
-    );
   }
 
   return filtered;

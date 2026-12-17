@@ -56,11 +56,13 @@ const origin = Astro.url.origin;
             <p class="font-bold text-brand-navy">Thiết lập nhanh để chạy trang Quản lý nhân sự:</p>
             <ol class="list-decimal list-inside space-y-1">
               <li>
-                Cấu hình <code class="font-mono font-semibold">DATABASE_URL</code> và{' '}
+                Cấu hình binding D1 <code class="font-mono font-semibold">DB</code> trong{' '}
+                <code class="font-mono font-semibold">wrangler.jsonc</code> và{' '}
                 <code class="font-mono font-semibold">ADMIN_EMAILS</code> trong biến môi trường.
               </li>
               <li>
-                Chạy <code class="font-mono font-semibold">pnpm run db:push</code> để áp dụng bảng{' '}
+                Chạy <code class="font-mono font-semibold">pnpm run db:migrate:local</code> (hoặc{' '}
+                <code class="font-mono font-semibold">pnpm run db:migrate:prod</code>) để áp dụng bảng{' '}
                 <code class="font-mono font-semibold">staff_invitation</code> và các cột phân quyền mới.
               </li>
               <li>
@@ -85,7 +87,8 @@ const origin = Astro.url.origin;
         <p class="font-bold">Lỗi tải dữ liệu nhân sự</p>
         <p class="mt-1">{queryError}</p>
         <p class="mt-2 text-xs">
-          Nếu vừa cập nhật schema, hãy chạy <code class="font-mono font-bold">pnpm run db:push</code> để đồng bộ bảng cơ sở dữ liệu.
+          Nếu vừa cập nhật schema, hãy chạy <code class="font-mono font-bold">pnpm run db:migrate:local</code> (dev) hoặc{' '}
+          <code class="font-mono font-bold">pnpm run db:migrate:prod</code> (prod) để đồng bộ bảng D1.
         </p>
       </div>
     ) : (

@@ -2,15 +2,15 @@ import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/pkg/db';
 import { createAuth, jsonResponse } from '@/pkg/auth';
-import { resolveEnvVar } from '@/pkg/env';
+import { resolveD1Binding } from '@/pkg/env';
 import { findInviteByToken, isStaffRole } from '@/pkg/invites';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
-  const dbUrl = resolveEnvVar('DATABASE_URL');
-  if (!dbUrl) {
-    return jsonResponse({ error: 'Cơ sở dữ liệu chưa được cấu hình.' }, 503);
+  const d1 = resolveD1Binding();
+  if (!d1) {
+    return jsonResponse({ error: 'Cơ sở dữ liệu Cloudflare D1 chưa được cấu hình.' }, 503);
   }
 
   let body: Record<string, unknown>;
@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    const db = getDb(dbUrl);
+    const db = getDb(d1);
     const invite = await findInviteByToken(db, token);
 
     if (!invite) {
