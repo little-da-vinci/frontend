@@ -14,7 +14,7 @@ export const prerender = false;
   <Fragment slot="head">
     <script>
       import htmx from 'htmx.org';
-      (window as any).htmx = htmx;
+      window.htmx = htmx;
       if (document.readyState !== 'loading') {
         htmx.process(document.body);
       }

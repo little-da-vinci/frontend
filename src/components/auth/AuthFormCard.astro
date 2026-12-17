@@ -33,7 +33,6 @@ function mapAuthError(code: string | null, fallback: string | null): string | nu
 }
 
 const resolvedError = mapAuthError(authError, authErrorDescription);
-const isInviteMode = inviteState.kind === 'valid';
 ---
 
 <div
@@ -55,7 +54,7 @@ const isInviteMode = inviteState.kind === 'valid';
     </div>
   )}
 
-  {isInviteMode ? (
+  {inviteState.kind === 'valid' ? (
     <>
       <!-- Invited Staff Onboarding Header -->
       <div class="mb-6">

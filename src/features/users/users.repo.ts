@@ -7,7 +7,7 @@ export async function listUsers(db: AppDb): Promise<UserRecord[]> {
 
 export async function findUserById(db: AppDb, userId: string): Promise<UserRecord | null> {
   const rows = await db.select().from(schema.user).where(eq(schema.user.id, userId)).limit(1);
-  return rows[0] ?? null;
+  return rows.at(0) ?? null;
 }
 
 export async function findUserAuthSummaryById(db: AppDb, userId: string) {
@@ -22,7 +22,7 @@ export async function findUserAuthSummaryById(db: AppDb, userId: string) {
     .from(schema.user)
     .where(eq(schema.user.id, userId))
     .limit(1);
-  return rows[0] ?? null;
+  return rows.at(0) ?? null;
 }
 
 export async function findUserIdByEmail(db: AppDb, email: string): Promise<{ id: string } | null> {
@@ -31,7 +31,7 @@ export async function findUserIdByEmail(db: AppDb, email: string): Promise<{ id:
     .from(schema.user)
     .where(eq(schema.user.email, email))
     .limit(1);
-  return rows[0] ?? null;
+  return rows.at(0) ?? null;
 }
 
 export async function approveUser(db: AppDb, userId: string): Promise<void> {

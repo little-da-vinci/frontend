@@ -5,9 +5,9 @@ import { env as cfEnv } from 'cloudflare:workers';
 export function resolveEnvVar(key: string, runtimeEnv?: Record<string, unknown>): string | undefined {
   const candidate =
     runtimeEnv?.[key] ??
-    (cfEnv as Record<string, unknown> | undefined)?.[key] ??
+    (cfEnv as unknown as Record<string, unknown> | undefined)?.[key] ??
     getSecret(key) ??
-    process.env?.[key];
+    process.env[key];
 
   return typeof candidate === 'string' && candidate.trim().length > 0 ? candidate : undefined;
 }
@@ -18,7 +18,7 @@ export function resolveD1Binding(
   bindingName = 'DB',
 ): D1Database | undefined {
   const candidate =
-    runtimeEnv?.[bindingName] ?? (cfEnv as Record<string, unknown> | undefined)?.[bindingName];
+    runtimeEnv?.[bindingName] ?? (cfEnv as unknown as Record<string, unknown> | undefined)?.[bindingName];
 
   if (
     candidate &&

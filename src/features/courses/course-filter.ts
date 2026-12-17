@@ -15,11 +15,13 @@ export function initCourseFilter(): void {
       if (show) visibleCount += 1;
     });
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
-    if (status) status.textContent = `Đang hiển thị ${visibleCount} khóa học`;
+    if (status) status.textContent = `Đang hiển thị ${String(visibleCount)} khóa học`;
   };
 
   buttons.forEach((btn) => {
-    btn.addEventListener('click', () => apply(btn.dataset.filter || 'all'));
+    btn.addEventListener('click', () => {
+      apply(btn.dataset.filter || 'all');
+    });
   });
 
   apply('all');

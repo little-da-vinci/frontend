@@ -1,14 +1,17 @@
 const PHONE = /^(0|\+?84)(3|5|7|8|9)\d{8}$/;
 
-function validateForm(form: HTMLFormElement): HTMLElement | null {
-  let firstBad: HTMLElement | null = null;
-  const fields = Array.from(
-    form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-      '[required], [data-phone]',
-    ),
-  );
+type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
-  fields.forEach((el) => {
+function validateForm(form: HTMLFormElement): FormField | null {
+  let firstBad: FormField | null = null;
+  for (const el of form.querySelectorAll('[required], [data-phone]')) {
+    if (!(
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLSelectElement ||
+      el instanceof HTMLTextAreaElement
+    )) {
+      continue;
+    }
     const err = form.querySelector<HTMLElement>(`#${CSS.escape(el.id)}-err`);
     let msg = '';
     const v = (el.value || '').trim();
@@ -26,7 +29,7 @@ function validateForm(form: HTMLFormElement): HTMLElement | null {
     el.setAttribute('aria-invalid', msg ? 'true' : 'false');
     if (err) err.textContent = msg;
     if (msg && !firstBad) firstBad = el;
-  });
+  }
 
   return firstBad;
 }
@@ -34,7 +37,8 @@ function validateForm(form: HTMLFormElement): HTMLElement | null {
 export function initForms(): void {
   const params = new URLSearchParams(location.search);
 
-  document.querySelectorAll<HTMLSelectElement>('select[data-param]').forEach((sel) => {
+  document.querySelectorAll('select[data-param]').forEach((sel) => {
+    if (!(sel instanceof HTMLSelectElement)) return;
     const key = sel.dataset.param;
     if (!key) return;
     const value = params.get(key);

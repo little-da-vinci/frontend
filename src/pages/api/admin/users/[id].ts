@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { requireAdmin } from '@/features/auth';
 import { removeAdminUser, updateAdminUser } from '@/features/users';
-import { jsonResponse } from '@/pkg/http';
+import { jsonResponse, readJsonObject } from '@/pkg/http';
 
 export const prerender = false;
 
@@ -16,10 +16,8 @@ export const PATCH: APIRoute = async ({ params, request }) => {
     return jsonResponse({ error: 'Thiếu mã người dùng.' }, 400);
   }
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+  const body = await readJsonObject(request);
+  if (!body) {
     return jsonResponse({ error: 'Dữ liệu gửi lên không hợp lệ.' }, 400);
   }
 
