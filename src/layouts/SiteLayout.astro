@@ -15,6 +15,7 @@ interface Props {
   activeNav?: NavItem['id'];
   snap?: boolean;
   showMobileCta?: boolean;
+  withHtmx?: boolean;
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
@@ -27,6 +28,7 @@ const {
   activeNav,
   snap = false,
   showMobileCta = true,
+  withHtmx = false,
   ogTitle,
   ogDescription,
   ogImage,
@@ -60,6 +62,19 @@ const resolvedOgDescription = ogDescription ?? description;
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
     />
+    {withHtmx && <script>
+      import htmx from 'htmx.org';
+
+      htmx.config.responseHandling = [
+        { code: '204', swap: false },
+        { code: '[23]..', swap: true },
+        { code: '[45]..', swap: true, error: true },
+      ];
+      window.htmx = htmx;
+      if (document.readyState !== 'loading') {
+        htmx.process(document.body);
+      }
+    </script>}
     <slot name="head" />
   </head>
   <body data-page={pageId} class={showMobileCta ? 'has-mobile-cta' : undefined}>
