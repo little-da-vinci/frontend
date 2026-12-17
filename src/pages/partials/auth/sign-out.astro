@@ -1,0 +1,29 @@
+---
+import UserProfileCard from '@/components/auth/UserProfileCard.astro';
+import { copySetCookies, createAuth } from '@/features/auth';
+
+export const prerender = false;
+export const partial = true;
+
+Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
+
+let methodAllowed = true;
+if (Astro.request.method !== 'POST') {
+  methodAllowed = false;
+  Astro.response.status = 405;
+  Astro.response.headers.set('Allow', 'POST');
+} else {
+  try {
+    const currentAuth = createAuth(undefined, Astro.request);
+    const signOutRes = await currentAuth.api.signOut({
+      headers: Astro.request.headers,
+      asResponse: true,
+    });
+    copySetCookies(signOutRes.headers, Astro.response.headers);
+  } catch (err: unknown) {
+    console.error('Sign out partial error:', err);
+  }
+}
+---
+
+{methodAllowed ? <UserProfileCard forceSignedOut={true} /> : null}

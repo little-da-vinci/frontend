@@ -1,0 +1,119 @@
+---
+import UserProfileCard from '@/components/auth/UserProfileCard.astro';
+import {
+  AUTH_MESSAGE_CLASSES,
+  copySetCookies,
+  createAuth,
+  parseSignInResponsePayload,
+  type SignedInUserProfile,
+} from '@/features/auth';
+
+export const prerender = false;
+export const partial = true;
+
+interface SignInViewResult {
+  status: number;
+  messageText: string;
+  isSuccess: boolean;
+  signedInUser: SignedInUserProfile | null;
+}
+
+async function resolveSignInPost(request: Request, responseHeaders: Headers): Promise<SignInViewResult> {
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return {
+      status: 400,
+      messageText: 'Dữ liệu gửi lên không hợp lệ.',
+      isSuccess: false,
+      signedInUser: null,
+    };
+  }
+
+  const rawEmail = formData.get('email');
+  const rawPassword = formData.get('password');
+  const email = typeof rawEmail === 'string' ? rawEmail.trim() : '';
+  const password = typeof rawPassword === 'string' ? rawPassword : '';
+
+  if (!email || !password) {
+    return {
+      status: 400,
+      messageText: 'Vui lòng nhập đầy đủ email và mật khẩu.',
+      isSuccess: false,
+      signedInUser: null,
+    };
+  }
+
+  try {
+    const currentAuth = createAuth(undefined, request);
+    const signInRes = await currentAuth.api.signInEmail({
+      body: { email, password },
+      headers: request.headers,
+      asResponse: true,
+    });
+
+    let rawPayload: unknown = null;
+    try {
+      rawPayload = await signInRes.json();
+    } catch {
+      rawPayload = null;
+    }
+
+    const payload = parseSignInResponsePayload(rawPayload);
+    if (signInRes.ok) {
+      copySetCookies(signInRes.headers, responseHeaders);
+      return {
+        status: 200,
+        messageText: 'Đăng nhập thành công! Trạng thái phiên đã được cập nhật.',
+        isSuccess: true,
+        signedInUser: payload.user,
+      };
+    }
+
+    return {
+      status: signInRes.status,
+      messageText:
+        payload.message ||
+        payload.error ||
+        'Không thể đăng nhập. Hãy kiểm tra email/mật khẩu hoặc trạng thái phê duyệt.',
+      isSuccess: false,
+      signedInUser: null,
+    };
+  } catch (err: unknown) {
+    return {
+      status: 500,
+      messageText: err instanceof Error ? err.message : 'Lỗi kết nối máy chủ. Vui lòng thử lại.',
+      isSuccess: false,
+      signedInUser: null,
+    };
+  }
+}
+
+Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
+
+let result: SignInViewResult;
+if (Astro.request.method !== 'POST') {
+  Astro.response.headers.set('Allow', 'POST');
+  result = {
+    status: 405,
+    messageText: 'Phương thức không được hỗ trợ.',
+    isSuccess: false,
+    signedInUser: null,
+  };
+} else {
+  result = await resolveSignInPost(Astro.request, Astro.response.headers);
+}
+
+Astro.response.status = result.status;
+---
+
+<div
+  id="auth-message"
+  role="status"
+  aria-live="polite"
+  class={result.isSuccess ? AUTH_MESSAGE_CLASSES.success : AUTH_MESSAGE_CLASSES.error}
+>
+  {result.messageText}
+</div>
+{result.isSuccess && result.signedInUser && <UserProfileCard signedInUser={result.signedInUser} oob={true} />}
