@@ -1,0 +1,7 @@
+dist/
+.astro/
+.wrangler/
+drizzle/
+pnpm-lock.yaml
+worker-configuration.d.ts
+secrets.*.enc.yaml
