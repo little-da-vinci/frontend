@@ -1,10 +1,5 @@
 ---
-import {
-  AUTH_MESSAGE_CLASSES,
-  defineAbilityFor,
-  parseSignInResponsePayload,
-  type SignedInUserProfile,
-} from '@/features/auth';
+import { AUTH_MESSAGE_CLASSES, parseSignInResponsePayload, type SignedInUserProfile } from '@/features/auth';
 import { APPROVAL_LABELS, ROLE_LABELS } from '@/features/invites';
 
 interface Props {
@@ -38,10 +33,7 @@ if (!forceSignedOut && signedInUser !== undefined) {
   }
 }
 
-const isAdmin = (signedInUser !== undefined ? defineAbilityFor(signedInUser) : Astro.locals.ability).can(
-  'manage',
-  'all',
-);
+const isAdmin = sessionUser?.role === 'admin';
 const roleLabel = sessionUser?.role ? ROLE_LABELS[sessionUser.role] || sessionUser.role : 'Giảng viên';
 const approvalLabel = sessionUser?.approvalStatus
   ? APPROVAL_LABELS[sessionUser.approvalStatus] || sessionUser.approvalStatus

@@ -11,6 +11,7 @@ export {
 } from './ability';
 export {
   checkUserAbility,
+  checkUserAccountStatus,
   requireAbility,
   requireLocalsAbility,
   type AbilityContext,

@@ -26,13 +26,10 @@ export interface GuardOptions {
   forbiddenMessage?: string;
 }
 
-export function checkUserAbility(
+export function checkUserAccountStatus(
   user: StaffUser | null | undefined,
-  ability: AppAbility,
-  action: AppAction,
-  subject: AppSubject,
-  options?: Pick<GuardOptions, 'unauthorizedMessage' | 'forbiddenMessage'>,
-): { ok: true } | AbilityGateFailure {
+  options?: Pick<GuardOptions, 'unauthorizedMessage'>,
+): { ok: true; user: StaffUser } | AbilityGateFailure {
   if (!user) {
     return {
       ok: false,
@@ -58,6 +55,21 @@ export function checkUserAbility(
       code: 'PENDING_APPROVAL',
       message: 'Tài khoản chưa được phê duyệt.',
     };
+  }
+
+  return { ok: true, user };
+}
+
+export function checkUserAbility(
+  user: StaffUser | null | undefined,
+  ability: AppAbility,
+  action: AppAction,
+  subject: AppSubject,
+  options?: Pick<GuardOptions, 'unauthorizedMessage' | 'forbiddenMessage'>,
+): { ok: true } | AbilityGateFailure {
+  const statusCheck = checkUserAccountStatus(user, options);
+  if (!statusCheck.ok) {
+    return statusCheck;
   }
 
   if (!ability.can(action, subject)) {

@@ -1,5 +1,5 @@
 import { AbilityBuilder, createMongoAbility, type MongoAbility } from '@casl/ability';
-import { isStaffRole } from '../invites/invites.constants.ts';
+// import { isStaffRole } from '../invites/invites.constants.ts';
 
 export type AppAction = 'manage' | 'create' | 'read' | 'update' | 'delete';
 export type AppSubject = 'all' | 'User' | 'Invite';
@@ -18,26 +18,29 @@ export interface AbilityRequirement {
 }
 
 /**
- * Build the CASL ability for a staff user (or empty guest ability when unauthenticated,
- * unapproved, or banned). Role-specific permissions for instructor and content_creator
- * will be added here as portal capabilities are defined.
+ * Build the CASL ability for a staff user.
+ * Rules are intentionally commented out until per-role permissions are defined.
  */
 export function defineAbilityFor(user: AbilityUser | null | undefined): AppAbility {
-  const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility);
-
-  if (!user || user.banned || user.approvalStatus !== 'approved' || !isStaffRole(user.role)) {
+  const { build } = new AbilityBuilder<AppAbility>(createMongoAbility);
+  if (!user) {
     return build();
   }
 
-  switch (user.role) {
-    case 'admin':
-      can('manage', 'all');
-      break;
-    case 'instructor':
-    case 'content_creator':
-      // Deny by default until per-role portal resources and menu items are configured.
-      break;
-  }
+  // if (user.banned || user.approvalStatus !== 'approved' || !isStaffRole(user.role)) {
+  //   return build();
+  // }
+  //
+  // const { can } = ...
+  // switch (user.role) {
+  //   case 'admin':
+  //     can('manage', 'all');
+  //     break;
+  //   case 'instructor':
+  //     break;
+  //   case 'content_creator':
+  //     break;
+  // }
 
   return build();
 }
