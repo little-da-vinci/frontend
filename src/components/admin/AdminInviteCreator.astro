@@ -1,4 +1,6 @@
 ---
+import AdminCopyButton from './AdminCopyButton.astro';
+
 interface Props {
   generatedInviteUrl?: string | null;
 }
@@ -76,17 +78,11 @@ const { generatedInviteUrl = null } = Astro.props;
       <span class="text-xs font-extrabold text-brand-lime uppercase tracking-[0.06em]">
         Liên kết mời đã sẵn sàng
       </span>
-      <button
-        type="button"
+      <AdminCopyButton
         id="copy-generated-link-btn"
-        x-data="{ copied: false }"
-        data-copy-value={generatedInviteUrl ?? ''}
-        @click="navigator.clipboard?.writeText($el.dataset.copyValue ?? '').then(() => { copied = true; setTimeout(() => { copied = false; }, 1800); }).catch(() => {})"
-        x-text="copied ? 'Đã sao chép!' : 'Sao chép link'"
+        value={generatedInviteUrl ?? ''}
         class="px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
-      >
-        Sao chép link
-      </button>
+      />
     </div>
     <input
       type="text"

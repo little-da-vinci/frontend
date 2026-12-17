@@ -2,6 +2,7 @@
 import UserProfileCard from '@/components/auth/UserProfileCard.astro';
 import {
   AUTH_MESSAGE_CLASSES,
+  buildCookieHeaderWithSetCookies,
   copySetCookies,
   createAuth,
   parseSignInResponsePayload,
@@ -16,6 +17,7 @@ interface SignInViewResult {
   messageText: string;
   isSuccess: boolean;
   signedInUser: SignedInUserProfile | null;
+  sessionExpiresAt: Date | string | number | null;
 }
 
 async function resolveSignInPost(request: Request, responseHeaders: Headers): Promise<SignInViewResult> {
@@ -28,6 +30,7 @@ async function resolveSignInPost(request: Request, responseHeaders: Headers): Pr
       messageText: 'Dữ liệu gửi lên không hợp lệ.',
       isSuccess: false,
       signedInUser: null,
+      sessionExpiresAt: null,
     };
   }
 
@@ -42,6 +45,7 @@ async function resolveSignInPost(request: Request, responseHeaders: Headers): Pr
       messageText: 'Vui lòng nhập đầy đủ email và mật khẩu.',
       isSuccess: false,
       signedInUser: null,
+      sessionExpiresAt: null,
     };
   }
 
@@ -63,11 +67,24 @@ async function resolveSignInPost(request: Request, responseHeaders: Headers): Pr
     const payload = parseSignInResponsePayload(rawPayload);
     if (signInRes.ok) {
       copySetCookies(signInRes.headers, responseHeaders);
+      let sessionExpiresAt: Date | string | number | null = null;
+      const cookieHeader = buildCookieHeaderWithSetCookies(request.headers.get('cookie'), signInRes.headers);
+      if (cookieHeader) {
+        try {
+          const sessionHeaders = new Headers(request.headers);
+          sessionHeaders.set('cookie', cookieHeader);
+          const session = await currentAuth.api.getSession({ headers: sessionHeaders });
+          sessionExpiresAt = session?.session.expiresAt ?? null;
+        } catch {
+          sessionExpiresAt = null;
+        }
+      }
       return {
         status: 200,
         messageText: 'Đăng nhập thành công! Trạng thái phiên đã được cập nhật.',
         isSuccess: true,
         signedInUser: payload.user,
+        sessionExpiresAt,
       };
     }
 
@@ -79,6 +96,7 @@ async function resolveSignInPost(request: Request, responseHeaders: Headers): Pr
         'Không thể đăng nhập. Hãy kiểm tra email/mật khẩu hoặc trạng thái phê duyệt.',
       isSuccess: false,
       signedInUser: null,
+      sessionExpiresAt: null,
     };
   } catch (err: unknown) {
     return {
@@ -86,6 +104,7 @@ async function resolveSignInPost(request: Request, responseHeaders: Headers): Pr
       messageText: err instanceof Error ? err.message : 'Lỗi kết nối máy chủ. Vui lòng thử lại.',
       isSuccess: false,
       signedInUser: null,
+      sessionExpiresAt: null,
     };
   }
 }
@@ -100,6 +119,7 @@ if (Astro.request.method !== 'POST') {
     messageText: 'Phương thức không được hỗ trợ.',
     isSuccess: false,
     signedInUser: null,
+    sessionExpiresAt: null,
   };
 } else {
   result = await resolveSignInPost(Astro.request, Astro.response.headers);
@@ -116,4 +136,6 @@ Astro.response.status = result.status;
 >
   {result.messageText}
 </div>
-{result.isSuccess && result.signedInUser && <UserProfileCard signedInUser={result.signedInUser} oob={true} />}
+{result.isSuccess && result.signedInUser && (
+  <UserProfileCard signedInUser={result.signedInUser} sessionExpiresAt={result.sessionExpiresAt} oob={true} />
+)}

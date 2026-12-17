@@ -1,6 +1,6 @@
 ---
 import UserProfileCard from '@/components/auth/UserProfileCard.astro';
-import { copySetCookies, createAuth } from '@/features/auth';
+import { copySetCookies, createAuth, parseSignInResponsePayload } from '@/features/auth';
 
 export const prerender = false;
 export const partial = true;
@@ -8,6 +8,9 @@ export const partial = true;
 Astro.response.headers.set('Content-Type', 'text/html; charset=utf-8');
 
 let methodAllowed = true;
+let signOutSuccess = false;
+let signOutError: string | null = null;
+
 if (Astro.request.method !== 'POST') {
   methodAllowed = false;
   Astro.response.status = 405;
@@ -19,11 +22,33 @@ if (Astro.request.method !== 'POST') {
       headers: Astro.request.headers,
       asResponse: true,
     });
-    copySetCookies(signOutRes.headers, Astro.response.headers);
+
+    if (signOutRes.ok) {
+      copySetCookies(signOutRes.headers, Astro.response.headers);
+      signOutSuccess = true;
+    } else {
+      Astro.response.status = signOutRes.status >= 400 ? signOutRes.status : 500;
+      let errPayload: unknown = null;
+      try {
+        errPayload = await signOutRes.json();
+      } catch {
+        errPayload = null;
+      }
+      const parsed = parseSignInResponsePayload(errPayload);
+      signOutError = parsed.message || parsed.error || 'Không thể đăng xuất. Vui lòng thử lại.';
+    }
   } catch (err: unknown) {
     console.error('Sign out partial error:', err);
+    Astro.response.status = 500;
+    signOutError = err instanceof Error ? err.message : 'Không thể đăng xuất. Vui lòng thử lại.';
   }
 }
 ---
 
-{methodAllowed ? <UserProfileCard forceSignedOut={true} /> : null}
+{methodAllowed ? (
+  signOutSuccess ? (
+    <UserProfileCard forceSignedOut={true} />
+  ) : (
+    <UserProfileCard signOutError={signOutError} />
+  )
+) : null}

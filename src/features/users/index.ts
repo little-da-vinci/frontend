@@ -11,8 +11,6 @@ export {
 export {
   adminOobToastResponse,
   getAdminToastClass,
-  htmlResponse,
-  isHtmxRequest,
   readAdminRequestBody,
   renderAdminToastOobHtml,
   respondAdminError,
