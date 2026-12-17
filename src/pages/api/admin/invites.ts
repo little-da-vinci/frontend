@@ -1,14 +1,15 @@
 import type { APIRoute } from 'astro';
 import { and, desc, eq } from 'drizzle-orm';
 import { schema } from '@/pkg/db';
-import { jsonResponse, requireAdmin } from '@/pkg/auth';
+import { requireAdmin } from '@/features/auth';
 import {
   INVITE_TTL_DAYS,
   generateInviteToken,
   isStaffRole,
   isValidEmail,
   normalizeEmail,
-} from '@/pkg/invites';
+} from '@/features/invites';
+import { jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
 

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { createAuth } from '@/pkg/auth';
+import { createAuth } from '@/features/auth';
 
 export const prerender = false;
 

@@ -9,7 +9,7 @@ import {
   isStaffRole,
   markEmailInvitesAccepted,
   normalizeEmail,
-} from '@/pkg/invites';
+} from '@/features/invites';
 
 export function createAuth(env?: Record<string, unknown>, request?: Request) {
   const db = getDb(env);

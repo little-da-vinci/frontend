@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { schema } from '@/pkg/db';
-import { jsonResponse, requireAdmin } from '@/pkg/auth';
+import { requireAdmin } from '@/features/auth';
+import { jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
 

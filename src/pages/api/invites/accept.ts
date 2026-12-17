@@ -1,9 +1,10 @@
 import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/pkg/db';
-import { createAuth, jsonResponse } from '@/pkg/auth';
+import { createAuth } from '@/features/auth';
 import { resolveD1Binding } from '@/pkg/env';
-import { findInviteByToken, isStaffRole } from '@/pkg/invites';
+import { findInviteByToken, isStaffRole } from '@/features/invites';
+import { jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
 

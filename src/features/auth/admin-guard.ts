@@ -1,5 +1,5 @@
 import { getDb } from '@/pkg/db';
-import { createAuth } from './auth';
+import { createAuth } from './auth.service';
 import { resolveD1Binding } from '@/pkg/env';
 
 export interface AdminContext {
@@ -83,10 +83,4 @@ export async function requireAdmin(request: Request): Promise<AdminGateResult> {
       message,
     };
   }
-}
-
-export function jsonResponse(body: unknown, status = 200, extraHeaders?: Headers): Response {
-  const headers = new Headers(extraHeaders);
-  headers.set('Content-Type', 'application/json; charset=utf-8');
-  return new Response(JSON.stringify(body), { status, headers });
 }

@@ -1,5 +1,5 @@
 <script>
-  import type { FlightEngineHandle } from '@/pkg/flight';
+  import type { FlightEngineHandle } from '@/features/home';
 
   type ConnectionNavigator = Navigator & { connection?: { saveData?: boolean } };
 
@@ -12,7 +12,7 @@
       seatsLoaded = true;
       seatsObserver?.disconnect();
       seatsObserver = null;
-      void import('@/pkg/cabin-seats').then((m) => m.initCabinSeats());
+      void import('@/features/home/cabin-seats').then((m) => m.initCabinSeats());
     };
 
     if (seatsEl) {
@@ -47,7 +47,7 @@
       if (booting || handle || !shouldBootFlight()) return;
       booting = true;
 
-      void import('@/pkg/flight')
+      void import('@/features/home/flight-engine')
         .then((m) => m.initFlightEngine())
         .then((created) => {
           booting = false;
