@@ -19,6 +19,10 @@ export async function listAllUsers(db: AppDb): Promise<UserRecord[]> {
   return listUsers(db);
 }
 
+export async function getAdminUserById(db: AppDb, userId: string): Promise<UserRecord | null> {
+  return findUserById(db, userId);
+}
+
 export async function getUserAuthSummaryById(db: AppDb, userId: string) {
   return findUserAuthSummaryById(db, userId);
 }

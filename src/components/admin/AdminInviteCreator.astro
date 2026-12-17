@@ -1,3 +1,11 @@
+---
+interface Props {
+  generatedInviteUrl?: string | null;
+}
+
+const { generatedInviteUrl = null } = Astro.props;
+---
+
 <div class="lg:col-span-5 bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm">
   <h2 class="text-lg font-extrabold text-brand-navy">Mời giảng viên / Thêm email</h2>
   <p class="text-xs text-brand-muted mt-1 leading-relaxed">
@@ -5,7 +13,14 @@
     liên kết mời để tự đặt mật khẩu.
   </p>
 
-  <form id="create-invite-form" class="mt-5 space-y-4" novalidate>
+  <form
+    id="create-invite-form"
+    hx-post="/api/admin/invites"
+    hx-target="#admin-users-panel"
+    hx-swap="outerHTML"
+    hx-disabled-elt="#create-invite-btn"
+    class="mt-5 space-y-4"
+  >
     <div class="field">
       <label for="invite-email">Email giảng viên *</label>
       <input type="email" id="invite-email" name="email" required placeholder="mentor@gmail.com" />
@@ -50,7 +65,13 @@
     </button>
   </form>
 
-  <div id="generated-invite-box" class="hidden mt-5 rounded-[16px] bg-brand-navy text-white p-4 space-y-2.5">
+  <div
+    id="generated-invite-box"
+    class:list={[
+      'mt-5 rounded-[16px] bg-brand-navy text-white p-4 space-y-2.5',
+      !generatedInviteUrl && 'hidden',
+    ]}
+  >
     <div class="flex items-center justify-between gap-2">
       <span class="text-xs font-extrabold text-brand-lime uppercase tracking-[0.06em]">
         Liên kết mời đã sẵn sàng
@@ -58,6 +79,10 @@
       <button
         type="button"
         id="copy-generated-link-btn"
+        x-data="{ copied: false }"
+        data-copy-value={generatedInviteUrl ?? ''}
+        @click="navigator.clipboard?.writeText($el.dataset.copyValue ?? '').then(() => { copied = true; setTimeout(() => { copied = false; }, 1800); }).catch(() => {})"
+        x-text="copied ? 'Đã sao chép!' : 'Sao chép link'"
         class="px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
       >
         Sao chép link
@@ -66,6 +91,7 @@
     <input
       type="text"
       id="generated-invite-url"
+      value={generatedInviteUrl ?? ''}
       readonly
       aria-label="Liên kết mời vừa tạo"
       class="w-full text-xs font-mono bg-white/10 border border-white/20 rounded-[10px] px-3 py-2 text-white select-all"
@@ -75,8 +101,3 @@
     </p>
   </div>
 </div>
-
-<script>
-  import { initInviteCreator } from '@/features/invites/invite-creator.client';
-  initInviteCreator();
-</script>

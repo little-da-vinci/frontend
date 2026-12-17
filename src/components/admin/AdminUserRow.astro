@@ -5,17 +5,21 @@ import type { UserRecord } from '@/features/users';
 interface Props {
   user: UserRecord;
   isSelf: boolean;
+  oob?: boolean;
 }
 
-const { user: u, isSelf } = Astro.props;
+const { user: u, isSelf, oob = false } = Astro.props;
 const statusKey = u.banned ? 'banned' : u.approvalStatus;
 const searchText = `${u.name} ${u.email}`.toLowerCase();
 ---
 
 <tr
+  id={`admin-user-row-${u.id}`}
+  hx-swap-oob={oob ? 'outerHTML' : undefined}
   data-user-row
   data-search={searchText}
   data-status={statusKey}
+  x-show="(!q.trim() || ($el.dataset.search ?? '').includes(q.trim().toLowerCase())) && (status === 'all' || $el.dataset.status === status)"
   class="hover:bg-brand-violet-50/40 transition"
 >
   <td class="py-3.5 pr-4">
@@ -49,7 +53,12 @@ const searchText = `${u.name} ${u.email}`.toLowerCase();
     ) : (
       <select
         aria-label={`Vai trò của ${u.name}`}
-        data-role-select={u.id}
+        name="role"
+        hx-patch={`/api/admin/users/${u.id}`}
+        hx-vals='{"action":"set_role"}'
+        hx-trigger="change"
+        hx-swap="none"
+        hx-disabled-elt="this"
         class="text-xs font-bold px-2.5 py-1.5 rounded-[10px] border border-brand-input-border bg-white text-brand-navy cursor-pointer"
       >
         <option value="teacher" selected={u.role === 'teacher'}>
@@ -95,8 +104,11 @@ const searchText = `${u.name} ${u.email}`.toLowerCase();
         {u.approvalStatus !== 'approved' && !u.banned && (
           <button
             type="button"
-            data-user-action="approve"
-            data-user-id={u.id}
+            hx-patch={`/api/admin/users/${u.id}`}
+            hx-vals='{"action":"approve"}'
+            hx-target="#admin-users-panel"
+            hx-swap="outerHTML"
+            hx-disabled-elt="this"
             class="px-2.5 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
           >
             Duyệt
@@ -106,8 +118,11 @@ const searchText = `${u.name} ${u.email}`.toLowerCase();
         {u.banned ? (
           <button
             type="button"
-            data-user-action="unban"
-            data-user-id={u.id}
+            hx-patch={`/api/admin/users/${u.id}`}
+            hx-vals='{"action":"unban"}'
+            hx-target="#admin-users-panel"
+            hx-swap="outerHTML"
+            hx-disabled-elt="this"
             class="px-2.5 py-1 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet hover:bg-brand-violet hover:text-white transition cursor-pointer"
           >
             Mở khóa
@@ -115,8 +130,11 @@ const searchText = `${u.name} ${u.email}`.toLowerCase();
         ) : (
           <button
             type="button"
-            data-user-action="ban"
-            data-user-id={u.id}
+            hx-patch={`/api/admin/users/${u.id}`}
+            hx-vals='{"action":"ban"}'
+            hx-target="#admin-users-panel"
+            hx-swap="outerHTML"
+            hx-disabled-elt="this"
             class="px-2.5 py-1 rounded-pill text-xs font-bold text-amber-800 hover:bg-amber-50 border border-transparent hover:border-amber-200 transition cursor-pointer"
           >
             Khóa
@@ -125,8 +143,11 @@ const searchText = `${u.name} ${u.email}`.toLowerCase();
 
         <button
           type="button"
-          data-delete-user={u.id}
-          data-user-email={u.email}
+          hx-delete={`/api/admin/users/${u.id}`}
+          hx-confirm={`Xóa vĩnh viễn tài khoản ${u.email}?`}
+          hx-target="#admin-users-panel"
+          hx-swap="outerHTML"
+          hx-disabled-elt="this"
           class="px-2.5 py-1 rounded-pill text-xs font-bold text-brand-danger hover:bg-red-50 border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
         >
           Xóa
@@ -135,8 +156,3 @@ const searchText = `${u.name} ${u.email}`.toLowerCase();
     )}
   </td>
 </tr>
-
-<script>
-  import { initUserActions } from '@/features/users/user-actions.client';
-  initUserActions();
-</script>

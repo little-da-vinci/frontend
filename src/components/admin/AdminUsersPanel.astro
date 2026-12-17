@@ -1,13 +1,20 @@
 ---
 import { requireAdmin } from '@/features/auth';
 import { listAllInvites, type StaffInvitationRecord } from '@/features/invites';
-import { listAllUsers, type UserRecord } from '@/features/users';
+import { getAdminToastClass, listAllUsers, type AdminToastState, type UserRecord } from '@/features/users';
 import AdminGateFallback from './AdminGateFallback.astro';
 import AdminInviteCreator from './AdminInviteCreator.astro';
 import AdminInviteList from './AdminInviteList.astro';
 import AdminKpiHeader from './AdminKpiHeader.astro';
 import AdminPendingQueue from './AdminPendingQueue.astro';
 import AdminUsersTable from './AdminUsersTable.astro';
+
+interface Props {
+  toast?: AdminToastState | null;
+  generatedInviteUrl?: string | null;
+}
+
+const { toast = null, generatedInviteUrl = null } = Astro.props;
 
 const gate = await requireAdmin(Astro.request);
 
@@ -51,17 +58,14 @@ const origin = Astro.url.origin;
         activeInvitesCount={activeInvitesCount}
       />
 
-      <div
-        id="admin-toast"
-        role="status"
-        aria-live="polite"
-        class="hidden text-xs sm:text-sm font-semibold p-3.5 rounded-[14px]"
-      />
+      <div id="admin-toast" role="status" aria-live="polite" class={getAdminToastClass(toast)}>
+        {toast?.text ?? ''}
+      </div>
 
       <AdminPendingQueue pendingApprovalUsers={pendingApprovalUsers} />
 
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <AdminInviteCreator />
+        <AdminInviteCreator generatedInviteUrl={generatedInviteUrl} />
         <AdminInviteList invites={invites} nowMs={nowMs} origin={origin} />
       </section>
 
