@@ -1,0 +1,82 @@
+<div class="lg:col-span-5 bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm">
+  <h2 class="text-lg font-extrabold text-brand-navy">Mời giảng viên / Thêm email</h2>
+  <p class="text-xs text-brand-muted mt-1 leading-relaxed">
+    Không cần SMTP: thêm email xong, giảng viên có thể bấm <strong>Đăng nhập với Google</strong> ngay hoặc mở
+    liên kết mời để tự đặt mật khẩu.
+  </p>
+
+  <form id="create-invite-form" class="mt-5 space-y-4" novalidate>
+    <div class="field">
+      <label for="invite-email">Email giảng viên *</label>
+      <input type="email" id="invite-email" name="email" required placeholder="mentor@gmail.com" />
+    </div>
+
+    <div class="field">
+      <label for="invite-fullname">Họ và tên (tùy chọn)</label>
+      <input type="text" id="invite-fullname" name="name" placeholder="Ví dụ: Cô Trần Lan Anh" />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="field">
+        <label for="invite-role">Vai trò</label>
+        <select id="invite-role" name="role">
+          <option value="teacher" selected>
+            Giảng viên / Mentor
+          </option>
+          <option value="admin">Quản trị viên</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="invite-note">Ghi chú (tùy chọn)</label>
+        <input type="text" id="invite-note" name="note" placeholder="VD: Cơ sở Q7" />
+      </div>
+    </div>
+
+    <label class="flex items-start gap-2.5 p-3 rounded-[12px] bg-brand-violet-50/70 border border-brand-violet-100 cursor-pointer text-xs text-brand-text">
+      <input type="checkbox" name="requiresApproval" class="mt-0.5 w-4 h-4 accent-brand-violet shrink-0" />
+      <span>
+        <strong class="text-brand-navy block">Chờ Admin duyệt lại sau khi nhận lời mời</strong>
+        Bỏ chọn để giảng viên có thể đăng nhập ngay bằng email đã mời.
+      </span>
+    </label>
+
+    <button type="submit" id="create-invite-btn" class="btn btn--primary w-full">
+      <span>Tạo lời mời &amp; Lấy liên kết</span>
+      <span class="arrow text-brand-lime" aria-hidden="true">
+        {' '}
+        &rarr;{' '}
+      </span>
+    </button>
+  </form>
+
+  <div id="generated-invite-box" class="hidden mt-5 rounded-[16px] bg-brand-navy text-white p-4 space-y-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold text-brand-lime uppercase tracking-[0.06em]">
+        Liên kết mời đã sẵn sàng
+      </span>
+      <button
+        type="button"
+        id="copy-generated-link-btn"
+        class="px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
+      >
+        Sao chép link
+      </button>
+    </div>
+    <input
+      type="text"
+      id="generated-invite-url"
+      readonly
+      aria-label="Liên kết mời vừa tạo"
+      class="w-full text-xs font-mono bg-white/10 border border-white/20 rounded-[10px] px-3 py-2 text-white select-all"
+    />
+    <p class="text-[11px] text-brand-on-dark-muted">
+      Gửi liên kết này qua Zalo/chat để giảng viên đặt mật khẩu, hoặc báo họ đăng nhập thẳng bằng Google.
+    </p>
+  </div>
+</div>
+
+<script>
+  import { initInviteCreator } from '@/features/invites/invite-creator.client';
+  initInviteCreator();
+</script>

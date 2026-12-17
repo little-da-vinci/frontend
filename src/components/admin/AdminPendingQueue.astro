@@ -1,0 +1,62 @@
+---
+import { ROLE_LABELS } from '@/features/invites';
+import type { UserRecord } from '@/features/users';
+
+interface Props {
+  pendingApprovalUsers: UserRecord[];
+}
+
+const { pendingApprovalUsers } = Astro.props;
+---
+
+{pendingApprovalUsers.length > 0 && (
+  <section class="bg-amber-50/80 border border-amber-300 rounded-[22px] p-5 sm:p-6 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-lg font-extrabold text-brand-navy">
+          Hàng chờ phê duyệt ({pendingApprovalUsers.length})
+        </h2>
+        <p class="text-xs text-amber-900 mt-0.5">
+          Các tài khoản dưới đây đã kích hoạt lời mời và đang chờ Quản trị viên xác nhận trước khi đăng nhập.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      {pendingApprovalUsers.map((pendingUser) => (
+        <div class="bg-white border border-amber-200 rounded-[16px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-brand-navy truncate">{pendingUser.name}</p>
+            <p class="text-xs text-brand-muted truncate">{pendingUser.email}</p>
+            <span class="inline-flex mt-1.5 px-2 py-0.5 rounded-pill text-[11px] font-bold bg-brand-violet-50 text-brand-violet">
+              {ROLE_LABELS[pendingUser.role] || pendingUser.role}
+            </span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-user-action="approve"
+              data-user-id={pendingUser.id}
+              class="px-3.5 py-2 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 transition cursor-pointer"
+            >
+              Phê duyệt
+            </button>
+            <button
+              type="button"
+              data-user-action="reject"
+              data-user-id={pendingUser.id}
+              class="px-3.5 py-2 rounded-pill text-xs font-bold bg-red-50 text-brand-danger border border-brand-danger/20 hover:bg-red-100 transition cursor-pointer"
+            >
+              Từ chối
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+<script>
+  import { initUserActions } from '@/features/users/user-actions.client';
+  initUserActions();
+</script>

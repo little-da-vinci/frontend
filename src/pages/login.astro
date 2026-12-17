@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import Icon from '../components/ui/Icon.astro';
 import AuthFormCard from '../components/auth/AuthFormCard.astro';
+import PortalBoardingAside from '../components/auth/PortalBoardingAside.astro';
 import UserProfileCard from '../components/auth/UserProfileCard.astro';
 
 export const prerender = false;
@@ -10,24 +10,6 @@ const searchParams = Astro.url.searchParams;
 const inviteToken = searchParams.get('invite') || '';
 const authError = searchParams.get('error');
 const authErrorDescription = searchParams.get('error_description');
-
-const PORTAL_HIGHLIGHTS = [
-  {
-    icon: 'team' as const,
-    title: 'Chỉ dành cho Giảng viên & Mentor',
-    desc: 'Không mở đăng ký công khai cho phụ huynh hay học viên; mỗi tài khoản đều phải có lời mời từ Quản trị viên.',
-  },
-  {
-    icon: 'globe' as const,
-    title: 'Mời qua email hoặc liên kết nội bộ',
-    desc: 'Không cần máy chủ email: Admin thêm email để đăng nhập Google ngay, hoặc gửi liên kết mời để đặt mật khẩu.',
-  },
-  {
-    icon: 'cap' as const,
-    title: 'Kiểm soát phê duyệt & phân quyền',
-    desc: 'Quản trị viên có thể bật chế độ chờ duyệt, phê duyệt nhanh hoặc thu hồi quyền truy cập tại trang Nhân sự.',
-  },
-];
 ---
 
 <SiteLayout
@@ -49,9 +31,9 @@ const PORTAL_HIGHLIGHTS = [
   <section class="login-stage relative overflow-hidden py-8 sm:py-12 lg:py-16">
     <!-- Subtle decorative flight route in background -->
     <svg class="login-stage__route" viewBox="0 0 420 220" aria-hidden="true">
-      <path d="M16 196 C 110 190, 150 56, 268 72 S 372 132, 404 28" />
-      <circle cx="16" cy="196" r="6" fill="#CAF200" stroke="#17112D" stroke-width="2" />
-      <circle cx="268" cy="72" r="5" fill="#3E1EF9" />
+      <path d="M16 196 C 110 190, 150 56, 268 72 S 372 132, 404 28"></path>
+      <circle cx="16" cy="196" r="6" fill="#CAF200" stroke="#17112D" stroke-width="2"></circle>
+      <circle cx="268" cy="72" r="5" fill="#3E1EF9"></circle>
     </svg>
 
     <div class="ldv-container">
@@ -63,122 +45,7 @@ const PORTAL_HIGHLIGHTS = [
       </ol>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        <!-- Left: Staff Boarding Pass Brand Showcase (Dark Navy) -->
-        <aside class="lg:col-span-5 order-2 lg:order-1">
-          <div class="boarding-card on-dark relative rounded-[28px] p-6 sm:p-8 text-brand-on-dark shadow-lg border border-scene-runway-border overflow-hidden">
-            <div class="relative z-10">
-              <p class="eyebrow">Cổng nội bộ · Giảng viên & Quản trị</p>
-
-              <h1 class="text-[1.85rem] sm:text-[2.25rem] font-extrabold leading-[1.15] tracking-tight text-white">
-                Không gian điều phối <span class="text-brand-lime">đội ngũ</span> giảng dạy.
-              </h1>
-
-              <p class="text-sm sm:text-base text-brand-on-dark-muted mt-3 leading-relaxed">
-                Cổng xác thực dành riêng cho Giảng viên, Mentor và Quản trị viên Little Da Vinci — bảo mật
-                theo danh sách mời và phê duyệt tập trung.
-              </p>
-
-              <!-- Mini Flight Deck Route Visual -->
-              <div class="mt-6 rounded-[20px] bg-scene-runway-bg border border-scene-runway-border p-4 sm:p-5">
-                <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-brand-on-dark-muted mb-3">
-                  <span class="inline-flex items-center gap-1.5 text-brand-lime">
-                    <span class="w-2 h-2 rounded-full bg-brand-lime"></span>
-                    Staff Pass · LDV-TEAM
-                  </span>
-                  <span>Invite-Only</span>
-                </div>
-
-                <svg
-                  viewBox="0 0 320 96"
-                  class="w-full h-auto block"
-                  role="img"
-                  aria-label="Quy trình Được mời, Phê duyệt và Giảng dạy"
-                >
-                  <defs>
-                    <linearGradient id="login-arc-grad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stop-color="#5B3DF5" />
-                      <stop offset="100%" stop-color="#CAF200" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M24 68 Q 160 12, 286 38"
-                    fill="none"
-                    stroke="url(#login-arc-grad)"
-                    stroke-width="2.5"
-                    stroke-dasharray="5 6"
-                    stroke-linecap="round"
-                  />
-                  <circle cx="24" cy="68" r="5" fill="#3E1EF9" stroke="#FFFFFF" stroke-width="2" />
-                  <circle cx="158" cy="34" r="5" fill="#5B3DF5" stroke="#FFFFFF" stroke-width="2" />
-
-                  <!-- Little Da Vinci Plane -->
-                  <g transform="translate(262 12) rotate(10) scale(0.28)">
-                    <path
-                      d="M160 94 C136 64 88 20 14 12 Q27.4 19.7 26 35 Q41.2 40.1 43 56 Q57.9 58.4 62 73 Q77.2 72.5 84 86 Q96.6 83.6 104 94 L130 98 Z"
-                      fill="#CAF200"
-                      stroke="#17112D"
-                      stroke-width="2.5"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M22 97 L10 70 Q10 67 14 67 L22 67 L54 91 Z"
-                      fill="#CAF200"
-                      stroke="#17112D"
-                      stroke-width="2.5"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M20 97 C32 92 48 90 66 90 L158 90 C176 90 190 95 196 102 C190 109 176 113 158 113 L72 113 C52 113 34 108 20 101 Z"
-                      fill="#FFFFFF"
-                      stroke="#17112D"
-                      stroke-width="2.5"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M30 104.5 C60 107 120 106.5 192 104.6 L191 107 C120 109 60 109.5 33 107 Z"
-                      fill="#CAF200"
-                    />
-                  </g>
-
-                  <text x="32" y="88" fill="#CAC6E2" font-size="11" font-weight="700" text-anchor="middle">
-                    Được mời
-                  </text>
-                  <text x="158" y="56" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">
-                    Phê duyệt
-                  </text>
-                  <text x="280" y="64" fill="#CAF200" font-size="11" font-weight="800" text-anchor="middle">
-                    Giảng dạy
-                  </text>
-                </svg>
-              </div>
-
-              <!-- Perforated Boarding Pass Divider -->
-              <div class="boarding-divider my-6" aria-hidden="true"></div>
-
-              <!-- Highlights -->
-              <ul class="space-y-3.5" aria-label="Quy định cổng nội bộ">
-                {PORTAL_HIGHLIGHTS.map((item) => (
-                  <li class="flex items-start gap-3.5 rounded-[14px] bg-white/[0.05] border border-white/10 p-3.5">
-                    <span class="w-9 h-9 rounded-[10px] bg-brand-lime text-brand-navy flex items-center justify-center shrink-0">
-                      <Icon name={item.icon} class="w-[18px] h-[18px]" />
-                    </span>
-                    <div class="min-w-0">
-                      <h3 class="text-sm font-bold text-white leading-snug">{item.title}</h3>
-                      <p class="text-xs text-brand-on-dark-muted mt-0.5 leading-relaxed">{item.desc}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                <p class="text-xs text-brand-on-dark-muted">Phụ huynh cần đăng ký học thử cho con?</p>
-                <a href="/dang-ky" class="link-more !mt-0 text-sm">
-                  Đăng ký học thử <span aria-hidden="true">&rarr;</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </aside>
+        <PortalBoardingAside />
 
         <!-- Right: Interactive Invite-Only Auth Form + Live Session Status -->
         <div class="lg:col-span-7 order-1 lg:order-2 space-y-6">
@@ -218,34 +85,6 @@ const PORTAL_HIGHLIGHTS = [
     stroke-width: 2;
     stroke-dasharray: 4 9;
     stroke-linecap: round;
-  }
-
-  .boarding-card {
-    background: radial-gradient(ellipse at 92% 0%, var(--navy-glow), transparent 58%), var(--navy);
-  }
-
-  .boarding-divider {
-    position: relative;
-    border-top: 1.5px dashed rgba(255, 255, 255, 0.22);
-  }
-
-  .boarding-divider::before,
-  .boarding-divider::after {
-    content: '';
-    position: absolute;
-    top: -4px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--lime);
-  }
-
-  .boarding-divider::before {
-    left: 0;
-  }
-
-  .boarding-divider::after {
-    right: 0;
   }
 
   @media (max-width: 1023px) {

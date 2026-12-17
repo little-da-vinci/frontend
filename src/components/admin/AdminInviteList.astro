@@ -1,0 +1,87 @@
+---
+import { INVITE_STATUS_LABELS, ROLE_LABELS, type StaffInvitationRecord } from '@/features/invites';
+
+interface Props {
+  invites: StaffInvitationRecord[];
+  nowMs: number;
+  origin: string;
+}
+
+const { invites, nowMs, origin } = Astro.props;
+---
+
+<div class="lg:col-span-7 bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div>
+      <h2 class="text-lg font-extrabold text-brand-navy">Danh sách lời mời ({invites.length})</h2>
+      <p class="text-xs text-brand-muted mt-0.5">Hiệu lực mặc định 14 ngày kể từ lúc tạo.</p>
+    </div>
+  </div>
+
+  {invites.length === 0 ? (
+    <div class="rounded-[16px] border border-dashed border-brand-line p-6 text-center text-xs text-brand-muted">
+      Chưa có lời mời nào. Hãy thêm email giảng viên ở biểu mẫu bên cạnh.
+    </div>
+  ) : (
+    <div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+      {invites.map((inv) => {
+        const isExpired = inv.status === 'pending' && inv.expiresAt.getTime() <= nowMs;
+        const effectiveStatus = isExpired ? 'expired' : inv.status;
+        const inviteLink = `${origin}/login?invite=${encodeURIComponent(inv.token)}`;
+
+        return (
+          <div class="border border-brand-line rounded-[14px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-brand-violet/40 transition">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm text-brand-navy truncate">{inv.email}</span>
+                <span
+                  class:list={[
+                    'inline-flex px-2 py-0.5 rounded-pill text-[11px] font-bold',
+                    effectiveStatus === 'pending'
+                      ? 'bg-brand-lime-50 text-brand-lime-ink border border-brand-lime-border'
+                      : effectiveStatus === 'accepted'
+                        ? 'bg-brand-violet-50 text-brand-violet'
+                        : 'bg-gray-100 text-brand-muted',
+                  ]}
+                >
+                  {INVITE_STATUS_LABELS[effectiveStatus] || effectiveStatus}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-muted">
+                {inv.name && <span>{inv.name}</span>}
+                <span>{ROLE_LABELS[inv.role] || inv.role}</span>
+                <span>{inv.requiresApproval ? 'Cần duyệt lại' : 'Vào thẳng'}</span>
+                {inv.note && <span class="italic">· {inv.note}</span>}
+              </div>
+            </div>
+
+            {effectiveStatus === 'pending' && (
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-copy-link={inviteLink}
+                  class="px-3 py-1.5 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 hover:bg-brand-violet hover:text-white transition cursor-pointer"
+                >
+                  Sao chép link
+                </button>
+                <button
+                  type="button"
+                  data-revoke-invite={inv.id}
+                  class="px-3 py-1.5 rounded-pill text-xs font-bold text-brand-danger hover:bg-red-50 border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
+                >
+                  Thu hồi
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  )}
+</div>
+
+<script>
+  import { initInviteList } from '@/features/invites/invite-list.client';
+  initInviteList();
+</script>

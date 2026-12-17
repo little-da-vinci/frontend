@@ -1,0 +1,73 @@
+---
+import type { UserRecord } from '@/features/users';
+import AdminUserRow from './AdminUserRow.astro';
+
+interface Props {
+  users: UserRecord[];
+  currentUserId: string;
+}
+
+const { users, currentUserId } = Astro.props;
+---
+
+<section class="bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm space-y-4">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-extrabold text-brand-navy">Danh sách tài khoản nhân sự ({users.length})</h2>
+      <p class="text-xs text-brand-muted mt-0.5">
+        Phân quyền Giảng viên / Quản trị viên, phê duyệt hoặc tạm khóa tài khoản.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <input
+        type="search"
+        id="user-search-input"
+        aria-label="Tìm nhân sự theo tên hoặc email"
+        placeholder="Tìm theo tên hoặc email..."
+        class="text-xs sm:text-sm px-3.5 py-2 rounded-[12px] border-[1.5px] border-brand-input-border focus:border-brand-violet outline-none min-w-[220px]"
+      />
+      <select
+        id="user-status-filter"
+        aria-label="Lọc theo trạng thái"
+        class="text-xs sm:text-sm px-3 py-2 rounded-[12px] border-[1.5px] border-brand-input-border bg-white outline-none"
+      >
+        <option value="all">Tất cả trạng thái</option>
+        <option value="approved">Đã phê duyệt</option>
+        <option value="pending">Chờ phê duyệt</option>
+        <option value="rejected">Đã từ chối</option>
+        <option value="banned">Đã khóa</option>
+      </select>
+    </div>
+  </div>
+
+  {users.length === 0 ? (
+    <div class="rounded-[16px] border border-dashed border-brand-line p-8 text-center text-sm text-brand-muted">
+      Chưa có tài khoản nhân sự nào trong cơ sở dữ liệu.
+    </div>
+  ) : (
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-brand-line text-[11px] uppercase tracking-[0.06em] text-brand-muted">
+            <th class="py-3 pr-4 font-bold">Nhân sự</th>
+            <th class="py-3 px-3 font-bold">Vai trò</th>
+            <th class="py-3 px-3 font-bold">Trạng thái</th>
+            <th class="py-3 px-3 font-bold">Ngày tham gia</th>
+            <th class="py-3 pl-3 text-right font-bold">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="users-table-body" class="divide-y divide-brand-line/70">
+          {users.map((u) => (
+            <AdminUserRow user={u} isSelf={u.id === currentUserId} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</section>
+
+<script>
+  import { initUserFilter } from '@/features/users/user-filter.client';
+  initUserFilter();
+</script>
