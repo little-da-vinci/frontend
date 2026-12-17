@@ -3,6 +3,7 @@ export { requireAdmin, type AdminContext, type AdminGateResult } from './admin-g
 export { authClient, signIn, signOut, useSession } from './auth.client';
 export {
   AUTH_MESSAGE_CLASSES,
+  buildCookieHeaderWithSetCookies,
   copySetCookies,
   parseInviteAcceptFormData,
   parseSignInResponsePayload,

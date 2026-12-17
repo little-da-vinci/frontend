@@ -1,0 +1,59 @@
+---
+import { getAdminToastClass } from '@/features/users';
+
+interface Props {
+  value: string;
+  id?: string;
+  class?: string;
+}
+
+const {
+  value,
+  id,
+  class:
+    className = 'px-3 py-1.5 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 hover:bg-brand-violet hover:text-white transition cursor-pointer',
+} = Astro.props;
+
+const successToastClass = getAdminToastClass({ text: 'ok', isError: false });
+const errorToastClass = getAdminToastClass({ text: 'err', isError: true });
+---
+
+<button
+  type="button"
+  id={id}
+  data-copy-value={value}
+  data-toast-success-class={successToastClass}
+  data-toast-error-class={errorToastClass}
+  x-data="{
+    status: 'idle',
+    timer: null,
+    setFeedback(nextStatus, toastMsg, isError) {
+      this.status = nextStatus;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => { this.status = 'idle'; }, 1800);
+      const toast = document.getElementById('admin-toast');
+      if (toast && toastMsg) {
+        toast.textContent = toastMsg;
+        toast.className = isError ? $el.dataset.toastErrorClass : $el.dataset.toastSuccessClass;
+      }
+    },
+    async copy() {
+      const text = $el.dataset.copyValue ?? '';
+      if (!text || !navigator.clipboard?.writeText) {
+        this.setFeedback('error', 'Không thể sao chép liên kết. Vui lòng sao chép thủ công.', true);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        this.setFeedback('copied', 'Đã sao chép liên kết lời mời.', false);
+      } catch {
+        this.setFeedback('error', 'Không thể sao chép liên kết. Vui lòng sao chép thủ công.', true);
+      }
+    }
+  }"
+  @click="copy()"
+  x-text="status === 'copied' ? 'Đã sao chép!' : status === 'error' ? 'Không thể sao chép' : 'Sao chép link'"
+  class={className}
+>
+  Sao chép link
+</button>

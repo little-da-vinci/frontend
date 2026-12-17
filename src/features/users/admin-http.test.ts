@@ -3,23 +3,10 @@ import assert from 'node:assert/strict';
 import {
   adminOobToastResponse,
   getAdminToastClass,
-  isHtmxRequest,
   readAdminRequestBody,
   renderAdminToastOobHtml,
   respondAdminError,
 } from './admin-http.ts';
-
-await describe('isHtmxRequest', async () => {
-  await it('returns true only when HX-Request header is "true"', () => {
-    const htmxReq = new Request('https://example.com/api/admin/invites', {
-      headers: { 'HX-Request': 'true' },
-    });
-    const plainReq = new Request('https://example.com/api/admin/invites');
-
-    assert.equal(isHtmxRequest(htmxReq), true);
-    assert.equal(isHtmxRequest(plainReq), false);
-  });
-});
 
 await describe('readAdminRequestBody', async () => {
   await it('reads FormData and normalizes requiresApproval checkbox when HX-Request is true', async () => {

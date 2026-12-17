@@ -2,8 +2,8 @@ import type { APIRoute } from 'astro';
 import { renderAdminPanelResponse } from '@/components/admin/admin-render';
 import { requireAdmin } from '@/features/auth';
 import { revokeStaffInvite } from '@/features/invites';
-import { isHtmxRequest, respondAdminError } from '@/features/users';
-import { jsonResponse } from '@/pkg/http';
+import { respondAdminError } from '@/features/users';
+import { isHtmxRequest, jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
 

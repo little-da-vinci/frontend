@@ -1,3 +1,5 @@
+import { escapeHtml } from '../../pkg/http/index.ts';
+
 export type AuthMessageVariant = 'success' | 'warning' | 'error';
 
 export interface SignedInUserProfile {
@@ -17,18 +19,6 @@ export const AUTH_MESSAGE_CLASSES: Record<AuthMessageVariant, string> = {
   error:
     'text-xs font-semibold p-3.5 rounded-[12px] bg-red-50 border border-brand-danger/30 text-brand-danger block',
 };
-
-const HTML_ESCAPE_MAP: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-export function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => HTML_ESCAPE_MAP[char] ?? char);
-}
 
 export function renderAuthMessage(text: string, variant: AuthMessageVariant): string {
   return `<div id="auth-message" role="status" aria-live="polite" class="${AUTH_MESSAGE_CLASSES[variant]}">${escapeHtml(text)}</div>`;
@@ -67,17 +57,45 @@ export function renderInvitePendingCard(message: string): string {
 </div>`;
 }
 
-export function copySetCookies(from: Headers, to: Headers): void {
+function getSetCookieValues(from: Headers): string[] {
   const setCookies = typeof from.getSetCookie === 'function' ? from.getSetCookie() : [];
-  for (const cookie of setCookies) {
+  if (setCookies.length > 0) {
+    return setCookies;
+  }
+  const singleCookie = from.get('set-cookie');
+  return singleCookie ? [singleCookie] : [];
+}
+
+export function copySetCookies(from: Headers, to: Headers): void {
+  for (const cookie of getSetCookieValues(from)) {
     to.append('Set-Cookie', cookie);
   }
-  if (setCookies.length === 0) {
-    const singleCookie = from.get('set-cookie');
-    if (singleCookie) {
-      to.append('Set-Cookie', singleCookie);
+}
+
+export function buildCookieHeaderWithSetCookies(existingCookieHeader: string | null, from: Headers): string {
+  const cookies = new Map<string, string>();
+
+  if (existingCookieHeader) {
+    for (const part of existingCookieHeader.split(';')) {
+      const trimmed = part.trim();
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx > 0) {
+        cookies.set(trimmed.slice(0, eqIdx).trim(), trimmed.slice(eqIdx + 1).trim());
+      }
     }
   }
+
+  for (const headerValue of getSetCookieValues(from)) {
+    const pair = headerValue.split(';', 1)[0]?.trim() ?? '';
+    const eqIdx = pair.indexOf('=');
+    if (eqIdx > 0) {
+      cookies.set(pair.slice(0, eqIdx).trim(), pair.slice(eqIdx + 1).trim());
+    }
+  }
+
+  return Array.from(cookies.entries())
+    .map(([name, value]) => `${name}=${value}`)
+    .join('; ');
 }
 
 export function parseInviteAcceptFormData(

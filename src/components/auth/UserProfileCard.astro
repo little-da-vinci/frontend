@@ -1,15 +1,27 @@
 ---
-import { createAuth, type SignedInUserProfile } from '@/features/auth';
+import {
+  AUTH_MESSAGE_CLASSES,
+  createAuth,
+  parseSignInResponsePayload,
+  type SignedInUserProfile,
+} from '@/features/auth';
 import { APPROVAL_LABELS, ROLE_LABELS } from '@/features/invites';
 
 interface Props {
   signedInUser?: SignedInUserProfile | null;
   sessionExpiresAt?: Date | string | number | null;
   forceSignedOut?: boolean;
+  signOutError?: string | null;
   oob?: boolean;
 }
 
-const { signedInUser, sessionExpiresAt = null, forceSignedOut = false, oob = false } = Astro.props;
+const {
+  signedInUser,
+  sessionExpiresAt = null,
+  forceSignedOut = false,
+  signOutError = null,
+  oob = false,
+} = Astro.props;
 
 let sessionUser: SignedInUserProfile | null = null;
 let resolvedExpiresAt: Date | string | number | null = sessionExpiresAt;
@@ -21,17 +33,8 @@ if (!forceSignedOut && signedInUser !== undefined) {
   try {
     const currentAuth = createAuth(undefined, Astro.request);
     const session = await currentAuth.api.getSession({ headers: Astro.request.headers });
-    const rawUser = session?.user as
-      (NonNullable<typeof session>['user'] & { role?: string; approvalStatus?: string }) | undefined;
-    if (rawUser && session) {
-      sessionUser = {
-        id: rawUser.id,
-        email: rawUser.email,
-        name: rawUser.name ?? null,
-        image: rawUser.image ?? null,
-        role: rawUser.role ?? null,
-        approvalStatus: rawUser.approvalStatus ?? null,
-      };
+    if (session) {
+      sessionUser = parseSignInResponsePayload({ user: session.user }).user;
       resolvedExpiresAt = session.session.expiresAt;
     }
   } catch (e: unknown) {
@@ -53,6 +56,11 @@ const refreshPath =
   hx-swap-oob={oob ? 'outerHTML:#user-profile-card' : undefined}
   class="bg-brand-white border border-brand-line rounded-[20px] p-5 sm:p-6 shadow-sm transition-all"
 >
+  {signOutError && (
+    <div role="alert" class={`${AUTH_MESSAGE_CLASSES.error} mb-4`}>
+      {signOutError}
+    </div>
+  )}
   {sessionUser ? (
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">

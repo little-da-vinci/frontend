@@ -1,4 +1,5 @@
 ---
+import { AUTH_MESSAGE_CLASSES } from '@/features/auth';
 import { ROLE_LABELS, type InviteTokenState } from '@/features/invites';
 import AuthGoogleButton from './AuthGoogleButton.astro';
 import AuthInviteSummary from './AuthInviteSummary.astro';
@@ -47,12 +48,24 @@ const { inviteToken, invite } = Astro.props;
   hx-target="#auth-message"
   hx-swap="outerHTML"
   hx-disabled-elt="#submit-auth-btn"
-  x-data="{ mismatch: false }"
-  @input="mismatch = false"
+  x-data="{
+    mismatch: false,
+    clearServerMessage() {
+      const msg = $el.querySelector('#auth-message');
+      if (msg) {
+        msg.textContent = '';
+        msg.className = 'hidden text-xs font-semibold p-3.5 rounded-[12px]';
+      }
+    }
+  }"
+  @input="mismatch = false; clearServerMessage()"
   @htmx:confirm="
     const fd = new FormData($el);
     mismatch = fd.get('password') !== fd.get('confirmPassword');
-    if (mismatch) $event.preventDefault();
+    if (mismatch) {
+      clearServerMessage();
+      $event.preventDefault();
+    }
   "
 >
   <input type="hidden" name="token" value={inviteToken} />
@@ -85,12 +98,7 @@ const { inviteToken, invite } = Astro.props;
     />
   </div>
 
-  <div
-    x-show="mismatch"
-    style="display: none;"
-    role="alert"
-    class="text-xs font-semibold p-3.5 rounded-[12px] bg-red-50 border border-brand-danger/30 text-brand-danger"
-  >
+  <div x-show="mismatch" style="display: none;" role="alert" class={AUTH_MESSAGE_CLASSES.error}>
     Mật khẩu xác nhận không khớp.
   </div>
 
