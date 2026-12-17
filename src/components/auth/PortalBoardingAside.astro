@@ -1,0 +1,94 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import PortalRouteGraphic from './PortalRouteGraphic.astro';
+
+const PORTAL_HIGHLIGHTS = [
+  {
+    icon: 'team' as const,
+    title: 'Chỉ dành cho Giảng viên & Mentor',
+    desc: 'Không mở đăng ký công khai cho phụ huynh hay học viên; mỗi tài khoản đều phải có lời mời từ Quản trị viên.',
+  },
+  {
+    icon: 'globe' as const,
+    title: 'Mời qua email hoặc liên kết nội bộ',
+    desc: 'Không cần máy chủ email: Admin thêm email để đăng nhập Google ngay, hoặc gửi liên kết mời để đặt mật khẩu.',
+  },
+  {
+    icon: 'cap' as const,
+    title: 'Kiểm soát phê duyệt & phân quyền',
+    desc: 'Quản trị viên có thể bật chế độ chờ duyệt, phê duyệt nhanh hoặc thu hồi quyền truy cập tại trang Nhân sự.',
+  },
+];
+---
+
+<aside class="lg:col-span-5 order-2 lg:order-1">
+  <div class="boarding-card on-dark relative rounded-[28px] p-6 sm:p-8 text-brand-on-dark shadow-lg border border-scene-runway-border overflow-hidden">
+    <div class="relative z-10">
+      <p class="eyebrow">Cổng nội bộ · Giảng viên & Quản trị</p>
+
+      <h1 class="text-[1.85rem] sm:text-[2.25rem] font-extrabold leading-[1.15] tracking-tight text-white">
+        Không gian điều phối <span class="text-brand-lime">đội ngũ</span> giảng dạy.
+      </h1>
+
+      <p class="text-sm sm:text-base text-brand-on-dark-muted mt-3 leading-relaxed">
+        Cổng xác thực dành riêng cho Giảng viên, Mentor và Quản trị viên Little Da Vinci — bảo mật theo danh
+        sách mời và phê duyệt tập trung.
+      </p>
+
+      <PortalRouteGraphic />
+
+      <div class="boarding-divider my-6" aria-hidden="true"></div>
+
+      <ul class="space-y-3.5" aria-label="Quy định cổng nội bộ">
+        {PORTAL_HIGHLIGHTS.map((item) => (
+          <li class="flex items-start gap-3.5 rounded-[14px] bg-white/[0.05] border border-white/10 p-3.5">
+            <span class="w-9 h-9 rounded-[10px] bg-brand-lime text-brand-navy flex items-center justify-center shrink-0">
+              <Icon name={item.icon} class="w-[18px] h-[18px]" />
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-white leading-snug">{item.title}</h3>
+              <p class="text-xs text-brand-on-dark-muted mt-0.5 leading-relaxed">{item.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-brand-on-dark-muted">Phụ huynh cần đăng ký học thử cho con?</p>
+        <a href="/dang-ky" class="link-more !mt-0 text-sm">
+          Đăng ký học thử <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .boarding-card {
+    background: radial-gradient(ellipse at 92% 0%, var(--navy-glow), transparent 58%), var(--navy);
+  }
+
+  .boarding-divider {
+    position: relative;
+    border-top: 1.5px dashed rgba(255, 255, 255, 0.22);
+  }
+
+  .boarding-divider::before,
+  .boarding-divider::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lime);
+  }
+
+  .boarding-divider::before {
+    left: 0;
+  }
+
+  .boarding-divider::after {
+    right: 0;
+  }
+</style>

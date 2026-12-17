@@ -1,0 +1,142 @@
+---
+import { APPROVAL_LABELS, ROLE_LABELS } from '@/features/invites';
+import type { UserRecord } from '@/features/users';
+
+interface Props {
+  user: UserRecord;
+  isSelf: boolean;
+}
+
+const { user: u, isSelf } = Astro.props;
+const statusKey = u.banned ? 'banned' : u.approvalStatus;
+const searchText = `${u.name} ${u.email}`.toLowerCase();
+---
+
+<tr
+  data-user-row
+  data-search={searchText}
+  data-status={statusKey}
+  class="hover:bg-brand-violet-50/40 transition"
+>
+  <td class="py-3.5 pr-4">
+    <div class="flex items-center gap-3 min-w-[200px]">
+      <div class="w-9 h-9 rounded-full bg-brand-violet text-brand-lime font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+        {u.image ? (
+          <img src={u.image} alt={u.name} class="w-full h-full object-cover" />
+        ) : (
+          (u.name || u.email).charAt(0).toUpperCase()
+        )}
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="font-bold text-brand-navy truncate">{u.name}</span>
+          {isSelf && (
+            <span class="px-1.5 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-brand-lime text-brand-navy">
+              Bạn
+            </span>
+          )}
+        </div>
+        <p class="text-xs text-brand-muted truncate">{u.email}</p>
+      </div>
+    </div>
+  </td>
+
+  <td class="py-3.5 px-3 whitespace-nowrap">
+    {isSelf ? (
+      <span class="inline-flex px-2.5 py-1 rounded-pill text-xs font-bold bg-brand-navy text-brand-lime">
+        {ROLE_LABELS[u.role] || u.role}
+      </span>
+    ) : (
+      <select
+        aria-label={`Vai trò của ${u.name}`}
+        data-role-select={u.id}
+        class="text-xs font-bold px-2.5 py-1.5 rounded-[10px] border border-brand-input-border bg-white text-brand-navy cursor-pointer"
+      >
+        <option value="teacher" selected={u.role === 'teacher'}>
+          Giảng viên / Mentor
+        </option>
+        <option value="admin" selected={u.role === 'admin'}>
+          Quản trị viên
+        </option>
+      </select>
+    )}
+  </td>
+
+  <td class="py-3.5 px-3 whitespace-nowrap">
+    {u.banned ? (
+      <span class="inline-flex px-2.5 py-1 rounded-pill text-xs font-bold bg-red-100 text-brand-danger">
+        Đã khóa
+      </span>
+    ) : (
+      <span
+        class:list={[
+          'inline-flex px-2.5 py-1 rounded-pill text-xs font-bold',
+          u.approvalStatus === 'approved'
+            ? 'bg-brand-lime-50 text-brand-lime-ink border border-brand-lime-border'
+            : u.approvalStatus === 'pending'
+              ? 'bg-amber-100 text-amber-900'
+              : 'bg-red-50 text-brand-danger',
+        ]}
+      >
+        {APPROVAL_LABELS[u.approvalStatus] || u.approvalStatus}
+      </span>
+    )}
+  </td>
+
+  <td class="py-3.5 px-3 whitespace-nowrap text-xs text-brand-muted">
+    {new Date(u.createdAt).toLocaleDateString('vi-VN')}
+  </td>
+
+  <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+    {isSelf ? (
+      <span class="text-xs text-brand-muted italic">Tài khoản hiện tại</span>
+    ) : (
+      <div class="inline-flex items-center justify-end gap-1.5">
+        {u.approvalStatus !== 'approved' && !u.banned && (
+          <button
+            type="button"
+            data-user-action="approve"
+            data-user-id={u.id}
+            class="px-2.5 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
+          >
+            Duyệt
+          </button>
+        )}
+
+        {u.banned ? (
+          <button
+            type="button"
+            data-user-action="unban"
+            data-user-id={u.id}
+            class="px-2.5 py-1 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet hover:bg-brand-violet hover:text-white transition cursor-pointer"
+          >
+            Mở khóa
+          </button>
+        ) : (
+          <button
+            type="button"
+            data-user-action="ban"
+            data-user-id={u.id}
+            class="px-2.5 py-1 rounded-pill text-xs font-bold text-amber-800 hover:bg-amber-50 border border-transparent hover:border-amber-200 transition cursor-pointer"
+          >
+            Khóa
+          </button>
+        )}
+
+        <button
+          type="button"
+          data-delete-user={u.id}
+          data-user-email={u.email}
+          class="px-2.5 py-1 rounded-pill text-xs font-bold text-brand-danger hover:bg-red-50 border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
+        >
+          Xóa
+        </button>
+      </div>
+    )}
+  </td>
+</tr>
+
+<script>
+  import { initUserActions } from '@/features/users/user-actions.client';
+  initUserActions();
+</script>

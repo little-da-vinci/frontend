@@ -1,0 +1,35 @@
+---
+interface Props {
+  email: string;
+  note: string | null;
+  requiresApproval: boolean;
+}
+
+const { email, note, requiresApproval } = Astro.props;
+---
+
+<div class="mb-5 rounded-[16px] bg-brand-violet-50 border border-brand-violet-100 p-4 space-y-2 text-xs sm:text-sm">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="text-brand-muted font-medium">Email được mời</span>
+    <span class="font-mono font-bold text-brand-navy bg-white px-2.5 py-1 rounded-[8px] border border-brand-line">
+      {email}
+    </span>
+  </div>
+  {note && (
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-brand-muted font-medium">Ghi chú</span>
+      <span class="font-semibold text-brand-text">{note}</span>
+    </div>
+  )}
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="text-brand-muted font-medium">Quy trình kích hoạt</span>
+    <span
+      class:list={[
+        'inline-flex items-center px-2.5 py-0.5 rounded-pill text-xs font-bold',
+        requiresApproval ? 'bg-amber-100 text-amber-900' : 'bg-brand-lime text-brand-navy',
+      ]}
+    >
+      {requiresApproval ? 'Cần Admin duyệt sau khi kích hoạt' : 'Đăng nhập được ngay sau khi kích hoạt'}
+    </span>
+  </div>
+</div>

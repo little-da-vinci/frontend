@@ -1,0 +1,106 @@
+---
+import { ROLE_LABELS, type InviteTokenState } from '@/features/invites';
+import AuthGoogleButton from './AuthGoogleButton.astro';
+import AuthInviteSummary from './AuthInviteSummary.astro';
+import AuthPasswordField from './AuthPasswordField.astro';
+
+type ValidInvite = Extract<InviteTokenState, { kind: 'valid' }>['invite'];
+
+interface Props {
+  inviteToken: string;
+  invite: ValidInvite;
+}
+
+const { inviteToken, invite } = Astro.props;
+---
+
+<div class="mb-6">
+  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-bold bg-brand-lime text-brand-navy mb-3">
+    <span class="w-2 h-2 rounded-full bg-brand-violet"></span>
+    Lời mời nội bộ · Hết hạn {new Date(invite.expiresAt).toLocaleDateString('vi-VN')}
+  </span>
+  <h2 class="text-2xl sm:text-[1.75rem] font-extrabold text-brand-navy tracking-tight leading-tight">
+    Kích hoạt tài khoản Giảng viên
+  </h2>
+  <p class="text-sm text-brand-muted mt-1.5">
+    Bạn đã được Quản trị viên mời tham gia với vai trò{' '}
+    <strong class="text-brand-navy">{ROLE_LABELS[invite.role] || invite.role}</strong>.
+  </p>
+</div>
+
+<AuthInviteSummary email={invite.email} note={invite.note} requiresApproval={invite.requiresApproval} />
+
+<AuthGoogleButton label={`Kích hoạt nhanh bằng Google (${invite.email})`} />
+
+<div class="relative flex py-2 items-center mb-5">
+  <div class="flex-grow border-t border-brand-line"></div>
+  <span class="flex-shrink mx-4 text-[11px] uppercase tracking-[0.08em] text-brand-muted font-bold">
+    Hoặc đặt mật khẩu nội bộ
+  </span>
+  <div class="flex-grow border-t border-brand-line"></div>
+</div>
+
+<form id="invite-accept-form" class="space-y-4" novalidate>
+  <input type="hidden" name="token" value={inviteToken} />
+
+  <div class="field">
+    <label for="invite-name">Họ và tên hiển thị</label>
+    <input
+      type="text"
+      id="invite-name"
+      name="name"
+      autocomplete="name"
+      required
+      value={invite.name || ''}
+      placeholder="Ví dụ: Thầy Nguyễn Minh"
+    />
+  </div>
+
+  <AuthPasswordField label="Tạo mật khẩu mới (tối thiểu 8 ký tự)" autocomplete="new-password" />
+
+  <div class="field">
+    <label for="invite-password-confirm">Xác nhận mật khẩu</label>
+    <input
+      type="password"
+      id="invite-password-confirm"
+      name="confirmPassword"
+      autocomplete="new-password"
+      required
+      minlength="8"
+      placeholder="Nhập lại mật khẩu"
+    />
+  </div>
+
+  <div
+    id="auth-message"
+    role="status"
+    aria-live="polite"
+    class="hidden text-xs font-semibold p-3.5 rounded-[12px]"
+  ></div>
+
+  <button type="submit" id="submit-auth-btn" class="btn btn--primary w-full !mt-5">
+    <span>Hoàn tất kích hoạt tài khoản</span>
+    <span id="auth-arrow" class="arrow text-brand-lime" aria-hidden="true">
+      {' '}
+      &rarr;{' '}
+    </span>
+    <span
+      id="auth-spinner"
+      class="hidden animate-spin w-4 h-4 border-2 border-white/30 border-t-brand-lime rounded-full"
+      aria-hidden="true"
+    ></span>
+  </button>
+
+  <p class="text-xs text-brand-muted text-center pt-1">
+    Đã kích hoạt trước đó?{' '}
+    <a href="/login" class="font-bold text-brand-violet hover:underline">
+      {' '}
+      Đăng nhập ngay{' '}
+    </a>
+  </p>
+</form>
+
+<script>
+  import { initInviteAcceptForm } from '@/features/auth/invite-accept-form.client';
+  initInviteAcceptForm();
+</script>

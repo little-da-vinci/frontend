@@ -1,0 +1,68 @@
+---
+interface Props {
+  currentUserEmail: string;
+  totalUsers: number;
+  approvedUsersCount: number;
+  pendingApprovalCount: number;
+  activeInvitesCount: number;
+}
+
+const { currentUserEmail, totalUsers, approvedUsersCount, pendingApprovalCount, activeInvitesCount } =
+  Astro.props;
+---
+
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+  <div>
+    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-bold bg-brand-lime text-brand-navy mb-2">
+      <span class="w-2 h-2 rounded-full bg-brand-violet"></span>
+      Quản trị viên · {currentUserEmail}
+    </span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-navy tracking-tight">
+      Quản lý nhân sự &amp; Lời mời giảng viên
+    </h1>
+    <p class="text-sm text-brand-muted mt-1">
+      Thêm email giảng viên để họ đăng nhập trực tiếp bằng Google, hoặc tạo liên kết mời đặt mật khẩu nội bộ
+      (không cần SMTP).
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-2.5 shrink-0">
+    <a href="/login" class="btn btn--outline btn--sm">
+      {' '}
+      Trạng thái phiên{' '}
+    </a>
+    <button
+      type="button"
+      hx-get="/partials/admin-users-panel"
+      hx-target="#admin-users-panel"
+      hx-swap="outerHTML"
+      class="btn btn--primary btn--sm cursor-pointer"
+    >
+      Làm mới danh sách
+    </button>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
+    <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Tổng tài khoản</p>
+    <p class="text-2xl font-extrabold text-brand-navy mt-1">{totalUsers}</p>
+  </div>
+  <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
+    <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Đang hoạt động</p>
+    <p class="text-2xl font-extrabold text-brand-violet mt-1">{approvedUsersCount}</p>
+  </div>
+  <div
+    class:list={[
+      'border rounded-[18px] p-4 shadow-sm',
+      pendingApprovalCount > 0 ? 'bg-amber-50 border-amber-300' : 'bg-brand-white border-brand-line',
+    ]}
+  >
+    <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Chờ phê duyệt</p>
+    <p class="text-2xl font-extrabold text-brand-navy mt-1">{pendingApprovalCount}</p>
+  </div>
+  <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
+    <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Lời mời đang chờ</p>
+    <p class="text-2xl font-extrabold text-brand-navy mt-1">{activeInvitesCount}</p>
+  </div>
+</div>

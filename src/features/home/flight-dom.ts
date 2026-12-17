@@ -1,0 +1,104 @@
+import { PLANE_SVG } from './plane-svg';
+import type { FlightState } from './flight-types';
+
+export interface FlightDom {
+  plane: HTMLElement;
+  planeBody: HTMLElement;
+  planeShadow: HTMLElement;
+  veil: HTMLElement;
+  rail: HTMLElement;
+  railDots: HTMLButtonElement[];
+}
+
+function ensureContainer(
+  selector: string,
+  tag: 'div' | 'nav',
+  className: string,
+  ariaAttr: [string, string],
+): HTMLElement {
+  let node = document.querySelector<HTMLElement>(selector);
+  if (!node) {
+    node = document.createElement(tag);
+    node.className = className;
+    node.setAttribute(ariaAttr[0], ariaAttr[1]);
+    document.body.appendChild(node);
+  }
+  return node;
+}
+
+export function createFlightDom(
+  sections: HTMLElement[],
+  onDotClick: (index: number) => void,
+  signal: AbortSignal,
+): FlightDom {
+  const plane = ensureContainer('.plane', 'div', 'plane', ['aria-hidden', 'true']);
+  plane.innerHTML = `<div class="plane__shadow">${PLANE_SVG}</div><div class="plane__body">${PLANE_SVG}</div>`;
+  const planeBody = plane.querySelector<HTMLElement>('.plane__body') ?? document.createElement('div');
+  const planeShadow = plane.querySelector<HTMLElement>('.plane__shadow') ?? document.createElement('div');
+
+  const veil = ensureContainer('.zoomveil', 'div', 'zoomveil', ['aria-hidden', 'true']);
+  const rail = ensureContainer('.rail', 'nav', 'rail', ['aria-label', 'Các chặng trên trang']);
+  rail.innerHTML = '';
+
+  const railDots = sections.map((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rail__dot';
+    const label = s.getAttribute('data-stage') || `Chặng ${String(i + 1)}`;
+    b.setAttribute('aria-label', `Chặng ${String(i + 1).padStart(2, '0')}: ${label}`);
+    b.title = label;
+    b.addEventListener(
+      'click',
+      () => {
+        onDotClick(i);
+      },
+      { signal },
+    );
+    rail.appendChild(b);
+    return b;
+  });
+
+  return { plane, planeBody, planeShadow, veil, rail, railDots };
+}
+
+export function drawPlane(
+  dom: FlightDom,
+  F: FlightState,
+  x: number,
+  y: number,
+  alt: number,
+  face: number,
+  tilt: number,
+  small: boolean,
+  vis = 1,
+  zoom = 1,
+): void {
+  F.faceS += (face - F.faceS) * 0.2;
+  if (Math.abs(face - F.faceS) < 0.02) F.faceS = face;
+  const fs = Math.abs(F.faceS) < 0.08 ? 0.08 * Math.sign(F.faceS || face) : F.faceS;
+  F.pos = { x, y, alt, face, vis, zoom };
+  const sc = (1 + alt * 0.14) * zoom;
+  dom.plane.style.opacity = String(vis);
+  dom.plane.style.transform = `translate3d(${String(x)}px, ${String(y)}px, 0)`;
+  dom.planeBody.style.transform =
+    `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) ` + `rotate(${tilt.toFixed(2)}deg) scale(${String(sc)})`;
+  const so = 10 + alt * (small ? 22 : 36);
+  dom.planeShadow.style.transform =
+    `translate(-56%, calc(-84% + ${String(so)}px)) scaleX(${fs.toFixed(3)}) ` +
+    `rotate(${tilt.toFixed(2)}deg) scale(${String((1 - alt * 0.12) * zoom)}) scaleY(.5)`;
+  const hideShadow = zoom > 1.6;
+  dom.planeShadow.style.opacity = String(hideShadow ? 0 : Number((0.22 - alt * 0.12).toFixed(3)));
+  dom.planeShadow.style.visibility = hideShadow ? 'hidden' : 'visible';
+  dom.plane.classList.toggle('is-flying', F.mode !== 'parked');
+}
+
+export function hidePlaneElements(dom: FlightDom, F: FlightState): void {
+  dom.plane.style.opacity = '0';
+  dom.plane.classList.remove('is-flying');
+  F.pos = { x: 0, y: 0, vis: 0, face: F.faceS >= 0 ? 1 : -1 };
+}
+
+export function applyVeil(dom: FlightDom, opacity: number): void {
+  dom.veil.style.opacity = String(opacity);
+  dom.veil.classList.toggle('is-veiling', opacity > 0);
+}
