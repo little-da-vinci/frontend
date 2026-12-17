@@ -1,8 +1,6 @@
 import type { APIRoute } from 'astro';
-import { eq } from 'drizzle-orm';
-import { schema } from '@/pkg/db';
 import { requireAdmin } from '@/features/auth';
-import { isStaffRole } from '@/features/invites';
+import { removeAdminUser, updateAdminUser } from '@/features/users';
 import { jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
@@ -25,86 +23,20 @@ export const PATCH: APIRoute = async ({ params, request }) => {
     return jsonResponse({ error: 'Dữ liệu gửi lên không hợp lệ.' }, 400);
   }
 
-  const action = typeof body.action === 'string' ? body.action : '';
-  const { db, auth, session } = gate.ctx;
+  const result = await updateAdminUser({
+    db: gate.ctx.db,
+    auth: gate.ctx.auth,
+    headers: request.headers,
+    actorUserId: gate.ctx.session.user.id,
+    targetUserId: userId,
+    body,
+  });
 
-  const targetRows = await db.select().from(schema.user).where(eq(schema.user.id, userId)).limit(1);
-
-  const target = targetRows[0];
-  if (!target) {
-    return jsonResponse({ error: 'Không tìm thấy tài khoản.' }, 404);
+  if (!result.ok) {
+    return jsonResponse({ error: result.error }, result.status);
   }
 
-  const isSelf = session.user.id === userId;
-
-  if (action === 'approve') {
-    await db
-      .update(schema.user)
-      .set({
-        approvalStatus: 'approved',
-        banned: false,
-        banReason: null,
-        banExpires: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(schema.user.id, userId));
-    return jsonResponse({ ok: true, message: 'Đã phê duyệt tài khoản.' });
-  }
-
-  if (action === 'reject' || action === 'set_pending') {
-    if (isSelf) {
-      return jsonResponse({ error: 'Bạn không thể tự hủy phê duyệt tài khoản của chính mình.' }, 400);
-    }
-    const nextStatus = action === 'reject' ? 'rejected' : 'pending';
-    await db
-      .update(schema.user)
-      .set({ approvalStatus: nextStatus, updatedAt: new Date() })
-      .where(eq(schema.user.id, userId));
-    await db.delete(schema.session).where(eq(schema.session.userId, userId));
-    return jsonResponse({
-      ok: true,
-      message: action === 'reject' ? 'Đã từ chối tài khoản.' : 'Đã chuyển về trạng thái chờ duyệt.',
-    });
-  }
-
-  if (action === 'set_role') {
-    if (!isStaffRole(body.role)) {
-      return jsonResponse({ error: 'Vai trò không hợp lệ.' }, 400);
-    }
-    if (isSelf && body.role !== 'admin') {
-      return jsonResponse({ error: 'Bạn không thể tự hạ quyền Quản trị viên của chính mình.' }, 400);
-    }
-    await auth.api.setRole({
-      headers: request.headers,
-      body: { userId, role: body.role },
-    });
-    return jsonResponse({ ok: true, message: 'Đã cập nhật vai trò.' });
-  }
-
-  if (action === 'ban') {
-    if (isSelf) {
-      return jsonResponse({ error: 'Bạn không thể tự khóa tài khoản của chính mình.' }, 400);
-    }
-    const banReason =
-      typeof body.banReason === 'string' && body.banReason.trim()
-        ? body.banReason.trim()
-        : 'Tài khoản đã bị tạm khóa bởi Quản trị viên.';
-    await auth.api.banUser({
-      headers: request.headers,
-      body: { userId, banReason },
-    });
-    return jsonResponse({ ok: true, message: 'Đã khóa tài khoản.' });
-  }
-
-  if (action === 'unban') {
-    await auth.api.unbanUser({
-      headers: request.headers,
-      body: { userId },
-    });
-    return jsonResponse({ ok: true, message: 'Đã mở khóa tài khoản.' });
-  }
-
-  return jsonResponse({ error: 'Hành động không được hỗ trợ.' }, 400);
+  return jsonResponse({ ok: true, message: result.message });
 };
 
 export const DELETE: APIRoute = async ({ params, request }) => {
@@ -118,14 +50,16 @@ export const DELETE: APIRoute = async ({ params, request }) => {
     return jsonResponse({ error: 'Thiếu mã người dùng.' }, 400);
   }
 
-  if (gate.ctx.session.user.id === userId) {
-    return jsonResponse({ error: 'Bạn không thể tự xóa tài khoản của chính mình.' }, 400);
-  }
-
-  await gate.ctx.auth.api.removeUser({
+  const result = await removeAdminUser({
+    auth: gate.ctx.auth,
     headers: request.headers,
-    body: { userId },
+    actorUserId: gate.ctx.session.user.id,
+    targetUserId: userId,
   });
+
+  if (!result.ok) {
+    return jsonResponse({ error: result.error }, result.status);
+  }
 
   return jsonResponse({ ok: true });
 };

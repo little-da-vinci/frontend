@@ -1,7 +1,5 @@
 ---
-import { getDb } from '@/pkg/db';
-import { resolveD1Binding } from '@/pkg/env';
-import { ROLE_LABELS, findInviteByToken } from '@/features/invites';
+import { ROLE_LABELS, getInviteStateForToken } from '@/features/invites';
 
 interface Props {
   inviteToken?: string;
@@ -11,49 +9,7 @@ interface Props {
 
 const { inviteToken = '', authError = null, authErrorDescription = null } = Astro.props;
 
-type InviteState =
-  | { kind: 'none' }
-  | { kind: 'valid'; invite: NonNullable<Awaited<ReturnType<typeof findInviteByToken>>> }
-  | { kind: 'invalid'; message: string };
-
-let inviteState: InviteState = { kind: 'none' };
-
-if (inviteToken) {
-  const d1 = resolveD1Binding();
-  if (!d1) {
-    inviteState = {
-      kind: 'invalid',
-      message: 'Cơ sở dữ liệu chưa được kết nối nên chưa thể xác thực liên kết mời.',
-    };
-  } else {
-    try {
-      const db = getDb(d1);
-      const invite = await findInviteByToken(db, inviteToken);
-      if (!invite) {
-        inviteState = { kind: 'invalid', message: 'Liên kết mời không tồn tại hoặc đã bị xóa.' };
-      } else if (invite.status === 'revoked') {
-        inviteState = { kind: 'invalid', message: 'Lời mời này đã bị Quản trị viên thu hồi.' };
-      } else if (invite.status === 'accepted') {
-        inviteState = {
-          kind: 'invalid',
-          message: 'Lời mời này đã được kích hoạt trước đó. Hãy đăng nhập bên dưới.',
-        };
-      } else if (invite.isExpired) {
-        inviteState = {
-          kind: 'invalid',
-          message: 'Liên kết mời đã hết hạn. Vui lòng nhờ Quản trị viên gửi liên kết mới.',
-        };
-      } else {
-        inviteState = { kind: 'valid', invite };
-      }
-    } catch {
-      inviteState = {
-        kind: 'invalid',
-        message: 'Không thể kết nối cơ sở dữ liệu để kiểm tra lời mời.',
-      };
-    }
-  }
-}
+const inviteState = await getInviteStateForToken(inviteToken);
 
 function mapAuthError(code: string | null, fallback: string | null): string | null {
   if (!code && !fallback) return null;
