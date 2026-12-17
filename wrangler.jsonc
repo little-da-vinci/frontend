@@ -5,15 +5,13 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  "preview_urls": true,
-  // Local dev uses an automatic SQLite D1 database in .wrangler/state.
-  // Before production deploy, create the remote DB with `pnpm exec wrangler d1 create little-da-vinci-db`
-  // and optionally add `"database_id": "<your-uuid>"` here (or let Wrangler auto-provision on deploy).
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "little-da-vinci-db",
-      "migrations_dir": "drizzle"
-    }
-  ]
+  "preview_urls": true
+  // Uncomment when D1 is provisioned and CLOUDFLARE_API_TOKEN has D1 permissions:
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "little-da-vinci-db",
+  //     "migrations_dir": "drizzle"
+  //   }
+  // ]
 }
