@@ -1,38 +1,59 @@
 ---
-import { createAuth } from '@/features/auth';
+import { createAuth, type SignedInUserProfile } from '@/features/auth';
 import { APPROVAL_LABELS, ROLE_LABELS } from '@/features/invites';
 
-let session: Awaited<ReturnType<ReturnType<typeof createAuth>['api']['getSession']>> = null;
-let error: string | null = null;
-
-try {
-  const currentAuth = createAuth(undefined, Astro.request);
-  session = await currentAuth.api.getSession({
-    headers: Astro.request.headers,
-  });
-} catch (e: unknown) {
-  error = e instanceof Error ? e.message : 'Chưa kết nối cơ sở dữ liệu';
+interface Props {
+  signedInUser?: SignedInUserProfile | null;
+  sessionExpiresAt?: Date | string | number | null;
+  forceSignedOut?: boolean;
+  oob?: boolean;
 }
 
-const sessionUser = session?.user as
-  | (NonNullable<typeof session>['user'] & {
-      role?: string;
-      approvalStatus?: string;
-    })
-  | undefined;
+const { signedInUser, sessionExpiresAt = null, forceSignedOut = false, oob = false } = Astro.props;
+
+let sessionUser: SignedInUserProfile | null = null;
+let resolvedExpiresAt: Date | string | number | null = sessionExpiresAt;
+let error: string | null = null;
+
+if (!forceSignedOut && signedInUser !== undefined) {
+  sessionUser = signedInUser;
+} else if (!forceSignedOut) {
+  try {
+    const currentAuth = createAuth(undefined, Astro.request);
+    const session = await currentAuth.api.getSession({ headers: Astro.request.headers });
+    const rawUser = session?.user as
+      (NonNullable<typeof session>['user'] & { role?: string; approvalStatus?: string }) | undefined;
+    if (rawUser && session) {
+      sessionUser = {
+        id: rawUser.id,
+        email: rawUser.email,
+        name: rawUser.name ?? null,
+        image: rawUser.image ?? null,
+        role: rawUser.role ?? null,
+        approvalStatus: rawUser.approvalStatus ?? null,
+      };
+      resolvedExpiresAt = session.session.expiresAt;
+    }
+  } catch (e: unknown) {
+    error = e instanceof Error ? e.message : 'Chưa kết nối cơ sở dữ liệu';
+  }
+}
 
 const isAdmin = sessionUser?.role === 'admin';
 const roleLabel = sessionUser?.role ? ROLE_LABELS[sessionUser.role] || sessionUser.role : 'Giảng viên';
 const approvalLabel = sessionUser?.approvalStatus
   ? APPROVAL_LABELS[sessionUser.approvalStatus] || sessionUser.approvalStatus
   : 'Đã phê duyệt';
+const refreshPath =
+  'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15';
 ---
 
 <div
   id="user-profile-card"
+  hx-swap-oob={oob ? 'outerHTML:#user-profile-card' : undefined}
   class="bg-brand-white border border-brand-line rounded-[20px] p-5 sm:p-6 shadow-sm transition-all"
 >
-  {sessionUser && session ? (
+  {sessionUser ? (
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
@@ -53,9 +74,14 @@ const approvalLabel = sessionUser?.approvalStatus
         <button
           type="button"
           id="sign-out-btn"
-          class="text-xs font-bold text-brand-danger hover:bg-red-50 px-3 py-1.5 rounded-pill border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
+          hx-post="/partials/auth/sign-out"
+          hx-target="#user-profile-card"
+          hx-swap="outerHTML"
+          hx-disabled-elt="this"
+          class="text-xs font-bold text-brand-danger hover:bg-red-50 px-3 py-1.5 rounded-pill border border-transparent hover:border-brand-danger/20 transition cursor-pointer disabled:opacity-60"
         >
-          Đăng xuất
+          <span class="in-[.htmx-request]:hidden">Đăng xuất</span>
+          <span class="hidden in-[.htmx-request]:inline">Đang đăng xuất...</span>
         </button>
       </div>
 
@@ -88,12 +114,14 @@ const approvalLabel = sessionUser?.approvalStatus
           <span class="text-brand-muted font-medium">Mã nhân sự</span>
           <span class="font-mono font-semibold text-brand-navy">{sessionUser.id.slice(0, 12)}...</span>
         </div>
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-brand-muted font-medium">Phiên hết hạn</span>
-          <span class="font-mono font-semibold text-brand-navy">
-            {new Date(session.session.expiresAt).toLocaleTimeString('vi-VN')}
-          </span>
-        </div>
+        {resolvedExpiresAt && (
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-brand-muted font-medium">Phiên hết hạn</span>
+            <span class="font-mono font-semibold text-brand-navy">
+              {new Date(resolvedExpiresAt).toLocaleTimeString('vi-VN')}
+            </span>
+          </div>
+        )}
       </div>
 
       <div class="flex flex-wrap gap-2.5 pt-1">
@@ -120,44 +148,11 @@ const approvalLabel = sessionUser?.approvalStatus
           class="btn btn--outline btn--sm cursor-pointer"
         >
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-            />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={refreshPath} />
           </svg>
           Làm mới phiên
         </button>
       </div>
-
-      <script is:inline>
-        (() => {
-          const card = document.getElementById('user-profile-card');
-          const btn = card?.querySelector('#sign-out-btn');
-          if (!btn) return;
-          btn.addEventListener('click', async () => {
-            btn.disabled = true;
-            btn.textContent = 'Đang đăng xuất...';
-            try {
-              await fetch('/api/auth/sign-out', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: '{}',
-              });
-            } finally {
-              if (window.htmx) {
-                window.htmx.ajax('GET', '/partials/user-profile', {
-                  target: '#user-profile-card',
-                  swap: 'outerHTML',
-                });
-              } else {
-                window.location.reload();
-              }
-            }
-          });
-        })();
-      </script>
     </div>
   ) : (
     <div class="space-y-3.5">
@@ -189,12 +184,7 @@ const approvalLabel = sessionUser?.approvalStatus
           class="inline-flex items-center justify-center gap-1.5 py-2 px-3.5 bg-brand-paper hover:bg-brand-violet-50 text-brand-violet rounded-pill text-xs font-bold border border-brand-violet-100 transition cursor-pointer shrink-0"
         >
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-            />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={refreshPath} />
           </svg>
           Kiểm tra lại
         </button>

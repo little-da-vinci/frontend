@@ -42,7 +42,14 @@ const { resolvedError } = Astro.props;
   <div class="flex-grow border-t border-brand-line"></div>
 </div>
 
-<form id="auth-email-form" class="space-y-4" novalidate>
+<form
+  id="auth-email-form"
+  class="space-y-4"
+  hx-post="/partials/auth/sign-in"
+  hx-target="#auth-message"
+  hx-swap="outerHTML"
+  hx-disabled-elt="#submit-auth-btn"
+>
   <div class="field">
     <label for="auth-email">Email giảng viên</label>
     <input
@@ -66,13 +73,13 @@ const { resolvedError } = Astro.props;
 
   <button type="submit" id="submit-auth-btn" class="btn btn--primary w-full !mt-5">
     <span>Đăng nhập cổng giảng viên</span>
-    <span id="auth-arrow" class="arrow text-brand-lime" aria-hidden="true">
+    <span id="auth-arrow" class="arrow text-brand-lime in-[.htmx-request]:hidden" aria-hidden="true">
       {' '}
       &rarr;{' '}
     </span>
     <span
       id="auth-spinner"
-      class="hidden animate-spin w-4 h-4 border-2 border-white/30 border-t-brand-lime rounded-full"
+      class="hidden in-[.htmx-request]:inline-block animate-spin w-4 h-4 border-2 border-white/30 border-t-brand-lime rounded-full"
       aria-hidden="true"
     ></span>
   </button>
@@ -81,8 +88,3 @@ const { resolvedError } = Astro.props;
     Chưa có tài khoản? Vui lòng liên hệ Quản trị viên để được thêm email hoặc gửi liên kết mời.
   </p>
 </form>
-
-<script>
-  import { initSignInForm } from '@/features/auth/signin-form.client';
-  initSignInForm();
-</script>

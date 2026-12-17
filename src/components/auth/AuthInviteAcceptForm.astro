@@ -40,7 +40,21 @@ const { inviteToken, invite } = Astro.props;
   <div class="flex-grow border-t border-brand-line"></div>
 </div>
 
-<form id="invite-accept-form" class="space-y-4" novalidate>
+<form
+  id="invite-accept-form"
+  class="space-y-4"
+  hx-post="/api/invites/accept"
+  hx-target="#auth-message"
+  hx-swap="outerHTML"
+  hx-disabled-elt="#submit-auth-btn"
+  x-data="{ mismatch: false }"
+  @input="mismatch = false"
+  @htmx:confirm="
+    const fd = new FormData($el);
+    mismatch = fd.get('password') !== fd.get('confirmPassword');
+    if (mismatch) $event.preventDefault();
+  "
+>
   <input type="hidden" name="token" value={inviteToken} />
 
   <div class="field">
@@ -72,21 +86,32 @@ const { inviteToken, invite } = Astro.props;
   </div>
 
   <div
-    id="auth-message"
-    role="status"
-    aria-live="polite"
-    class="hidden text-xs font-semibold p-3.5 rounded-[12px]"
-  ></div>
+    x-show="mismatch"
+    style="display: none;"
+    role="alert"
+    class="text-xs font-semibold p-3.5 rounded-[12px] bg-red-50 border border-brand-danger/30 text-brand-danger"
+  >
+    Mật khẩu xác nhận không khớp.
+  </div>
+
+  <div x-show="!mismatch">
+    <div
+      id="auth-message"
+      role="status"
+      aria-live="polite"
+      class="hidden text-xs font-semibold p-3.5 rounded-[12px]"
+    ></div>
+  </div>
 
   <button type="submit" id="submit-auth-btn" class="btn btn--primary w-full !mt-5">
     <span>Hoàn tất kích hoạt tài khoản</span>
-    <span id="auth-arrow" class="arrow text-brand-lime" aria-hidden="true">
+    <span id="auth-arrow" class="arrow text-brand-lime in-[.htmx-request]:hidden" aria-hidden="true">
       {' '}
       &rarr;{' '}
     </span>
     <span
       id="auth-spinner"
-      class="hidden animate-spin w-4 h-4 border-2 border-white/30 border-t-brand-lime rounded-full"
+      class="hidden in-[.htmx-request]:inline-block animate-spin w-4 h-4 border-2 border-white/30 border-t-brand-lime rounded-full"
       aria-hidden="true"
     ></span>
   </button>
@@ -99,8 +124,3 @@ const { inviteToken, invite } = Astro.props;
     </a>
   </p>
 </form>
-
-<script>
-  import { initInviteAcceptForm } from '@/features/auth/invite-accept-form.client';
-  initInviteAcceptForm();
-</script>
