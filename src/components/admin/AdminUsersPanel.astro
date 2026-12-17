@@ -1,13 +1,18 @@
 ---
-import { desc } from 'drizzle-orm';
-import { schema } from '@/pkg/db';
 import { requireAdmin } from '@/features/auth';
-import { APPROVAL_LABELS, INVITE_STATUS_LABELS, ROLE_LABELS } from '@/features/invites';
+import {
+  APPROVAL_LABELS,
+  INVITE_STATUS_LABELS,
+  listAllInvites,
+  ROLE_LABELS,
+  type StaffInvitationRecord,
+} from '@/features/invites';
+import { listAllUsers, type UserRecord } from '@/features/users';
 
 const gate = await requireAdmin(Astro.request);
 
-let users: (typeof schema.user.$inferSelect)[] = [];
-let invites: (typeof schema.staffInvitation.$inferSelect)[] = [];
+let users: UserRecord[] = [];
+let invites: StaffInvitationRecord[] = [];
 let currentUserId = '';
 let currentUserEmail = '';
 let queryError: string | null = null;
@@ -16,10 +21,7 @@ if (gate.ok) {
   currentUserId = gate.ctx.session.user.id;
   currentUserEmail = gate.ctx.session.user.email;
   try {
-    [users, invites] = await Promise.all([
-      gate.ctx.db.select().from(schema.user).orderBy(desc(schema.user.createdAt)),
-      gate.ctx.db.select().from(schema.staffInvitation).orderBy(desc(schema.staffInvitation.createdAt)),
-    ]);
+    [users, invites] = await Promise.all([listAllUsers(gate.ctx.db), listAllInvites(gate.ctx.db)]);
   } catch (err) {
     queryError = err instanceof Error ? err.message : 'Không thể truy vấn danh sách nhân sự.';
   }

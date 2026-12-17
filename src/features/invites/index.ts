@@ -1,16 +1,26 @@
 export {
+  acceptStaffInvite,
   APPROVAL_LABELS,
   APPROVAL_STATUSES,
+  createStaffInvite,
   generateInviteToken,
+  getInviteStateForToken,
   INVITE_STATUS_LABELS,
   INVITE_TTL_DAYS,
   isApprovalStatus,
   isStaffRole,
   isValidEmail,
+  listAllInvites,
   normalizeEmail,
+  revokeStaffInvite,
   ROLE_LABELS,
   STAFF_ROLES,
+  type AcceptInviteResult,
   type ApprovalStatus,
+  type CreateInviteResult,
+  type InviteTokenState,
+  type RevokeInviteResult,
   type StaffRole,
 } from './invites.service';
 export { findActiveInviteByEmail, findInviteByToken, markEmailInvitesAccepted } from './invites.repo';
+export type { StaffInvitationRecord } from '@/pkg/db';

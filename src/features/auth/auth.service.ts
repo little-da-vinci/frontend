@@ -1,7 +1,6 @@
 import { APIError, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin } from 'better-auth/plugins';
-import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/pkg/db';
 import { getBootstrapAdminEmails, resolveEnvVar } from '@/pkg/env';
 import {
@@ -10,6 +9,7 @@ import {
   markEmailInvitesAccepted,
   normalizeEmail,
 } from '@/features/invites';
+import { ensureBootstrapAdminProfile, getUserAuthSummaryById } from '@/features/users';
 
 export function createAuth(env?: Record<string, unknown>, request?: Request) {
   const db = getDb(env);
@@ -125,19 +125,7 @@ export function createAuth(env?: Record<string, unknown>, request?: Request) {
       session: {
         create: {
           before: async (newSession) => {
-            const rows = await db
-              .select({
-                id: schema.user.id,
-                email: schema.user.email,
-                role: schema.user.role,
-                approvalStatus: schema.user.approvalStatus,
-                banned: schema.user.banned,
-              })
-              .from(schema.user)
-              .where(eq(schema.user.id, newSession.userId))
-              .limit(1);
-
-            const existingUser = rows[0];
+            const existingUser = await getUserAuthSummaryById(db, newSession.userId);
             if (!existingUser) {
               throw new APIError('UNAUTHORIZED', {
                 code: 'USER_NOT_FOUND',
@@ -154,14 +142,7 @@ export function createAuth(env?: Record<string, unknown>, request?: Request) {
 
             if (bootstrapAdmins.has(normalizeEmail(existingUser.email))) {
               if (existingUser.role !== 'admin' || existingUser.approvalStatus !== 'approved') {
-                await db
-                  .update(schema.user)
-                  .set({
-                    role: 'admin',
-                    approvalStatus: 'approved',
-                    updatedAt: new Date(),
-                  })
-                  .where(eq(schema.user.id, existingUser.id));
+                await ensureBootstrapAdminProfile(db, existingUser.id);
               }
               return;
             }
