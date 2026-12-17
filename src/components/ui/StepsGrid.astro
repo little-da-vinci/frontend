@@ -14,12 +14,10 @@ const { steps, columns = 4, class: className = '' } = Astro.props;
 ---
 
 <ol class:list={['steps', className]} style={`--n:${columns}`}>
-  {
-    steps.map((step) => (
-      <li>
-        <h3>{step.title}</h3>
-        <p>{step.description}</p>
-      </li>
-    ))
-  }
+  {steps.map((step) => (
+    <li>
+      <h3>{step.title}</h3>
+      <p>{step.description}</p>
+    </li>
+  ))}
 </ol>

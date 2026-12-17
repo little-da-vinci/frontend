@@ -64,7 +64,7 @@ export const POST: APIRoute = async ({ request }) => {
         error:
           'Email này đã có tài khoản trên hệ thống. Hãy duyệt hoặc chỉnh vai trò trực tiếp trong danh sách nhân sự.',
       },
-      409
+      409,
     );
   }
 

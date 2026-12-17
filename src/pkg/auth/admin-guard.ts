@@ -9,8 +9,7 @@ export interface AdminContext {
 }
 
 export type AdminGateResult =
-  | { ok: true; ctx: AdminContext }
-  | { ok: false; status: 401 | 403 | 503; code: string; message: string };
+  { ok: true; ctx: AdminContext } | { ok: false; status: 401 | 403 | 503; code: string; message: string };
 
 /**
  * Verify that the incoming request has an active, approved, unbanned admin session.

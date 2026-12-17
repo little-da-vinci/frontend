@@ -12,7 +12,9 @@ const { quote, avatar, author, meta } = Astro.props;
 <figure class="quote">
   <blockquote>{quote}</blockquote>
   <figcaption class="quote__person">
-    <span class="avatar" aria-hidden="true">{avatar}</span>
+    <span class="avatar" aria-hidden="true">
+      {avatar}
+    </span>
     <span>
       <b>{author}</b>
       <span>{meta}</span>

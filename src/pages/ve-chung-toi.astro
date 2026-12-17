@@ -32,14 +32,17 @@ export const prerender = true;
         <p class="eyebrow">Lý do khởi điểm</p>
         <h2>Chúng tôi từng ngồi ở những chiếc bàn ấy</h2>
         <p class="lead mt-s5">
-          Đã trải qua thời học sinh, chúng tôi thấy nhiều điều chưa hài lòng, và từng nghĩ sẽ thay đổi nó nếu có cơ hội:
+          Đã trải qua thời học sinh, chúng tôi thấy nhiều điều chưa hài lòng, và từng nghĩ sẽ thay đổi nó nếu
+          có cơ hội:
         </p>
         <ul class="pains">
-          {ABOUT_PAINS.map((pain) => <li>{pain}</li>)}
+          {ABOUT_PAINS.map((pain) => (
+            <li>{pain}</li>
+          ))}
         </ul>
         <p>
-          Khi chia sẻ điều này với những người cùng mối bận tâm về giáo dục, chúng tôi nhận ra mình có chung quan điểm,
-          và cùng ngồi lại xây dựng một giải pháp.
+          Khi chia sẻ điều này với những người cùng mối bận tâm về giáo dục, chúng tôi nhận ra mình có chung
+          quan điểm, và cùng ngồi lại xây dựng một giải pháp.
         </p>
       </div>
 
@@ -50,8 +53,8 @@ export const prerender = true;
           note="Đang được hoàn thiện."
         />
         <p class="honest">
-          Chúng tôi muốn góp một phần nhỏ thay đổi mindset: giúp trẻ trở thành những nhà khám phá tạo ra giá trị mới,
-          thay vì một thế hệ chỉ học và làm theo yêu cầu.
+          Chúng tôi muốn góp một phần nhỏ thay đổi mindset: giúp trẻ trở thành những nhà khám phá tạo ra giá
+          trị mới, thay vì một thế hệ chỉ học và làm theo yêu cầu.
         </p>
       </div>
     </div>
@@ -72,14 +75,18 @@ export const prerender = true;
         <h2>{DA_VINCI_STORY.title}</h2>
       </div>
       <div class="prose">
-        {DA_VINCI_STORY.paragraphs.map((p) => <p>{p}</p>)}
+        {DA_VINCI_STORY.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="ldv-container">
-      <SectionHead eyebrow="Sứ mệnh">Khơi gợi đam mê · Kích thích tò mò · Hình thành tính chủ động</SectionHead>
+      <SectionHead eyebrow="Sứ mệnh">
+        Khơi gợi đam mê · Kích thích tò mò · Hình thành tính chủ động
+      </SectionHead>
       <ValueCycle items={MISSION_CYCLE} />
       <a class="link-more" href="/phuong-phap">
         Ba giá trị trong lớp học <span aria-hidden="true">→</span>
@@ -92,12 +99,16 @@ export const prerender = true;
       <p class="eyebrow">Bước tiếp theo</p>
       <h2>Tìm những người đồng hành chung hệ giá trị</h2>
       <p class="honest mt-s5">
-        Chúng tôi là một dự án còn non trẻ, còn nhiều điều bỡ ngỡ. Vì vậy, chúng tôi chân thành tìm kiếm những đơn vị và
-        cá nhân cùng hệ giá trị để hợp tác, tạo ra những bước đi bền vững ngay từ những ngày đầu.
+        Chúng tôi là một dự án còn non trẻ, còn nhiều điều bỡ ngỡ. Vì vậy, chúng tôi chân thành tìm kiếm những
+        đơn vị và cá nhân cùng hệ giá trị để hợp tác, tạo ra những bước đi bền vững ngay từ những ngày đầu.
       </p>
       <div class="actions">
-        <a class="btn btn--primary" href="/hop-tac">Đồng hành cùng chúng tôi</a>
-        <a class="btn btn--outline" href="/doi-ngu">Gặp đội ngũ</a>
+        <a class="btn btn--primary" href="/hop-tac">
+          Đồng hành cùng chúng tôi
+        </a>
+        <a class="btn btn--outline" href="/doi-ngu">
+          Gặp đội ngũ
+        </a>
       </div>
     </div>
   </section>

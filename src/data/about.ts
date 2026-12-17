@@ -9,7 +9,8 @@ export const ABOUT_PAINS = [
 export const ORIGIN_TIMELINE = [
   {
     title: 'Khởi nguồn ở Anh',
-    description: 'Người sáng lập tiếp cận hệ thống giáo dục tại Anh và mở trung tâm công nghệ cho trẻ (ComputerXplorers Southwark).',
+    description:
+      'Người sáng lập tiếp cận hệ thống giáo dục tại Anh và mở trung tâm công nghệ cho trẻ (ComputerXplorers Southwark).',
   },
   {
     title: 'Lớn dần',

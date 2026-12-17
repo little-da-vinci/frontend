@@ -20,17 +20,11 @@ const { activeNav } = Astro.props;
     </a>
 
     <nav id="navlinks" class="nav" aria-label="Điều hướng chính">
-      {
-        NAV_ITEMS.map((item) => (
-          <a
-            data-page={item.id}
-            href={item.href}
-            aria-current={activeNav === item.id ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        ))
-      }
+      {NAV_ITEMS.map((item) => (
+        <a data-page={item.id} href={item.href} aria-current={activeNav === item.id ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
       <a class="btn btn--primary nav__cta" href={HEADER_CTA.href}>
         {HEADER_CTA.label}
       </a>

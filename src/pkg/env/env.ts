@@ -15,11 +15,10 @@ export function resolveEnvVar(key: string, runtimeEnv?: Record<string, unknown>)
 /** Resolve the Cloudflare D1 database binding from runtime env or `cloudflare:workers`. */
 export function resolveD1Binding(
   runtimeEnv?: Record<string, unknown>,
-  bindingName = 'DB'
+  bindingName = 'DB',
 ): D1Database | undefined {
   const candidate =
-    runtimeEnv?.[bindingName] ??
-    (cfEnv as Record<string, unknown> | undefined)?.[bindingName];
+    runtimeEnv?.[bindingName] ?? (cfEnv as Record<string, unknown> | undefined)?.[bindingName];
 
   if (
     candidate &&
@@ -40,6 +39,6 @@ export function getBootstrapAdminEmails(runtimeEnv?: Record<string, unknown>): S
     raw
       .split(',')
       .map((item) => item.trim().toLowerCase())
-      .filter(Boolean)
+      .filter(Boolean),
   );
 }

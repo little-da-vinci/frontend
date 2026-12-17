@@ -19,31 +19,29 @@ const { items, light = false, class: className = '' } = Astro.props;
 ---
 
 <ul class:list={['contact-list', light && 'light', className]}>
-  {
-    items.map((item) => (
-      <li>
-        {item.href ? (
-          <a href={item.href} rel={item.external ? 'noopener' : undefined}>
-            <span class="info__icon">
-              <Icon name={item.icon} />
-            </span>
-            <span>
-              <small>{item.label}</small>
-              <b>{item.value}</b>
-            </span>
-          </a>
-        ) : (
-          <span class="contact-item">
-            <span class="info__icon">
-              <Icon name={item.icon} />
-            </span>
-            <span>
-              <small>{item.label}</small>
-              <b>{item.value}</b>
-            </span>
+  {items.map((item) => (
+    <li>
+      {item.href ? (
+        <a href={item.href} rel={item.external ? 'noopener' : undefined}>
+          <span class="info__icon">
+            <Icon name={item.icon} />
           </span>
-        )}
-      </li>
-    ))
-  }
+          <span>
+            <small>{item.label}</small>
+            <b>{item.value}</b>
+          </span>
+        </a>
+      ) : (
+        <span class="contact-item">
+          <span class="info__icon">
+            <Icon name={item.icon} />
+          </span>
+          <span>
+            <small>{item.label}</small>
+            <b>{item.value}</b>
+          </span>
+        </span>
+      )}
+    </li>
+  ))}
 </ul>

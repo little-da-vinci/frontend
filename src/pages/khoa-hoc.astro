@@ -25,7 +25,9 @@ export const prerender = true;
       4 học kỳ, 12 khóa học. <span class="accent">Mỗi khóa, một sản phẩm thật.</span>
     </Fragment>
     <ul class="facts mt-s5">
-      {COURSE_FACTS.map((fact) => <li>{fact}</li>)}
+      {COURSE_FACTS.map((fact) => (
+        <li>{fact}</li>
+      ))}
     </ul>
   </PageHero>
 
@@ -33,15 +35,15 @@ export const prerender = true;
     <div class="ldv-container">
       <SectionHead eyebrow="Lộ trình">Từ khám phá đến nâng cao</SectionHead>
       <div class="terms">
-        {TERM_SUMMARIES.map((summary) => <TermOverviewCard summary={summary} />)}
+        {TERM_SUMMARIES.map((summary) => (
+          <TermOverviewCard summary={summary} />
+        ))}
       </div>
       <p class="rhythm">Nhịp học mỗi học kỳ: Thiết kế trò chơi → Lập trình → Phần cứng/STEM</p>
       <div class="grid-3 mt-s6">
-        {
-          ROADMAP_NOTES.map((note) => (
-            <InfoCard title={note.title} description={note.description} flat />
-          ))
-        }
+        {ROADMAP_NOTES.map((note) => (
+          <InfoCard title={note.title} description={note.description} flat />
+        ))}
       </div>
     </div>
   </section>
@@ -62,20 +64,20 @@ export const prerender = true;
         Chọn điểm khởi hành phù hợp
       </SectionHead>
       <div class="grid-3">
-        {
-          STARTING_POINTS.map((item) => (
-            <InfoCard icon={item.icon} title={item.title}>
-              <p>
-                {item.prefix}
-                <b>{item.highlight}</b>
-                {item.suffix}
-              </p>
-            </InfoCard>
-          ))
-        }
+        {STARTING_POINTS.map((item) => (
+          <InfoCard icon={item.icon} title={item.title}>
+            <p>
+              {item.prefix}
+              <b>{item.highlight}</b>
+              {item.suffix}
+            </p>
+          </InfoCard>
+        ))}
       </div>
       <div class="actions">
-        <a class="btn btn--primary" href="/dang-ky">Đăng ký học thử để được tư vấn</a>
+        <a class="btn btn--primary" href="/dang-ky">
+          Đăng ký học thử để được tư vấn
+        </a>
       </div>
     </div>
   </section>

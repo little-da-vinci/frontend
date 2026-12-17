@@ -32,171 +32,180 @@ const approvalLabel = sessionUser?.approvalStatus
   id="user-profile-card"
   class="bg-brand-white border border-brand-line rounded-[20px] p-5 sm:p-6 shadow-sm transition-all"
 >
-  {
-    sessionUser && session ? (
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy">
-              <span class="w-2 h-2 rounded-full bg-brand-violet animate-pulse" />
-              Phiên nội bộ đã xác thực
-            </span>
-            <span
-              class:list={[
-                'inline-flex items-center px-2.5 py-1 rounded-pill text-xs font-bold',
-                isAdmin ? 'bg-brand-navy text-brand-lime' : 'bg-brand-violet-50 text-brand-violet',
-              ]}
-            >
-              {roleLabel}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            id="sign-out-btn"
-            class="text-xs font-bold text-brand-danger hover:bg-red-50 px-3 py-1.5 rounded-pill border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
+  {sessionUser && session ? (
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy">
+            <span class="w-2 h-2 rounded-full bg-brand-violet animate-pulse" />
+            Phiên nội bộ đã xác thực
+          </span>
+          <span
+            class:list={[
+              'inline-flex items-center px-2.5 py-1 rounded-pill text-xs font-bold',
+              isAdmin ? 'bg-brand-navy text-brand-lime' : 'bg-brand-violet-50 text-brand-violet',
+            ]}
           >
-            Đăng xuất
-          </button>
+            {roleLabel}
+          </span>
         </div>
 
-        <div class="flex items-center gap-4 pt-1">
-          <div class="w-14 h-14 rounded-full bg-brand-violet flex items-center justify-center text-brand-lime text-xl font-extrabold ring-4 ring-brand-violet-100 shrink-0 overflow-hidden">
-            {sessionUser.image ? (
-              <img src={sessionUser.image} alt={sessionUser.name || 'Giảng viên'} class="w-full h-full object-cover" />
-            ) : sessionUser.name ? (
-              sessionUser.name.charAt(0).toUpperCase()
-            ) : (
-              'G'
-            )}
-          </div>
-          <div class="min-w-0">
-            <h3 class="font-extrabold text-lg text-brand-navy truncate">{sessionUser.name || 'Giảng viên'}</h3>
-            <p class="text-sm text-brand-muted truncate">{sessionUser.email}</p>
-          </div>
-        </div>
+        <button
+          type="button"
+          id="sign-out-btn"
+          class="text-xs font-bold text-brand-danger hover:bg-red-50 px-3 py-1.5 rounded-pill border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
+        >
+          Đăng xuất
+        </button>
+      </div>
 
-        <div class="bg-brand-violet-50/70 border border-brand-violet-100 rounded-[12px] p-3.5 text-xs text-brand-text space-y-1.5">
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-brand-muted font-medium">Trạng thái duyệt</span>
-            <span class="font-bold text-brand-navy">{approvalLabel}</span>
-          </div>
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-brand-muted font-medium">Mã nhân sự</span>
-            <span class="font-mono font-semibold text-brand-navy">{sessionUser.id.slice(0, 12)}...</span>
-          </div>
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-brand-muted font-medium">Phiên hết hạn</span>
-            <span class="font-mono font-semibold text-brand-navy">
-              {new Date(session.session.expiresAt).toLocaleTimeString('vi-VN')}
-            </span>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2.5 pt-1">
-          {isAdmin ? (
-            <a href="/admin/users" class="btn btn--primary btn--sm flex-1">
-              Quản lý nhân sự & Lời mời <span class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
-            </a>
+      <div class="flex items-center gap-4 pt-1">
+        <div class="w-14 h-14 rounded-full bg-brand-violet flex items-center justify-center text-brand-lime text-xl font-extrabold ring-4 ring-brand-violet-100 shrink-0 overflow-hidden">
+          {sessionUser.image ? (
+            <img
+              src={sessionUser.image}
+              alt={sessionUser.name || 'Giảng viên'}
+              class="w-full h-full object-cover"
+            />
+          ) : sessionUser.name ? (
+            sessionUser.name.charAt(0).toUpperCase()
           ) : (
-            <a href="/" class="btn btn--primary btn--sm flex-1">
-              Về trang chủ <span class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
-            </a>
+            'G'
           )}
-          <button
-            type="button"
-            hx-get="/partials/user-profile"
-            hx-target="#user-profile-card"
-            hx-swap="outerHTML"
-            class="btn btn--outline btn--sm cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-              />
-            </svg>
-            Làm mới phiên
-          </button>
         </div>
-
-        <script is:inline>
-          (() => {
-            const card = document.getElementById('user-profile-card');
-            const btn = card?.querySelector('#sign-out-btn');
-            if (!btn) return;
-            btn.addEventListener('click', async () => {
-              btn.disabled = true;
-              btn.textContent = 'Đang đăng xuất...';
-              try {
-                await fetch('/api/auth/sign-out', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: '{}',
-                });
-              } finally {
-                if (window.htmx) {
-                  window.htmx.ajax('GET', '/partials/user-profile', {
-                    target: '#user-profile-card',
-                    swap: 'outerHTML',
-                  });
-                } else {
-                  window.location.reload();
-                }
-              }
-            });
-          })();
-        </script>
+        <div class="min-w-0">
+          <h3 class="font-extrabold text-lg text-brand-navy truncate">{sessionUser.name || 'Giảng viên'}</h3>
+          <p class="text-sm text-brand-muted truncate">{sessionUser.email}</p>
+        </div>
       </div>
-    ) : (
-      <div class="space-y-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-[12px] bg-brand-violet-50 border border-brand-violet-100 flex items-center justify-center text-brand-violet shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                />
-              </svg>
-            </div>
-            <div>
-              <h3 class="font-bold text-sm sm:text-base text-brand-navy">Trạng thái phiên: Chưa đăng nhập</h3>
-              <p class="text-xs text-brand-muted mt-0.5">
-                Cổng nội bộ chỉ dành cho Giảng viên & Quản trị viên có email được mời.
-              </p>
-            </div>
-          </div>
 
-          <button
-            type="button"
-            hx-get="/partials/user-profile"
-            hx-target="#user-profile-card"
-            hx-swap="outerHTML"
-            class="inline-flex items-center justify-center gap-1.5 py-2 px-3.5 bg-brand-paper hover:bg-brand-violet-50 text-brand-violet rounded-pill text-xs font-bold border border-brand-violet-100 transition cursor-pointer shrink-0"
-          >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-              />
-            </svg>
-            Kiểm tra lại
-          </button>
+      <div class="bg-brand-violet-50/70 border border-brand-violet-100 rounded-[12px] p-3.5 text-xs text-brand-text space-y-1.5">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-brand-muted font-medium">Trạng thái duyệt</span>
+          <span class="font-bold text-brand-navy">{approvalLabel}</span>
         </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-brand-muted font-medium">Mã nhân sự</span>
+          <span class="font-mono font-semibold text-brand-navy">{sessionUser.id.slice(0, 12)}...</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-brand-muted font-medium">Phiên hết hạn</span>
+          <span class="font-mono font-semibold text-brand-navy">
+            {new Date(session.session.expiresAt).toLocaleTimeString('vi-VN')}
+          </span>
+        </div>
+      </div>
 
-        {error && (
-          <div class="text-xs bg-brand-violet-50 border border-brand-violet-100 text-brand-text p-3 rounded-[12px]">
-            <span class="font-bold text-brand-navy">Môi trường xem trước:</span> Phiên đăng nhập sẽ khả dụng khi cơ sở dữ liệu được kết nối ({error}).
-          </div>
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        {isAdmin ? (
+          <a href="/admin/users" class="btn btn--primary btn--sm flex-1">
+            Quản lý nhân sự & Lời mời{' '}
+            <span class="arrow text-brand-lime" aria-hidden="true">
+              &rarr;
+            </span>
+          </a>
+        ) : (
+          <a href="/" class="btn btn--primary btn--sm flex-1">
+            Về trang chủ{' '}
+            <span class="arrow text-brand-lime" aria-hidden="true">
+              &rarr;
+            </span>
+          </a>
         )}
+        <button
+          type="button"
+          hx-get="/partials/user-profile"
+          hx-target="#user-profile-card"
+          hx-swap="outerHTML"
+          class="btn btn--outline btn--sm cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Làm mới phiên
+        </button>
       </div>
-    )
-  }
+
+      <script is:inline>
+        (() => {
+          const card = document.getElementById('user-profile-card');
+          const btn = card?.querySelector('#sign-out-btn');
+          if (!btn) return;
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.textContent = 'Đang đăng xuất...';
+            try {
+              await fetch('/api/auth/sign-out', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}',
+              });
+            } finally {
+              if (window.htmx) {
+                window.htmx.ajax('GET', '/partials/user-profile', {
+                  target: '#user-profile-card',
+                  swap: 'outerHTML',
+                });
+              } else {
+                window.location.reload();
+              }
+            }
+          });
+        })();
+      </script>
+    </div>
+  ) : (
+    <div class="space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-[12px] bg-brand-violet-50 border border-brand-violet-100 flex items-center justify-center text-brand-violet shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-brand-navy">Trạng thái phiên: Chưa đăng nhập</h3>
+            <p class="text-xs text-brand-muted mt-0.5">
+              Cổng nội bộ chỉ dành cho Giảng viên & Quản trị viên có email được mời.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          hx-get="/partials/user-profile"
+          hx-target="#user-profile-card"
+          hx-swap="outerHTML"
+          class="inline-flex items-center justify-center gap-1.5 py-2 px-3.5 bg-brand-paper hover:bg-brand-violet-50 text-brand-violet rounded-pill text-xs font-bold border border-brand-violet-100 transition cursor-pointer shrink-0"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Kiểm tra lại
+        </button>
+      </div>
+
+      {error && (
+        <div class="text-xs bg-brand-violet-50 border border-brand-violet-100 text-brand-text p-3 rounded-[12px]">
+          <span class="font-bold text-brand-navy">Môi trường xem trước:</span> Phiên đăng nhập sẽ khả dụng khi
+          cơ sở dữ liệu được kết nối ({error}).
+        </div>
+      )}
+    </div>
+  )}
 </div>

@@ -56,9 +56,7 @@ export function assertEncryptedFile(filePath, { useSopsCli = true } = {}) {
 
     // Allow nested YAML mapping keys (empty after `:` only when followed by a deeper-indented line)
     if (rawValue.trim() === '') {
-      const nextContentLine = bodyLines
-        .slice(i + 1)
-        .find((candidate) => !/^\s*(?:#.*)?$/.test(candidate));
+      const nextContentLine = bodyLines.slice(i + 1).find((candidate) => !/^\s*(?:#.*)?$/.test(candidate));
       if (nextContentLine && getLineIndent(nextContentLine) > indentStr.length) {
         continue;
       }
@@ -127,8 +125,7 @@ function runCli() {
   }
 }
 
-const isDirectEntry =
-  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isDirectEntry = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectEntry) {
   try {

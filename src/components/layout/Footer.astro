@@ -33,22 +33,20 @@ import Icon from '../ui/Icon.astro';
         </ul>
       </div>
 
-      {
-        FOOTER_COLUMNS.map((col) => (
-          <div>
-            <h3>{col.heading}</h3>
-            <ul>
-              {col.links.map((link) => (
-                <li>
-                  <a href={link.href} rel={link.external ? 'noopener' : undefined}>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+      {FOOTER_COLUMNS.map((col) => (
+        <div>
+          <h3>{col.heading}</h3>
+          <ul>
+            {col.links.map((link) => (
+              <li>
+                <a href={link.href} rel={link.external ? 'noopener' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
 
     <p class="footer__bottom">

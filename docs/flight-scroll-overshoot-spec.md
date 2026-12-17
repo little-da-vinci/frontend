@@ -26,6 +26,7 @@ Tighten stage transition locking and eliminate uncommanded overshoot takeoffs ac
 ## Implementation Decisions
 
 ### 1. Conditional CSS Scroll-Snap Disable (`src/styles/flight.css`)
+
 - Keep `html.snap { scroll-snap-type: y mandatory; }` unchanged in `src/styles/global.css` (`@layer base`).
 - Add inside `@layer components` in `src/styles/flight.css`:
   ```css
@@ -36,10 +37,10 @@ Tighten stage transition locking and eliminate uncommanded overshoot takeoffs ac
 - Because `initFlightEngine()` adds `flight-ready` on boot and removes it in `destroy()`, CSS snapping stays off whenever the JS engine manages stage transitions and automatically falls back when the engine is disabled.
 
 ### 2. Full-Transition Scroll Lock (`src/lib/flight-engine.ts`)
+
 - Define `isLocked()`:
   ```ts
-  const isLocked = (): boolean =>
-    isZoomPhase() || (F.mode !== 'parked' && performance.now() < busyUntil);
+  const isLocked = (): boolean => isZoomPhase() || (F.mode !== 'parked' && performance.now() < busyUntil);
   ```
 - In `goTo(i, opts)`:
   - If `smooth && isLocked()`, return early.
@@ -50,13 +51,14 @@ Tighten stage transition locking and eliminate uncommanded overshoot takeoffs ac
     busyUntil = performance.now() + delay + scrollTravelMs + LANDING_MS;
     ```
 - Clear `busyUntil = 0;` in `render()` whenever `landing` or `reveal` completes (`F.mode` returns to `'parked'`) and in `destroy()`.
-- Enforce `isLocked()` *before* `canScrollInside()` / `inside` checks across all user input handlers:
+- Enforce `isLocked()` _before_ `canScrollInside()` / `inside` checks across all user input handlers:
   - **`wheel`:** Update `lastWheelT` and `lastMag` to absorb trackpad inertia tails, then if `isLocked()` call `ev.preventDefault()` (when cancelable) and return.
   - **`keydown`:** For scroll keys (`PageDown`, `PageUp`, `Space`, `ArrowDown`, `ArrowUp`), check `isLocked()` first; if locked, `ev.preventDefault()` and return.
   - **`touchstart` / `touchmove` / `touchend`:** Track `tLocked = isLocked()` on `touchstart`; in `touchmove`, if `tLocked || isLocked()` call `ev.preventDefault()` (when cancelable) and return; in `touchend`, bail on swipe navigation if `tLocked || isLocked()` and reset `tLocked = false`.
   - **`click` (`[data-next]`, `#anchor`):** Ignore clicks to navigate while `isLocked()` is true.
 
 ### 3. Overshoot Land-Only Detection (`src/lib/flight-engine.ts`)
+
 - Update `fly(k: number, { overshoot = false }: { overshoot?: boolean } = {})`:
   - Leave Stage 04 (`next === 'cabin' || prev === 'cabin'`) logic unchanged (deferred to dedicated cabin rework).
   - When `overshoot` is `true` on non-cabin stages:

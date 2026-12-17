@@ -39,7 +39,7 @@ export const session = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
   },
-  (table) => [index('session_user_id_idx').on(table.userId)]
+  (table) => [index('session_user_id_idx').on(table.userId)],
 );
 
 export const account = sqliteTable(
@@ -64,7 +64,7 @@ export const account = sqliteTable(
       .default(currentTimestampMs)
       .$onUpdate(() => new Date()),
   },
-  (table) => [index('account_user_id_idx').on(table.userId)]
+  (table) => [index('account_user_id_idx').on(table.userId)],
 );
 
 export const verification = sqliteTable(
@@ -79,7 +79,7 @@ export const verification = sqliteTable(
       .default(currentTimestampMs)
       .$onUpdate(() => new Date()),
   },
-  (table) => [index('verification_identifier_idx').on(table.identifier)]
+  (table) => [index('verification_identifier_idx').on(table.identifier)],
 );
 
 export const staffInvitation = sqliteTable(
@@ -102,7 +102,7 @@ export const staffInvitation = sqliteTable(
       .default(currentTimestampMs)
       .$onUpdate(() => new Date()),
   },
-  (table) => [index('staff_invitation_email_idx').on(table.email)]
+  (table) => [index('staff_invitation_email_idx').on(table.email)],
 );
 
 export type UserRecord = typeof user.$inferSelect;

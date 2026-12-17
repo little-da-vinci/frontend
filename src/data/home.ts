@@ -100,8 +100,7 @@ export const METHOD_HOME_DATA = {
     },
     {
       word: 'Chủ động',
-      description:
-        'Tự đặt giả thuyết, tự thử nghiệm và phản biện, thay vì chỉ tiếp nhận kiến thức có sẵn.',
+      description: 'Tự đặt giả thuyết, tự thử nghiệm và phản biện, thay vì chỉ tiếp nhận kiến thức có sẵn.',
     },
   ],
   loopCaption:
@@ -168,9 +167,7 @@ export const RUNWAY_PATHS = [
     title: 'Cùng xây dựng giáo dục khám phá',
     description:
       'Trường học, trung tâm, tổ chức hay cá nhân muốn cùng vận hành, phát triển chương trình hoặc tài trợ ý tưởng của các bạn nhỏ.',
-    actions: [
-      { label: 'Trò chuyện hợp tác', href: '/hop-tac#lien-he-hop-tac', variant: 'primary' as const },
-    ],
+    actions: [{ label: 'Trò chuyện hợp tác', href: '/hop-tac#lien-he-hop-tac', variant: 'primary' as const }],
   },
   {
     variant: 'light' as const,

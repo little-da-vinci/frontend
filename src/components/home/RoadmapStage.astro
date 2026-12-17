@@ -15,7 +15,9 @@ import SuitcaseCard from './SuitcaseCard.astro';
     </SectionHead>
 
     <ol class="cases">
-      {TERM_SUMMARIES.map((summary, idx) => <SuitcaseCard summary={summary} index={idx} />)}
+      {TERM_SUMMARIES.map((summary, idx) => (
+        <SuitcaseCard summary={summary} index={idx} />
+      ))}
     </ol>
 
     <div class="belt" aria-hidden="true"></div>

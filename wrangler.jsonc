@@ -2,10 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "little-da-vinci-fe",
   "compatibility_date": "2026-03-01",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "preview_urls": true
+  "compatibility_flags": ["nodejs_compat"],
+  "preview_urls": true,
   // Uncomment when D1 is provisioned and CLOUDFLARE_API_TOKEN has D1 permissions:
   // "d1_databases": [
   //   {

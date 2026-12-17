@@ -37,7 +37,8 @@ export const HOMEPAGE_TESTIMONIAL_DRAFTS: Testimonial[] = [
     meta: 'Lớp Micro:bit',
   },
   {
-    quote: 'Con thích nhất buổi nhắn tin bằng sóng radio. Con với bạn gửi tin cho nhau qua hai bảng mạch, vui lắm!',
+    quote:
+      'Con thích nhất buổi nhắn tin bằng sóng radio. Con với bạn gửi tin cho nhau qua hai bảng mạch, vui lắm!',
     avatar: 'HV',
     author: '[tên bé]',
     meta: '[tuổi] tuổi',
@@ -90,9 +91,4 @@ export const STUDENT_PRODUCTS: StudentProduct[] = [
   },
 ];
 
-export const GALLERY_SLOTS = [
-  'Ảnh lớp học thật',
-  'Ảnh buổi trình diễn',
-  'Ảnh làm việc nhóm',
-  'Ảnh sản phẩm',
-];
+export const GALLERY_SLOTS = ['Ảnh lớp học thật', 'Ảnh buổi trình diễn', 'Ảnh làm việc nhóm', 'Ảnh sản phẩm'];

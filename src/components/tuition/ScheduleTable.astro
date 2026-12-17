@@ -12,15 +12,13 @@ import { SCHEDULE_ROWS } from '../../data/tuition';
       </tr>
     </thead>
     <tbody>
-      {
-        SCHEDULE_ROWS.map((row) => (
-          <tr>
-            <th scope="row">{row.session}</th>
-            <td>{row.saturday}</td>
-            <td>{row.sunday}</td>
-          </tr>
-        ))
-      }
+      {SCHEDULE_ROWS.map((row) => (
+        <tr>
+          <th scope="row">{row.session}</th>
+          <td>{row.saturday}</td>
+          <td>{row.sunday}</td>
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

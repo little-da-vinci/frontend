@@ -17,7 +17,9 @@ import StepsGrid from '../ui/StepsGrid.astro';
         </h2>
         <p class="lead mt-s5">{PROBLEM_DATA.intro}</p>
         <ul class="chips chips--pains" aria-label="Những trăn trở">
-          {PROBLEM_DATA.pains.map((pain) => <li>{pain}</li>)}
+          {PROBLEM_DATA.pains.map((pain) => (
+            <li>{pain}</li>
+          ))}
         </ul>
         <p>{PROBLEM_DATA.closing}</p>
       </div>

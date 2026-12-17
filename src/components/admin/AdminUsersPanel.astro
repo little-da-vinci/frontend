@@ -29,781 +29,778 @@ const nowMs = Date.now();
 const pendingApprovalUsers = users.filter((u) => u.approvalStatus === 'pending' && !u.banned);
 const approvedUsersCount = users.filter((u) => u.approvalStatus === 'approved' && !u.banned).length;
 const activeInvitesCount = invites.filter(
-  (inv) => inv.status === 'pending' && inv.expiresAt.getTime() > nowMs
+  (inv) => inv.status === 'pending' && inv.expiresAt.getTime() > nowMs,
 ).length;
 
 const origin = Astro.url.origin;
 ---
 
 <div id="admin-users-panel" class="space-y-8">
-  {
-    !gate.ok ? (
-      <div class="bg-brand-white border border-brand-line rounded-[24px] p-6 sm:p-8 shadow-md max-w-2xl">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 mb-3">
-          {gate.status === 503 ? 'Cấu hình hệ thống' : 'Yêu cầu quyền Quản trị'}
-        </span>
-        <h2 class="text-2xl font-extrabold text-brand-navy tracking-tight">
-          {gate.code === 'UNAUTHORIZED'
-            ? 'Vui lòng đăng nhập tài khoản Quản trị viên'
-            : gate.status === 503
-              ? 'Chưa sẵn sàng kết nối cơ sở dữ liệu'
-              : 'Không có quyền truy cập trang Nhân sự'}
-        </h2>
-        <p class="text-sm text-brand-muted mt-2 leading-relaxed">{gate.message}</p>
+  {!gate.ok ? (
+    <div class="bg-brand-white border border-brand-line rounded-[24px] p-6 sm:p-8 shadow-md max-w-2xl">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 mb-3">
+        {gate.status === 503 ? 'Cấu hình hệ thống' : 'Yêu cầu quyền Quản trị'}
+      </span>
+      <h2 class="text-2xl font-extrabold text-brand-navy tracking-tight">
+        {gate.code === 'UNAUTHORIZED'
+          ? 'Vui lòng đăng nhập tài khoản Quản trị viên'
+          : gate.status === 503
+            ? 'Chưa sẵn sàng kết nối cơ sở dữ liệu'
+            : 'Không có quyền truy cập trang Nhân sự'}
+      </h2>
+      <p class="text-sm text-brand-muted mt-2 leading-relaxed">{gate.message}</p>
 
-        {gate.status === 503 && (
-          <div class="mt-5 rounded-[16px] bg-brand-violet-50/70 border border-brand-violet-100 p-4 text-xs text-brand-text space-y-2">
-            <p class="font-bold text-brand-navy">Thiết lập nhanh để chạy trang Quản lý nhân sự:</p>
-            <ol class="list-decimal list-inside space-y-1">
-              <li>
-                Cấu hình binding D1 <code class="font-mono font-semibold">DB</code> trong{' '}
-                <code class="font-mono font-semibold">wrangler.jsonc</code> và{' '}
-                <code class="font-mono font-semibold">ADMIN_EMAILS</code> trong biến môi trường.
-              </li>
-              <li>
-                Chạy <code class="font-mono font-semibold">pnpm run db:migrate:local</code> (hoặc{' '}
-                <code class="font-mono font-semibold">pnpm run db:migrate:prod</code>) để áp dụng bảng{' '}
-                <code class="font-mono font-semibold">staff_invitation</code> và các cột phân quyền mới.
-              </li>
-              <li>
-                Đăng nhập tại <a href="/login" class="font-bold text-brand-violet underline">/login</a> bằng email nằm trong{' '}
-                <code class="font-mono font-semibold">ADMIN_EMAILS</code>.
-              </li>
-            </ol>
-          </div>
-        )}
-
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href="/login" class="btn btn--primary btn--sm">
-            Đi tới cổng đăng nhập <span class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
-          </a>
-          <a href="/" class="btn btn--outline btn--sm">
-            Về trang chủ
-          </a>
+      {gate.status === 503 && (
+        <div class="mt-5 rounded-[16px] bg-brand-violet-50/70 border border-brand-violet-100 p-4 text-xs text-brand-text space-y-2">
+          <p class="font-bold text-brand-navy">Thiết lập nhanh để chạy trang Quản lý nhân sự:</p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>
+              Cấu hình binding D1 <code class="font-mono font-semibold">DB</code> trong{' '}
+              <code class="font-mono font-semibold">wrangler.jsonc</code> và{' '}
+              <code class="font-mono font-semibold">ADMIN_EMAILS</code> trong biến môi trường.
+            </li>
+            <li>
+              Chạy <code class="font-mono font-semibold">pnpm run db:migrate:local</code> (hoặc{' '}
+              <code class="font-mono font-semibold">pnpm run db:migrate:prod</code>) để áp dụng bảng{' '}
+              <code class="font-mono font-semibold">staff_invitation</code> và các cột phân quyền mới.
+            </li>
+            <li>
+              Đăng nhập tại{' '}
+              <a href="/login" class="font-bold text-brand-violet underline">
+                /login
+              </a>{' '}
+              bằng email nằm trong <code class="font-mono font-semibold">ADMIN_EMAILS</code>.
+            </li>
+          </ol>
         </div>
-      </div>
-    ) : queryError ? (
-      <div class="bg-red-50 border border-brand-danger/30 rounded-[20px] p-6 text-sm text-brand-danger">
-        <p class="font-bold">Lỗi tải dữ liệu nhân sự</p>
-        <p class="mt-1">{queryError}</p>
-        <p class="mt-2 text-xs">
-          Nếu vừa cập nhật schema, hãy chạy <code class="font-mono font-bold">pnpm run db:migrate:local</code> (dev) hoặc{' '}
-          <code class="font-mono font-bold">pnpm run db:migrate:prod</code> (prod) để đồng bộ bảng D1.
-        </p>
-      </div>
-    ) : (
-      <>
-        <!-- Top Header & KPI Summary -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-bold bg-brand-lime text-brand-navy mb-2">
-              <span class="w-2 h-2 rounded-full bg-brand-violet"></span>
-              Quản trị viên · {currentUserEmail}
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-navy tracking-tight">
-              Quản lý nhân sự &amp; Lời mời giảng viên
-            </h1>
-            <p class="text-sm text-brand-muted mt-1">
-              Thêm email giảng viên để họ đăng nhập trực tiếp bằng Google, hoặc tạo liên kết mời đặt mật khẩu nội bộ (không cần SMTP).
-            </p>
-          </div>
+      )}
 
-          <div class="flex flex-wrap gap-2.5 shrink-0">
-            <a href="/login" class="btn btn--outline btn--sm">
-              Trạng thái phiên
-            </a>
-            <button
-              type="button"
-              hx-get="/partials/admin-users-panel"
-              hx-target="#admin-users-panel"
-              hx-swap="outerHTML"
-              class="btn btn--primary btn--sm cursor-pointer"
-            >
-              Làm mới danh sách
-            </button>
-          </div>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="/login" class="btn btn--primary btn--sm">
+          Đi tới cổng đăng nhập{' '}
+          <span class="arrow text-brand-lime" aria-hidden="true">
+            &rarr;
+          </span>
+        </a>
+        <a href="/" class="btn btn--outline btn--sm">
+          Về trang chủ
+        </a>
+      </div>
+    </div>
+  ) : queryError ? (
+    <div class="bg-red-50 border border-brand-danger/30 rounded-[20px] p-6 text-sm text-brand-danger">
+      <p class="font-bold">Lỗi tải dữ liệu nhân sự</p>
+      <p class="mt-1">{queryError}</p>
+      <p class="mt-2 text-xs">
+        Nếu vừa cập nhật schema, hãy chạy <code class="font-mono font-bold">pnpm run db:migrate:local</code>{' '}
+        (dev) hoặc <code class="font-mono font-bold">pnpm run db:migrate:prod</code> (prod) để đồng bộ bảng
+        D1.
+      </p>
+    </div>
+  ) : (
+    <>
+      <!-- Top Header & KPI Summary -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-pill text-xs font-bold bg-brand-lime text-brand-navy mb-2">
+            <span class="w-2 h-2 rounded-full bg-brand-violet"></span>
+            Quản trị viên · {currentUserEmail}
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-navy tracking-tight">
+            Quản lý nhân sự &amp; Lời mời giảng viên
+          </h1>
+          <p class="text-sm text-brand-muted mt-1">
+            Thêm email giảng viên để họ đăng nhập trực tiếp bằng Google, hoặc tạo liên kết mời đặt mật khẩu
+            nội bộ (không cần SMTP).
+          </p>
         </div>
 
-        <!-- KPI Strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
-            <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Tổng tài khoản</p>
-            <p class="text-2xl font-extrabold text-brand-navy mt-1">{users.length}</p>
-          </div>
-          <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
-            <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Đang hoạt động</p>
-            <p class="text-2xl font-extrabold text-brand-violet mt-1">{approvedUsersCount}</p>
-          </div>
-          <div
-            class:list={[
-              'border rounded-[18px] p-4 shadow-sm',
-              pendingApprovalUsers.length > 0
-                ? 'bg-amber-50 border-amber-300'
-                : 'bg-brand-white border-brand-line',
-            ]}
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <a href="/login" class="btn btn--outline btn--sm">
+            Trạng thái phiên
+          </a>
+          <button
+            type="button"
+            hx-get="/partials/admin-users-panel"
+            hx-target="#admin-users-panel"
+            hx-swap="outerHTML"
+            class="btn btn--primary btn--sm cursor-pointer"
           >
-            <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Chờ phê duyệt</p>
-            <p class="text-2xl font-extrabold text-brand-navy mt-1">{pendingApprovalUsers.length}</p>
-          </div>
-          <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
-            <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Lời mời đang chờ</p>
-            <p class="text-2xl font-extrabold text-brand-navy mt-1">{activeInvitesCount}</p>
-          </div>
+            Làm mới danh sách
+          </button>
         </div>
+      </div>
 
-        <!-- Global Feedback Toast -->
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Tổng tài khoản</p>
+          <p class="text-2xl font-extrabold text-brand-navy mt-1">{users.length}</p>
+        </div>
+        <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Đang hoạt động</p>
+          <p class="text-2xl font-extrabold text-brand-violet mt-1">{approvedUsersCount}</p>
+        </div>
         <div
-          id="admin-toast"
-          role="status"
-          aria-live="polite"
-          class="hidden text-xs sm:text-sm font-semibold p-3.5 rounded-[14px]"
-        ></div>
+          class:list={[
+            'border rounded-[18px] p-4 shadow-sm',
+            pendingApprovalUsers.length > 0
+              ? 'bg-amber-50 border-amber-300'
+              : 'bg-brand-white border-brand-line',
+          ]}
+        >
+          <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Chờ phê duyệt</p>
+          <p class="text-2xl font-extrabold text-brand-navy mt-1">{pendingApprovalUsers.length}</p>
+        </div>
+        <div class="bg-brand-white border border-brand-line rounded-[18px] p-4 shadow-sm">
+          <p class="text-xs font-bold uppercase tracking-[0.06em] text-brand-muted">Lời mời đang chờ</p>
+          <p class="text-2xl font-extrabold text-brand-navy mt-1">{activeInvitesCount}</p>
+        </div>
+      </div>
 
-        <!-- Pending Approval Queue (Highlighted when non-empty) -->
-        {pendingApprovalUsers.length > 0 && (
-          <section class="bg-amber-50/80 border border-amber-300 rounded-[22px] p-5 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-extrabold text-brand-navy">
-                  Hàng chờ phê duyệt ({pendingApprovalUsers.length})
-                </h2>
-                <p class="text-xs text-amber-900 mt-0.5">
-                  Các tài khoản dưới đây đã kích hoạt lời mời và đang chờ Quản trị viên xác nhận trước khi đăng nhập.
-                </p>
-              </div>
-            </div>
+      <!-- Global Feedback Toast -->
+      <div
+        id="admin-toast"
+        role="status"
+        aria-live="polite"
+        class="hidden text-xs sm:text-sm font-semibold p-3.5 rounded-[14px]"
+      ></div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {pendingApprovalUsers.map((pendingUser) => (
-                <div class="bg-white border border-amber-200 rounded-[16px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                  <div class="min-w-0">
-                    <p class="font-bold text-sm text-brand-navy truncate">{pendingUser.name}</p>
-                    <p class="text-xs text-brand-muted truncate">{pendingUser.email}</p>
-                    <span class="inline-flex mt-1.5 px-2 py-0.5 rounded-pill text-[11px] font-bold bg-brand-violet-50 text-brand-violet">
-                      {ROLE_LABELS[pendingUser.role] || pendingUser.role}
-                    </span>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      data-user-action="approve"
-                      data-user-id={pendingUser.id}
-                      class="px-3.5 py-2 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 transition cursor-pointer"
-                    >
-                      Phê duyệt
-                    </button>
-                    <button
-                      type="button"
-                      data-user-action="reject"
-                      data-user-id={pendingUser.id}
-                      class="px-3.5 py-2 rounded-pill text-xs font-bold bg-red-50 text-brand-danger border border-brand-danger/20 hover:bg-red-100 transition cursor-pointer"
-                    >
-                      Từ chối
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <!-- Invite Creation Form + Latest Generated Link -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-5 bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm">
-            <h2 class="text-lg font-extrabold text-brand-navy">Mời giảng viên / Thêm email</h2>
-            <p class="text-xs text-brand-muted mt-1 leading-relaxed">
-              Không cần SMTP: thêm email xong, giảng viên có thể bấm <strong>Đăng nhập với Google</strong> ngay hoặc mở liên kết mời để tự đặt mật khẩu.
-            </p>
-
-            <form id="create-invite-form" class="mt-5 space-y-4" novalidate>
-              <div class="field">
-                <label for="invite-email">Email giảng viên *</label>
-                <input
-                  type="email"
-                  id="invite-email"
-                  name="email"
-                  required
-                  placeholder="mentor@gmail.com"
-                />
-              </div>
-
-              <div class="field">
-                <label for="invite-fullname">Họ và tên (tùy chọn)</label>
-                <input
-                  type="text"
-                  id="invite-fullname"
-                  name="name"
-                  placeholder="Ví dụ: Cô Trần Lan Anh"
-                />
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="field">
-                  <label for="invite-role">Vai trò</label>
-                  <select id="invite-role" name="role">
-                    <option value="teacher" selected>Giảng viên / Mentor</option>
-                    <option value="admin">Quản trị viên</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label for="invite-note">Ghi chú (tùy chọn)</label>
-                  <input
-                    type="text"
-                    id="invite-note"
-                    name="note"
-                    placeholder="VD: Cơ sở Q7"
-                  />
-                </div>
-              </div>
-
-              <label class="flex items-start gap-2.5 p-3 rounded-[12px] bg-brand-violet-50/70 border border-brand-violet-100 cursor-pointer text-xs text-brand-text">
-                <input
-                  type="checkbox"
-                  name="requiresApproval"
-                  class="mt-0.5 w-4 h-4 accent-brand-violet shrink-0"
-                />
-                <span>
-                  <strong class="text-brand-navy block">Chờ Admin duyệt lại sau khi nhận lời mời</strong>
-                  Bỏ chọn để giảng viên có thể đăng nhập ngay bằng email đã mời.
-                </span>
-              </label>
-
-              <button type="submit" id="create-invite-btn" class="btn btn--primary w-full">
-                <span>Tạo lời mời &amp; Lấy liên kết</span>
-                <span class="arrow text-brand-lime" aria-hidden="true">&rarr;</span>
-              </button>
-            </form>
-
-            <!-- Generated Invite Link Box -->
-            <div
-              id="generated-invite-box"
-              class="hidden mt-5 rounded-[16px] bg-brand-navy text-white p-4 space-y-2.5"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-brand-lime uppercase tracking-[0.06em]">
-                  Liên kết mời đã sẵn sàng
-                </span>
-                <button
-                  type="button"
-                  id="copy-generated-link-btn"
-                  class="px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
-                >
-                  Sao chép link
-                </button>
-              </div>
-              <input
-                type="text"
-                id="generated-invite-url"
-                readonly
-                class="w-full text-xs font-mono bg-white/10 border border-white/20 rounded-[10px] px-3 py-2 text-white select-all"
-              />
-              <p class="text-[11px] text-brand-on-dark-muted">
-                Gửi liên kết này qua Zalo/chat để giảng viên đặt mật khẩu, hoặc báo họ đăng nhập thẳng bằng Google.
+      <!-- Pending Approval Queue (Highlighted when non-empty) -->
+      {pendingApprovalUsers.length > 0 && (
+        <section class="bg-amber-50/80 border border-amber-300 rounded-[22px] p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-brand-navy">
+                Hàng chờ phê duyệt ({pendingApprovalUsers.length})
+              </h2>
+              <p class="text-xs text-amber-900 mt-0.5">
+                Các tài khoản dưới đây đã kích hoạt lời mời và đang chờ Quản trị viên xác nhận trước khi đăng
+                nhập.
               </p>
             </div>
           </div>
 
-          <!-- Active & Past Invites Table -->
-          <div class="lg:col-span-7 bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 class="text-lg font-extrabold text-brand-navy">Danh sách lời mời ({invites.length})</h2>
-                <p class="text-xs text-brand-muted mt-0.5">
-                  Hiệu lực mặc định 14 ngày kể từ lúc tạo.
-                </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {pendingApprovalUsers.map((pendingUser) => (
+              <div class="bg-white border border-amber-200 rounded-[16px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-brand-navy truncate">{pendingUser.name}</p>
+                  <p class="text-xs text-brand-muted truncate">{pendingUser.email}</p>
+                  <span class="inline-flex mt-1.5 px-2 py-0.5 rounded-pill text-[11px] font-bold bg-brand-violet-50 text-brand-violet">
+                    {ROLE_LABELS[pendingUser.role] || pendingUser.role}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-user-action="approve"
+                    data-user-id={pendingUser.id}
+                    class="px-3.5 py-2 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 transition cursor-pointer"
+                  >
+                    Phê duyệt
+                  </button>
+                  <button
+                    type="button"
+                    data-user-action="reject"
+                    data-user-id={pendingUser.id}
+                    class="px-3.5 py-2 rounded-pill text-xs font-bold bg-red-50 text-brand-danger border border-brand-danger/20 hover:bg-red-100 transition cursor-pointer"
+                  >
+                    Từ chối
+                  </button>
+                </div>
               </div>
-            </div>
-
-            {invites.length === 0 ? (
-              <div class="rounded-[16px] border border-dashed border-brand-line p-6 text-center text-xs text-brand-muted">
-                Chưa có lời mời nào. Hãy thêm email giảng viên ở biểu mẫu bên cạnh.
-              </div>
-            ) : (
-              <div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-                {invites.map((inv) => {
-                  const isExpired = inv.status === 'pending' && inv.expiresAt.getTime() <= nowMs;
-                  const effectiveStatus = isExpired ? 'expired' : inv.status;
-                  const inviteLink = `${origin}/login?invite=${encodeURIComponent(inv.token)}`;
-
-                  return (
-                    <div class="border border-brand-line rounded-[14px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-brand-violet/40 transition">
-                      <div class="min-w-0 space-y-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                          <span class="font-bold text-sm text-brand-navy truncate">{inv.email}</span>
-                          <span
-                            class:list={[
-                              'inline-flex px-2 py-0.5 rounded-pill text-[11px] font-bold',
-                              effectiveStatus === 'pending'
-                                ? 'bg-brand-lime-50 text-brand-lime-ink border border-brand-lime-border'
-                                : effectiveStatus === 'accepted'
-                                  ? 'bg-brand-violet-50 text-brand-violet'
-                                  : 'bg-gray-100 text-brand-muted',
-                            ]}
-                          >
-                            {INVITE_STATUS_LABELS[effectiveStatus] || effectiveStatus}
-                          </span>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-muted">
-                          {inv.name && <span>{inv.name}</span>}
-                          <span>{ROLE_LABELS[inv.role] || inv.role}</span>
-                          <span>{inv.requiresApproval ? 'Cần duyệt lại' : 'Vào thẳng'}</span>
-                          {inv.note && <span class="italic">· {inv.note}</span>}
-                        </div>
-                      </div>
-
-                      {effectiveStatus === 'pending' && (
-                        <div class="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            data-copy-link={inviteLink}
-                            class="px-3 py-1.5 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 hover:bg-brand-violet hover:text-white transition cursor-pointer"
-                          >
-                            Sao chép link
-                          </button>
-                          <button
-                            type="button"
-                            data-revoke-invite={inv.id}
-                            class="px-3 py-1.5 rounded-pill text-xs font-bold text-brand-danger hover:bg-red-50 border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
-                          >
-                            Thu hồi
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            ))}
           </div>
         </section>
+      )}
 
-        <!-- Staff Users List -->
-        <section class="bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-extrabold text-brand-navy">Danh sách tài khoản nhân sự ({users.length})</h2>
-              <p class="text-xs text-brand-muted mt-0.5">
-                Phân quyền Giảng viên / Quản trị viên, phê duyệt hoặc tạm khóa tài khoản.
-              </p>
+      <!-- Invite Creation Form + Latest Generated Link -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm">
+          <h2 class="text-lg font-extrabold text-brand-navy">Mời giảng viên / Thêm email</h2>
+          <p class="text-xs text-brand-muted mt-1 leading-relaxed">
+            Không cần SMTP: thêm email xong, giảng viên có thể bấm <strong>Đăng nhập với Google</strong> ngay
+            hoặc mở liên kết mời để tự đặt mật khẩu.
+          </p>
+
+          <form id="create-invite-form" class="mt-5 space-y-4" novalidate>
+            <div class="field">
+              <label for="invite-email">Email giảng viên *</label>
+              <input type="email" id="invite-email" name="email" required placeholder="mentor@gmail.com" />
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="field">
+              <label for="invite-fullname">Họ và tên (tùy chọn)</label>
+              <input type="text" id="invite-fullname" name="name" placeholder="Ví dụ: Cô Trần Lan Anh" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="field">
+                <label for="invite-role">Vai trò</label>
+                <select id="invite-role" name="role">
+                  <option value="teacher" selected>
+                    Giảng viên / Mentor
+                  </option>
+                  <option value="admin">Quản trị viên</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="invite-note">Ghi chú (tùy chọn)</label>
+                <input type="text" id="invite-note" name="note" placeholder="VD: Cơ sở Q7" />
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-[12px] bg-brand-violet-50/70 border border-brand-violet-100 cursor-pointer text-xs text-brand-text">
               <input
-                type="search"
-                id="user-search-input"
-                placeholder="Tìm theo tên hoặc email..."
-                class="text-xs sm:text-sm px-3.5 py-2 rounded-[12px] border-[1.5px] border-brand-input-border focus:border-brand-violet outline-none min-w-[220px]"
+                type="checkbox"
+                name="requiresApproval"
+                class="mt-0.5 w-4 h-4 accent-brand-violet shrink-0"
               />
-              <select
-                id="user-status-filter"
-                aria-label="Lọc theo trạng thái"
-                class="text-xs sm:text-sm px-3 py-2 rounded-[12px] border-[1.5px] border-brand-input-border bg-white outline-none"
+              <span>
+                <strong class="text-brand-navy block">Chờ Admin duyệt lại sau khi nhận lời mời</strong>
+                Bỏ chọn để giảng viên có thể đăng nhập ngay bằng email đã mời.
+              </span>
+            </label>
+
+            <button type="submit" id="create-invite-btn" class="btn btn--primary w-full">
+              <span>Tạo lời mời &amp; Lấy liên kết</span>
+              <span class="arrow text-brand-lime" aria-hidden="true">
+                &rarr;
+              </span>
+            </button>
+          </form>
+
+          <!-- Generated Invite Link Box -->
+          <div
+            id="generated-invite-box"
+            class="hidden mt-5 rounded-[16px] bg-brand-navy text-white p-4 space-y-2.5"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-brand-lime uppercase tracking-[0.06em]">
+                Liên kết mời đã sẵn sàng
+              </span>
+              <button
+                type="button"
+                id="copy-generated-link-btn"
+                class="px-3 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
               >
-                <option value="all">Tất cả trạng thái</option>
-                <option value="approved">Đã phê duyệt</option>
-                <option value="pending">Chờ phê duyệt</option>
-                <option value="rejected">Đã từ chối</option>
-                <option value="banned">Đã khóa</option>
-              </select>
+                Sao chép link
+              </button>
+            </div>
+            <input
+              type="text"
+              id="generated-invite-url"
+              readonly
+              class="w-full text-xs font-mono bg-white/10 border border-white/20 rounded-[10px] px-3 py-2 text-white select-all"
+            />
+            <p class="text-[11px] text-brand-on-dark-muted">
+              Gửi liên kết này qua Zalo/chat để giảng viên đặt mật khẩu, hoặc báo họ đăng nhập thẳng bằng
+              Google.
+            </p>
+          </div>
+        </div>
+
+        <!-- Active & Past Invites Table -->
+        <div class="lg:col-span-7 bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-brand-navy">Danh sách lời mời ({invites.length})</h2>
+              <p class="text-xs text-brand-muted mt-0.5">Hiệu lực mặc định 14 ngày kể từ lúc tạo.</p>
             </div>
           </div>
 
-          {users.length === 0 ? (
-            <div class="rounded-[16px] border border-dashed border-brand-line p-8 text-center text-sm text-brand-muted">
-              Chưa có tài khoản nhân sự nào trong cơ sở dữ liệu.
+          {invites.length === 0 ? (
+            <div class="rounded-[16px] border border-dashed border-brand-line p-6 text-center text-xs text-brand-muted">
+              Chưa có lời mời nào. Hãy thêm email giảng viên ở biểu mẫu bên cạnh.
             </div>
           ) : (
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr class="border-b border-brand-line text-[11px] uppercase tracking-[0.06em] text-brand-muted">
-                    <th class="py-3 pr-4 font-bold">Nhân sự</th>
-                    <th class="py-3 px-3 font-bold">Vai trò</th>
-                    <th class="py-3 px-3 font-bold">Trạng thái</th>
-                    <th class="py-3 px-3 font-bold">Ngày tham gia</th>
-                    <th class="py-3 pl-3 text-right font-bold">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody id="users-table-body" class="divide-y divide-brand-line/70">
-                  {users.map((u) => {
-                    const isSelf = u.id === currentUserId;
-                    const statusKey = u.banned ? 'banned' : u.approvalStatus;
-                    const searchText = `${u.name} ${u.email}`.toLowerCase();
+            <div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+              {invites.map((inv) => {
+                const isExpired = inv.status === 'pending' && inv.expiresAt.getTime() <= nowMs;
+                const effectiveStatus = isExpired ? 'expired' : inv.status;
+                const inviteLink = `${origin}/login?invite=${encodeURIComponent(inv.token)}`;
 
-                    return (
-                      <tr
-                        data-user-row
-                        data-search={searchText}
-                        data-status={statusKey}
-                        class="hover:bg-brand-violet-50/40 transition"
-                      >
-                        <td class="py-3.5 pr-4">
-                          <div class="flex items-center gap-3 min-w-[200px]">
-                            <div class="w-9 h-9 rounded-full bg-brand-violet text-brand-lime font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden">
-                              {u.image ? (
-                                <img src={u.image} alt={u.name} class="w-full h-full object-cover" />
-                              ) : (
-                                (u.name || u.email).charAt(0).toUpperCase()
-                              )}
-                            </div>
-                            <div class="min-w-0">
-                              <div class="flex items-center gap-1.5">
-                                <span class="font-bold text-brand-navy truncate">{u.name}</span>
-                                {isSelf && (
-                                  <span class="px-1.5 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-brand-lime text-brand-navy">
-                                    Bạn
-                                  </span>
-                                )}
-                              </div>
-                              <p class="text-xs text-brand-muted truncate">{u.email}</p>
-                            </div>
-                          </div>
-                        </td>
+                return (
+                  <div class="border border-brand-line rounded-[14px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-brand-violet/40 transition">
+                    <div class="min-w-0 space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-sm text-brand-navy truncate">{inv.email}</span>
+                        <span
+                          class:list={[
+                            'inline-flex px-2 py-0.5 rounded-pill text-[11px] font-bold',
+                            effectiveStatus === 'pending'
+                              ? 'bg-brand-lime-50 text-brand-lime-ink border border-brand-lime-border'
+                              : effectiveStatus === 'accepted'
+                                ? 'bg-brand-violet-50 text-brand-violet'
+                                : 'bg-gray-100 text-brand-muted',
+                          ]}
+                        >
+                          {INVITE_STATUS_LABELS[effectiveStatus] || effectiveStatus}
+                        </span>
+                      </div>
 
-                        <td class="py-3.5 px-3 whitespace-nowrap">
-                          {isSelf ? (
-                            <span class="inline-flex px-2.5 py-1 rounded-pill text-xs font-bold bg-brand-navy text-brand-lime">
-                              {ROLE_LABELS[u.role] || u.role}
-                            </span>
-                          ) : (
-                            <select
-                              aria-label={`Vai trò của ${u.name}`}
-                              data-role-select={u.id}
-                              class="text-xs font-bold px-2.5 py-1.5 rounded-[10px] border border-brand-input-border bg-white text-brand-navy cursor-pointer"
-                            >
-                              <option value="teacher" selected={u.role === 'teacher'}>
-                                Giảng viên / Mentor
-                              </option>
-                              <option value="admin" selected={u.role === 'admin'}>
-                                Quản trị viên
-                              </option>
-                            </select>
-                          )}
-                        </td>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-muted">
+                        {inv.name && <span>{inv.name}</span>}
+                        <span>{ROLE_LABELS[inv.role] || inv.role}</span>
+                        <span>{inv.requiresApproval ? 'Cần duyệt lại' : 'Vào thẳng'}</span>
+                        {inv.note && <span class="italic">· {inv.note}</span>}
+                      </div>
+                    </div>
 
-                        <td class="py-3.5 px-3 whitespace-nowrap">
-                          {u.banned ? (
-                            <span class="inline-flex px-2.5 py-1 rounded-pill text-xs font-bold bg-red-100 text-brand-danger">
-                              Đã khóa
-                            </span>
-                          ) : (
-                            <span
-                              class:list={[
-                                'inline-flex px-2.5 py-1 rounded-pill text-xs font-bold',
-                                u.approvalStatus === 'approved'
-                                  ? 'bg-brand-lime-50 text-brand-lime-ink border border-brand-lime-border'
-                                  : u.approvalStatus === 'pending'
-                                    ? 'bg-amber-100 text-amber-900'
-                                    : 'bg-red-50 text-brand-danger',
-                              ]}
-                            >
-                              {APPROVAL_LABELS[u.approvalStatus] || u.approvalStatus}
-                            </span>
-                          )}
-                        </td>
-
-                        <td class="py-3.5 px-3 whitespace-nowrap text-xs text-brand-muted">
-                          {new Date(u.createdAt).toLocaleDateString('vi-VN')}
-                        </td>
-
-                        <td class="py-3.5 pl-3 text-right whitespace-nowrap">
-                          {isSelf ? (
-                            <span class="text-xs text-brand-muted italic">Tài khoản hiện tại</span>
-                          ) : (
-                            <div class="inline-flex items-center justify-end gap-1.5">
-                              {u.approvalStatus !== 'approved' && !u.banned && (
-                                <button
-                                  type="button"
-                                  data-user-action="approve"
-                                  data-user-id={u.id}
-                                  class="px-2.5 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
-                                >
-                                  Duyệt
-                                </button>
-                              )}
-
-                              {u.banned ? (
-                                <button
-                                  type="button"
-                                  data-user-action="unban"
-                                  data-user-id={u.id}
-                                  class="px-2.5 py-1 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet hover:bg-brand-violet hover:text-white transition cursor-pointer"
-                                >
-                                  Mở khóa
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  data-user-action="ban"
-                                  data-user-id={u.id}
-                                  class="px-2.5 py-1 rounded-pill text-xs font-bold text-amber-800 hover:bg-amber-50 border border-transparent hover:border-amber-200 transition cursor-pointer"
-                                >
-                                  Khóa
-                                </button>
-                              )}
-
-                              <button
-                                type="button"
-                                data-delete-user={u.id}
-                                data-user-email={u.email}
-                                class="px-2.5 py-1 rounded-pill text-xs font-bold text-brand-danger hover:bg-red-50 border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
-                              >
-                                Xóa
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    {effectiveStatus === 'pending' && (
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          data-copy-link={inviteLink}
+                          class="px-3 py-1.5 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet border border-brand-violet-100 hover:bg-brand-violet hover:text-white transition cursor-pointer"
+                        >
+                          Sao chép link
+                        </button>
+                        <button
+                          type="button"
+                          data-revoke-invite={inv.id}
+                          class="px-3 py-1.5 rounded-pill text-xs font-bold text-brand-danger hover:bg-red-50 border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
+                        >
+                          Thu hồi
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
-        </section>
+        </div>
+      </section>
 
-        <script is:inline>
-          (() => {
-            const panel = document.getElementById('admin-users-panel');
-            if (!panel) return;
+      <!-- Staff Users List -->
+      <section class="bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-brand-navy">
+              Danh sách tài khoản nhân sự ({users.length})
+            </h2>
+            <p class="text-xs text-brand-muted mt-0.5">
+              Phân quyền Giảng viên / Quản trị viên, phê duyệt hoặc tạm khóa tài khoản.
+            </p>
+          </div>
 
-            const toast = panel.querySelector('#admin-toast');
-            const showToast = (text, isError = false) => {
-              if (!toast) return;
-              toast.className = isError
-                ? 'text-xs sm:text-sm font-semibold p-3.5 rounded-[14px] bg-red-50 border border-brand-danger/30 text-brand-danger block'
-                : 'text-xs sm:text-sm font-semibold p-3.5 rounded-[14px] bg-brand-lime-50 border border-brand-lime-border text-brand-lime-ink block';
-              toast.textContent = text;
-            };
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              id="user-search-input"
+              placeholder="Tìm theo tên hoặc email..."
+              class="text-xs sm:text-sm px-3.5 py-2 rounded-[12px] border-[1.5px] border-brand-input-border focus:border-brand-violet outline-none min-w-[220px]"
+            />
+            <select
+              id="user-status-filter"
+              aria-label="Lọc theo trạng thái"
+              class="text-xs sm:text-sm px-3 py-2 rounded-[12px] border-[1.5px] border-brand-input-border bg-white outline-none"
+            >
+              <option value="all">Tất cả trạng thái</option>
+              <option value="approved">Đã phê duyệt</option>
+              <option value="pending">Chờ phê duyệt</option>
+              <option value="rejected">Đã từ chối</option>
+              <option value="banned">Đã khóa</option>
+            </select>
+          </div>
+        </div>
 
-            const refreshPanel = () => {
-              if (window.htmx) {
-                window.htmx.ajax('GET', '/partials/admin-users-panel', {
-                  target: '#admin-users-panel',
-                  swap: 'outerHTML',
-                });
-              } else {
-                window.location.reload();
+        {users.length === 0 ? (
+          <div class="rounded-[16px] border border-dashed border-brand-line p-8 text-center text-sm text-brand-muted">
+            Chưa có tài khoản nhân sự nào trong cơ sở dữ liệu.
+          </div>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-brand-line text-[11px] uppercase tracking-[0.06em] text-brand-muted">
+                  <th class="py-3 pr-4 font-bold">Nhân sự</th>
+                  <th class="py-3 px-3 font-bold">Vai trò</th>
+                  <th class="py-3 px-3 font-bold">Trạng thái</th>
+                  <th class="py-3 px-3 font-bold">Ngày tham gia</th>
+                  <th class="py-3 pl-3 text-right font-bold">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body" class="divide-y divide-brand-line/70">
+                {users.map((u) => {
+                  const isSelf = u.id === currentUserId;
+                  const statusKey = u.banned ? 'banned' : u.approvalStatus;
+                  const searchText = `${u.name} ${u.email}`.toLowerCase();
+
+                  return (
+                    <tr
+                      data-user-row
+                      data-search={searchText}
+                      data-status={statusKey}
+                      class="hover:bg-brand-violet-50/40 transition"
+                    >
+                      <td class="py-3.5 pr-4">
+                        <div class="flex items-center gap-3 min-w-[200px]">
+                          <div class="w-9 h-9 rounded-full bg-brand-violet text-brand-lime font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                            {u.image ? (
+                              <img src={u.image} alt={u.name} class="w-full h-full object-cover" />
+                            ) : (
+                              (u.name || u.email).charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                              <span class="font-bold text-brand-navy truncate">{u.name}</span>
+                              {isSelf && (
+                                <span class="px-1.5 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-brand-lime text-brand-navy">
+                                  Bạn
+                                </span>
+                              )}
+                            </div>
+                            <p class="text-xs text-brand-muted truncate">{u.email}</p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td class="py-3.5 px-3 whitespace-nowrap">
+                        {isSelf ? (
+                          <span class="inline-flex px-2.5 py-1 rounded-pill text-xs font-bold bg-brand-navy text-brand-lime">
+                            {ROLE_LABELS[u.role] || u.role}
+                          </span>
+                        ) : (
+                          <select
+                            aria-label={`Vai trò của ${u.name}`}
+                            data-role-select={u.id}
+                            class="text-xs font-bold px-2.5 py-1.5 rounded-[10px] border border-brand-input-border bg-white text-brand-navy cursor-pointer"
+                          >
+                            <option value="teacher" selected={u.role === 'teacher'}>
+                              Giảng viên / Mentor
+                            </option>
+                            <option value="admin" selected={u.role === 'admin'}>
+                              Quản trị viên
+                            </option>
+                          </select>
+                        )}
+                      </td>
+
+                      <td class="py-3.5 px-3 whitespace-nowrap">
+                        {u.banned ? (
+                          <span class="inline-flex px-2.5 py-1 rounded-pill text-xs font-bold bg-red-100 text-brand-danger">
+                            Đã khóa
+                          </span>
+                        ) : (
+                          <span
+                            class:list={[
+                              'inline-flex px-2.5 py-1 rounded-pill text-xs font-bold',
+                              u.approvalStatus === 'approved'
+                                ? 'bg-brand-lime-50 text-brand-lime-ink border border-brand-lime-border'
+                                : u.approvalStatus === 'pending'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : 'bg-red-50 text-brand-danger',
+                            ]}
+                          >
+                            {APPROVAL_LABELS[u.approvalStatus] || u.approvalStatus}
+                          </span>
+                        )}
+                      </td>
+
+                      <td class="py-3.5 px-3 whitespace-nowrap text-xs text-brand-muted">
+                        {new Date(u.createdAt).toLocaleDateString('vi-VN')}
+                      </td>
+
+                      <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+                        {isSelf ? (
+                          <span class="text-xs text-brand-muted italic">Tài khoản hiện tại</span>
+                        ) : (
+                          <div class="inline-flex items-center justify-end gap-1.5">
+                            {u.approvalStatus !== 'approved' && !u.banned && (
+                              <button
+                                type="button"
+                                data-user-action="approve"
+                                data-user-id={u.id}
+                                class="px-2.5 py-1 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 cursor-pointer"
+                              >
+                                Duyệt
+                              </button>
+                            )}
+
+                            {u.banned ? (
+                              <button
+                                type="button"
+                                data-user-action="unban"
+                                data-user-id={u.id}
+                                class="px-2.5 py-1 rounded-pill text-xs font-bold bg-brand-violet-50 text-brand-violet hover:bg-brand-violet hover:text-white transition cursor-pointer"
+                              >
+                                Mở khóa
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                data-user-action="ban"
+                                data-user-id={u.id}
+                                class="px-2.5 py-1 rounded-pill text-xs font-bold text-amber-800 hover:bg-amber-50 border border-transparent hover:border-amber-200 transition cursor-pointer"
+                              >
+                                Khóa
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              data-delete-user={u.id}
+                              data-user-email={u.email}
+                              class="px-2.5 py-1 rounded-pill text-xs font-bold text-brand-danger hover:bg-red-50 border border-transparent hover:border-brand-danger/20 transition cursor-pointer"
+                            >
+                              Xóa
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <script is:inline>
+        (() => {
+          const panel = document.getElementById('admin-users-panel');
+          if (!panel) return;
+
+          const toast = panel.querySelector('#admin-toast');
+          const showToast = (text, isError = false) => {
+            if (!toast) return;
+            toast.className = isError
+              ? 'text-xs sm:text-sm font-semibold p-3.5 rounded-[14px] bg-red-50 border border-brand-danger/30 text-brand-danger block'
+              : 'text-xs sm:text-sm font-semibold p-3.5 rounded-[14px] bg-brand-lime-50 border border-brand-lime-border text-brand-lime-ink block';
+            toast.textContent = text;
+          };
+
+          const refreshPanel = () => {
+            if (window.htmx) {
+              window.htmx.ajax('GET', '/partials/admin-users-panel', {
+                target: '#admin-users-panel',
+                swap: 'outerHTML',
+              });
+            } else {
+              window.location.reload();
+            }
+          };
+
+          const copyText = async (value, btn) => {
+            try {
+              await navigator.clipboard.writeText(value);
+              if (btn) {
+                const orig = btn.textContent;
+                btn.textContent = 'Đã sao chép!';
+                setTimeout(() => {
+                  btn.textContent = orig;
+                }, 1800);
               }
-            };
+              showToast('Đã sao chép liên kết mời vào clipboard.');
+            } catch {
+              showToast('Không thể tự động sao chép, hãy copy thủ công từ ô liên kết.', true);
+            }
+          };
 
-            const copyText = async (value, btn) => {
+          // Create invite form
+          const inviteForm = panel.querySelector('#create-invite-form');
+          const generatedBox = panel.querySelector('#generated-invite-box');
+          const generatedUrlInput = panel.querySelector('#generated-invite-url');
+          const copyGeneratedBtn = panel.querySelector('#copy-generated-link-btn');
+
+          if (copyGeneratedBtn && generatedUrlInput) {
+            copyGeneratedBtn.addEventListener('click', () => {
+              copyText(generatedUrlInput.value, copyGeneratedBtn);
+            });
+          }
+
+          if (inviteForm) {
+            inviteForm.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              if (!inviteForm.checkValidity()) {
+                inviteForm.reportValidity();
+                return;
+              }
+
+              const btn = panel.querySelector('#create-invite-btn');
+              if (btn) btn.disabled = true;
+
+              const formData = new FormData(inviteForm);
+              const payload = {
+                email: String(formData.get('email') || '').trim(),
+                name: String(formData.get('name') || '').trim(),
+                role: String(formData.get('role') || 'teacher'),
+                note: String(formData.get('note') || '').trim(),
+                requiresApproval: formData.get('requiresApproval') === 'on',
+              };
+
               try {
-                await navigator.clipboard.writeText(value);
-                if (btn) {
-                  const orig = btn.textContent;
-                  btn.textContent = 'Đã sao chép!';
-                  setTimeout(() => {
-                    btn.textContent = orig;
-                  }, 1800);
+                const res = await fetch('/api/admin/invites', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  if (generatedBox && generatedUrlInput && data.inviteUrl) {
+                    generatedUrlInput.value = data.inviteUrl;
+                    generatedBox.classList.remove('hidden');
+                  }
+                  showToast(`Đã tạo lời mời cho ${payload.email}.`);
+                  inviteForm.reset();
+                  // Refresh invites list after short delay so generated URL box stays visible or keep in toast
+                  if (window.htmx) {
+                    // Store generated URL in sessionStorage briefly across HTMX swap
+                    if (data.inviteUrl) {
+                      sessionStorage.setItem('ldv_last_invite_url', data.inviteUrl);
+                    }
+                    refreshPanel();
+                  }
+                } else {
+                  showToast(data.error || 'Không thể tạo lời mời.', true);
                 }
-                showToast('Đã sao chép liên kết mời vào clipboard.');
-              } catch {
-                showToast('Không thể tự động sao chép, hãy copy thủ công từ ô liên kết.', true);
+              } catch (err) {
+                showToast(err?.message || 'Lỗi kết nối mạng.', true);
+              } finally {
+                if (btn) btn.disabled = false;
               }
-            };
-
-            // Create invite form
-            const inviteForm = panel.querySelector('#create-invite-form');
-            const generatedBox = panel.querySelector('#generated-invite-box');
-            const generatedUrlInput = panel.querySelector('#generated-invite-url');
-            const copyGeneratedBtn = panel.querySelector('#copy-generated-link-btn');
-
-            if (copyGeneratedBtn && generatedUrlInput) {
-              copyGeneratedBtn.addEventListener('click', () => {
-                copyText(generatedUrlInput.value, copyGeneratedBtn);
-              });
-            }
-
-            if (inviteForm) {
-              inviteForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                if (!inviteForm.checkValidity()) {
-                  inviteForm.reportValidity();
-                  return;
-                }
-
-                const btn = panel.querySelector('#create-invite-btn');
-                if (btn) btn.disabled = true;
-
-                const formData = new FormData(inviteForm);
-                const payload = {
-                  email: String(formData.get('email') || '').trim(),
-                  name: String(formData.get('name') || '').trim(),
-                  role: String(formData.get('role') || 'teacher'),
-                  note: String(formData.get('note') || '').trim(),
-                  requiresApproval: formData.get('requiresApproval') === 'on',
-                };
-
-                try {
-                  const res = await fetch('/api/admin/invites', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                  });
-                  const data = await res.json().catch(() => ({}));
-                  if (res.ok) {
-                    if (generatedBox && generatedUrlInput && data.inviteUrl) {
-                      generatedUrlInput.value = data.inviteUrl;
-                      generatedBox.classList.remove('hidden');
-                    }
-                    showToast(`Đã tạo lời mời cho ${payload.email}.`);
-                    inviteForm.reset();
-                    // Refresh invites list after short delay so generated URL box stays visible or keep in toast
-                    if (window.htmx) {
-                      // Store generated URL in sessionStorage briefly across HTMX swap
-                      if (data.inviteUrl) {
-                        sessionStorage.setItem('ldv_last_invite_url', data.inviteUrl);
-                      }
-                      refreshPanel();
-                    }
-                  } else {
-                    showToast(data.error || 'Không thể tạo lời mời.', true);
-                  }
-                } catch (err) {
-                  showToast(err?.message || 'Lỗi kết nối mạng.', true);
-                } finally {
-                  if (btn) btn.disabled = false;
-                }
-              });
-            }
-
-            // Restore last generated invite URL across HTMX refresh
-            const lastUrl = sessionStorage.getItem('ldv_last_invite_url');
-            if (lastUrl && generatedBox && generatedUrlInput) {
-              generatedUrlInput.value = lastUrl;
-              generatedBox.classList.remove('hidden');
-              sessionStorage.removeItem('ldv_last_invite_url');
-            }
-
-            // Copy link buttons on invite rows
-            panel.querySelectorAll('[data-copy-link]').forEach((btn) => {
-              btn.addEventListener('click', () => {
-                const url = btn.getAttribute('data-copy-link') || '';
-                if (url) copyText(url, btn);
-              });
             });
+          }
 
-            // Revoke invite buttons
-            panel.querySelectorAll('[data-revoke-invite]').forEach((btn) => {
-              btn.addEventListener('click', async () => {
-                const id = btn.getAttribute('data-revoke-invite');
-                if (!id) return;
-                btn.disabled = true;
-                try {
-                  const res = await fetch(`/api/admin/invites/${encodeURIComponent(id)}`, {
-                    method: 'DELETE',
-                  });
-                  const data = await res.json().catch(() => ({}));
-                  if (res.ok) {
-                    refreshPanel();
-                  } else {
-                    showToast(data.error || 'Không thể thu hồi lời mời.', true);
-                  }
-                } finally {
-                  btn.disabled = false;
-                }
-              });
+          // Restore last generated invite URL across HTMX refresh
+          const lastUrl = sessionStorage.getItem('ldv_last_invite_url');
+          if (lastUrl && generatedBox && generatedUrlInput) {
+            generatedUrlInput.value = lastUrl;
+            generatedBox.classList.remove('hidden');
+            sessionStorage.removeItem('ldv_last_invite_url');
+          }
+
+          // Copy link buttons on invite rows
+          panel.querySelectorAll('[data-copy-link]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const url = btn.getAttribute('data-copy-link') || '';
+              if (url) copyText(url, btn);
             });
+          });
 
-            // User status actions (approve, reject, ban, unban)
-            panel.querySelectorAll('[data-user-action]').forEach((btn) => {
-              btn.addEventListener('click', async () => {
-                const userId = btn.getAttribute('data-user-id');
-                const action = btn.getAttribute('data-user-action');
-                if (!userId || !action) return;
-                btn.disabled = true;
-                try {
-                  const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action }),
-                  });
-                  const data = await res.json().catch(() => ({}));
-                  if (res.ok) {
-                    refreshPanel();
-                  } else {
-                    showToast(data.error || 'Không thể cập nhật trạng thái tài khoản.', true);
-                  }
-                } finally {
-                  btn.disabled = false;
+          // Revoke invite buttons
+          panel.querySelectorAll('[data-revoke-invite]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-revoke-invite');
+              if (!id) return;
+              btn.disabled = true;
+              try {
+                const res = await fetch(`/api/admin/invites/${encodeURIComponent(id)}`, {
+                  method: 'DELETE',
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  refreshPanel();
+                } else {
+                  showToast(data.error || 'Không thể thu hồi lời mời.', true);
                 }
-              });
+              } finally {
+                btn.disabled = false;
+              }
             });
+          });
 
-            // Role selector
-            panel.querySelectorAll('[data-role-select]').forEach((sel) => {
-              sel.addEventListener('change', async () => {
-                const userId = sel.getAttribute('data-role-select');
-                if (!userId) return;
-                sel.disabled = true;
-                try {
-                  const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'set_role', role: sel.value }),
-                  });
-                  const data = await res.json().catch(() => ({}));
-                  if (res.ok) {
-                    showToast('Đã cập nhật vai trò nhân sự.');
-                  } else {
-                    showToast(data.error || 'Không thể đổi vai trò.', true);
-                    refreshPanel();
-                  }
-                } finally {
-                  sel.disabled = false;
+          // User status actions (approve, reject, ban, unban)
+          panel.querySelectorAll('[data-user-action]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const userId = btn.getAttribute('data-user-id');
+              const action = btn.getAttribute('data-user-action');
+              if (!userId || !action) return;
+              btn.disabled = true;
+              try {
+                const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  refreshPanel();
+                } else {
+                  showToast(data.error || 'Không thể cập nhật trạng thái tài khoản.', true);
                 }
-              });
+              } finally {
+                btn.disabled = false;
+              }
             });
+          });
 
-            // Delete user
-            panel.querySelectorAll('[data-delete-user]').forEach((btn) => {
-              btn.addEventListener('click', async () => {
-                const userId = btn.getAttribute('data-delete-user');
-                const email = btn.getAttribute('data-user-email') || '';
-                if (!userId) return;
-                if (!window.confirm(`Xóa vĩnh viễn tài khoản ${email}?`)) return;
-                btn.disabled = true;
-                try {
-                  const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
-                    method: 'DELETE',
-                  });
-                  const data = await res.json().catch(() => ({}));
-                  if (res.ok) {
-                    refreshPanel();
-                  } else {
-                    showToast(data.error || 'Không thể xóa tài khoản.', true);
-                  }
-                } finally {
-                  btn.disabled = false;
+          // Role selector
+          panel.querySelectorAll('[data-role-select]').forEach((sel) => {
+            sel.addEventListener('change', async () => {
+              const userId = sel.getAttribute('data-role-select');
+              if (!userId) return;
+              sel.disabled = true;
+              try {
+                const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'set_role', role: sel.value }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  showToast('Đã cập nhật vai trò nhân sự.');
+                } else {
+                  showToast(data.error || 'Không thể đổi vai trò.', true);
+                  refreshPanel();
                 }
-              });
+              } finally {
+                sel.disabled = false;
+              }
             });
+          });
 
-            // Client-side search & status filter
-            const searchInput = panel.querySelector('#user-search-input');
-            const statusFilter = panel.querySelector('#user-status-filter');
-            const rows = Array.from(panel.querySelectorAll('[data-user-row]'));
+          // Delete user
+          panel.querySelectorAll('[data-delete-user]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const userId = btn.getAttribute('data-delete-user');
+              const email = btn.getAttribute('data-user-email') || '';
+              if (!userId) return;
+              if (!window.confirm(`Xóa vĩnh viễn tài khoản ${email}?`)) return;
+              btn.disabled = true;
+              try {
+                const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+                  method: 'DELETE',
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  refreshPanel();
+                } else {
+                  showToast(data.error || 'Không thể xóa tài khoản.', true);
+                }
+              } finally {
+                btn.disabled = false;
+              }
+            });
+          });
 
-            const applyFilter = () => {
-              const q = (searchInput?.value || '').trim().toLowerCase();
-              const status = statusFilter?.value || 'all';
-              rows.forEach((row) => {
-                const text = row.getAttribute('data-search') || '';
-                const rowStatus = row.getAttribute('data-status') || '';
-                const matchesSearch = !q || text.includes(q);
-                const matchesStatus = status === 'all' || rowStatus === status;
-                row.classList.toggle('hidden', !(matchesSearch && matchesStatus));
-              });
-            };
+          // Client-side search & status filter
+          const searchInput = panel.querySelector('#user-search-input');
+          const statusFilter = panel.querySelector('#user-status-filter');
+          const rows = Array.from(panel.querySelectorAll('[data-user-row]'));
 
-            searchInput?.addEventListener('input', applyFilter);
-            statusFilter?.addEventListener('change', applyFilter);
-          })();
-        </script>
-      </>
-    )
-  }
+          const applyFilter = () => {
+            const q = (searchInput?.value || '').trim().toLowerCase();
+            const status = statusFilter?.value || 'all';
+            rows.forEach((row) => {
+              const text = row.getAttribute('data-search') || '';
+              const rowStatus = row.getAttribute('data-status') || '';
+              const matchesSearch = !q || text.includes(q);
+              const matchesStatus = status === 'all' || rowStatus === status;
+              row.classList.toggle('hidden', !(matchesSearch && matchesStatus));
+            });
+          };
+
+          searchInput?.addEventListener('input', applyFilter);
+          statusFilter?.addEventListener('change', applyFilter);
+        })();
+      </script>
+    </>
+  )}
 </div>

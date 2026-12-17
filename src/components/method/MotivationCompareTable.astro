@@ -12,15 +12,13 @@ import { COMPARE_ROWS } from '../../data/method';
       </tr>
     </thead>
     <tbody>
-      {
-        COMPARE_ROWS.map((row) => (
-          <tr>
-            <th scope="row">{row.criterion}</th>
-            <td data-label="Động cơ điểm số">{row.scoreDriven}</td>
-            <td data-label="Little Da Vinci">{row.passionDriven}</td>
-          </tr>
-        ))
-      }
+      {COMPARE_ROWS.map((row) => (
+        <tr>
+          <th scope="row">{row.criterion}</th>
+          <td data-label="Động cơ điểm số">{row.scoreDriven}</td>
+          <td data-label="Little Da Vinci">{row.passionDriven}</td>
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

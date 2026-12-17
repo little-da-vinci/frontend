@@ -142,12 +142,12 @@
   }
 
   .nav a:hover,
-  .nav a[aria-current="page"] {
+  .nav a[aria-current='page'] {
     color: var(--violet);
   }
 
-  .nav a[aria-current="page"]::after {
-    content: "";
+  .nav a[aria-current='page']::after {
+    content: '';
     position: absolute;
     left: 0;
     right: 0;
@@ -176,8 +176,8 @@
     height: 20px;
   }
 
-  .menu-btn[aria-expanded="true"] .i-open,
-  .menu-btn[aria-expanded="false"] .i-close {
+  .menu-btn[aria-expanded='true'] .i-open,
+  .menu-btn[aria-expanded='false'] .i-close {
     display: none;
   }
 
@@ -225,14 +225,16 @@
       border-bottom: 0;
     }
 
-    .nav a[aria-current="page"]::after {
+    .nav a[aria-current='page']::after {
       display: none;
     }
   }
 
   @media (max-width: 767px) {
     .site-header {
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s;
     }
 
     .site-header.is-hidden {
@@ -278,7 +280,7 @@
   }
 
   .eyebrow::before {
-    content: "";
+    content: '';
     display: inline-block;
     vertical-align: middle;
     width: 20px;
@@ -344,7 +346,11 @@
     text-decoration: none;
     cursor: pointer;
     border: 2px solid transparent;
-    transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background 0.15s,
+      border-color 0.15s;
   }
 
   .btn:hover {
@@ -676,7 +682,7 @@
   }
 
   .crumbs li + li::before {
-    content: "›";
+    content: '›';
     margin-right: var(--s2);
     color: var(--muted);
   }
@@ -715,7 +721,7 @@
   }
 
   .facts li::before {
-    content: "";
+    content: '';
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -738,7 +744,7 @@
   }
 
   .pains li::before {
-    content: "";
+    content: '';
     position: absolute;
     left: 4px;
     top: 0.7em;
@@ -781,7 +787,7 @@
   }
 
   .cycle li:not(:last-child)::after {
-    content: "→";
+    content: '→';
     position: absolute;
     top: 50%;
     right: calc(var(--s6) / -2);
@@ -816,7 +822,7 @@
     }
 
     .cycle li:not(:last-child)::after {
-      content: "↓";
+      content: '↓';
       top: auto;
       right: 50%;
       bottom: calc(var(--s6) / -2);
@@ -960,14 +966,16 @@
   }
 
   .outcomes li::before {
-    content: "";
+    content: '';
     position: absolute;
     left: 0;
     top: 5px;
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.5 7.2 6 9.5l4.5-5' fill='none' stroke='%2317112D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+    background: var(--lime)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.5 7.2 6 9.5l4.5-5' fill='none' stroke='%2317112D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 14px no-repeat;
   }
 
   .questions {
@@ -1122,7 +1130,7 @@
   }
 
   .term::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0 0 auto 0;
     height: 4px;
@@ -1239,7 +1247,7 @@
     min-height: 40px;
   }
 
-  .filters button[aria-pressed="true"] {
+  .filters button[aria-pressed='true'] {
     background: var(--navy);
     color: var(--white);
     border-color: var(--navy);
@@ -1255,7 +1263,10 @@
     box-shadow: var(--shadow-sm);
     text-decoration: none;
     color: var(--text);
-    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      border-color 0.15s;
   }
 
   .course:hover {
@@ -1733,7 +1744,7 @@
   }
 
   .media-slot::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 14px;
     border: 1px dashed rgba(255, 255, 255, 0.22);
@@ -1871,7 +1882,7 @@
   }
 
   .faq summary::after {
-    content: "+";
+    content: '+';
     flex: none;
     width: 28px;
     height: 28px;
@@ -1969,7 +1980,7 @@
     border-color: var(--violet);
   }
 
-  .field [aria-invalid="true"] {
+  .field [aria-invalid='true'] {
     border-color: var(--danger);
   }
 

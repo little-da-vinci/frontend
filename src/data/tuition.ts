@@ -20,11 +20,7 @@ export const PRICING_TIERS: PricingTier[] = [
     title: 'Buổi học thử',
     amount: 'Miễn phí',
     unit: '1 buổi · 90 phút',
-    outcomes: [
-      'Con làm một sản phẩm nhỏ',
-      'Mentor đánh giá đầu vào',
-      'Tư vấn lộ trình cho phụ huynh',
-    ],
+    outcomes: ['Con làm một sản phẩm nhỏ', 'Mentor đánh giá đầu vào', 'Tư vấn lộ trình cho phụ huynh'],
     ctaLabel: 'Đăng ký học thử',
     ctaHref: '/dang-ky',
     ctaVariant: 'outline',
@@ -48,11 +44,7 @@ export const PRICING_TIERS: PricingTier[] = [
     title: 'Theo từng khóa',
     amount: '[x.xxx.000đ]',
     unit: '1 khóa · 8 buổi × 90 phút',
-    outcomes: [
-      'Chọn chủ đề con thích nhất',
-      '1 sản phẩm cuối khóa',
-      'Thiết bị và học liệu tại lớp',
-    ],
+    outcomes: ['Chọn chủ đề con thích nhất', '1 sản phẩm cuối khóa', 'Thiết bị và học liệu tại lớp'],
     ctaLabel: 'Xem 12 khóa học',
     ctaHref: '/khoa-hoc',
     ctaVariant: 'outline',
@@ -82,7 +74,8 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     question: 'Con có bài tập về nhà không?',
-    answer: 'Có thử thách nhỏ, tự nguyện, làm trên máy tính ở nhà với các công cụ miễn phí như Scratch, MakeCode.',
+    answer:
+      'Có thử thách nhỏ, tự nguyện, làm trên máy tính ở nhà với các công cụ miễn phí như Scratch, MakeCode.',
   },
   {
     question: 'Phụ huynh theo dõi tiến độ của con thế nào?',

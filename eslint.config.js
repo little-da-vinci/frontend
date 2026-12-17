@@ -1,5 +1,5 @@
-import tseslint from 'typescript-eslint'
-import prettier from 'eslint-config-prettier'
+import tseslint from 'typescript-eslint';
+import prettier from 'eslint-config-prettier';
 
 /** Layer boundaries from MIGRATION_PLAN.md, enforced at lint time. */
 const layers = [
@@ -39,7 +39,7 @@ const layers = [
       { group: ['**/*.service.js', '**/*.routes.js'], message: 'Repos must not import services or routes.' },
     ],
   },
-]
+];
 
 export default tseslint.config(
   { ignores: ['dist/', 'coverage/'] },
@@ -70,4 +70,4 @@ export default tseslint.config(
     },
   },
   prettier,
-)
+);
