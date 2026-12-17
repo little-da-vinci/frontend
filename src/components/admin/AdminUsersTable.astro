@@ -10,7 +10,10 @@ interface Props {
 const { users, currentUserId } = Astro.props;
 ---
 
-<section class="bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm space-y-4">
+<section
+  x-data="{ q: '', status: 'all' }"
+  class="bg-brand-white border border-brand-line rounded-[24px] p-5 sm:p-6 shadow-sm space-y-4"
+>
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
     <div>
       <h2 class="text-lg font-extrabold text-brand-navy">Danh sách tài khoản nhân sự ({users.length})</h2>
@@ -23,12 +26,14 @@ const { users, currentUserId } = Astro.props;
       <input
         type="search"
         id="user-search-input"
+        x-model="q"
         aria-label="Tìm nhân sự theo tên hoặc email"
         placeholder="Tìm theo tên hoặc email..."
         class="text-xs sm:text-sm px-3.5 py-2 rounded-[12px] border-[1.5px] border-brand-input-border focus:border-brand-violet outline-none min-w-[220px]"
       />
       <select
         id="user-status-filter"
+        x-model="status"
         aria-label="Lọc theo trạng thái"
         class="text-xs sm:text-sm px-3 py-2 rounded-[12px] border-[1.5px] border-brand-input-border bg-white outline-none"
       >
@@ -66,8 +71,3 @@ const { users, currentUserId } = Astro.props;
     </div>
   )}
 </section>
-
-<script>
-  import { initUserFilter } from '@/features/users/user-filter.client';
-  initUserFilter();
-</script>

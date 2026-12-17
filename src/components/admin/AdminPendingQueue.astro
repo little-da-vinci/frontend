@@ -35,16 +35,22 @@ const { pendingApprovalUsers } = Astro.props;
           <div class="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              data-user-action="approve"
-              data-user-id={pendingUser.id}
+              hx-patch={`/api/admin/users/${pendingUser.id}`}
+              hx-vals='{"action":"approve"}'
+              hx-target="#admin-users-panel"
+              hx-swap="outerHTML"
+              hx-disabled-elt="this"
               class="px-3.5 py-2 rounded-pill text-xs font-extrabold bg-brand-lime text-brand-navy hover:brightness-95 transition cursor-pointer"
             >
               Phê duyệt
             </button>
             <button
               type="button"
-              data-user-action="reject"
-              data-user-id={pendingUser.id}
+              hx-patch={`/api/admin/users/${pendingUser.id}`}
+              hx-vals='{"action":"reject"}'
+              hx-target="#admin-users-panel"
+              hx-swap="outerHTML"
+              hx-disabled-elt="this"
               class="px-3.5 py-2 rounded-pill text-xs font-bold bg-red-50 text-brand-danger border border-brand-danger/20 hover:bg-red-100 transition cursor-pointer"
             >
               Từ chối
@@ -55,8 +61,3 @@ const { pendingApprovalUsers } = Astro.props;
     </div>
   </section>
 )}
-
-<script>
-  import { initUserActions } from '@/features/users/user-actions.client';
-  initUserActions();
-</script>
