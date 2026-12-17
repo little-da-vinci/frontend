@@ -92,7 +92,14 @@ export default defineConfig(
   {
     rules: {
       eqeqeq: ['error', 'smart'],
+      'max-lines': ['warn', { max: 200, skipBlankLines: true, skipComments: true }],
       'no-console': ['error', { allow: ['warn', 'error'] }],
+    },
+  },
+  {
+    files: ['src/data/**'],
+    rules: {
+      'max-lines': 'off',
     },
   },
   {
