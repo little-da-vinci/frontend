@@ -7,6 +7,7 @@ export {
   removeAdminUser,
   updateAdminUser,
   type AdminUserActionResult,
+  type RemoveAdminUserResult,
 } from './users.service';
 export {
   adminOobToastResponse,
@@ -14,6 +15,7 @@ export {
   readAdminRequestBody,
   renderAdminToastOobHtml,
   respondAdminError,
+  respondAdminFailure,
   type AdminToastState,
 } from './admin-http';
 export type { UserRecord } from '@/pkg/db';

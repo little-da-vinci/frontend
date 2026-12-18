@@ -1,5 +1,6 @@
 import { getDb, type AppDb, type StaffInvitationRecord } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
+import { fail, ok, type ApiResponse } from '@/pkg/http';
 import { getUserIdByEmail } from '@/features/users';
 import {
   DEFAULT_STAFF_ROLE,
@@ -70,9 +71,7 @@ export async function getInviteStateForToken(inviteToken: string): Promise<Invit
   }
 }
 
-export type CreateInviteResult =
-  | { ok: true; invite: StaffInvitationRecord; inviteUrl: string }
-  | { ok: false; status: 400 | 409; error: string };
+export type CreateInviteResult = ApiResponse<{ invite: StaffInvitationRecord; inviteUrl: string }, 400 | 409>;
 
 export async function createStaffInvite(params: {
   db: AppDb;
@@ -90,17 +89,15 @@ export async function createStaffInvite(params: {
   const requiresApproval = Boolean(body.requiresApproval);
 
   if (!isValidEmail(email)) {
-    return { ok: false, status: 400, error: 'Địa chỉ email không hợp lệ.' };
+    return fail(400, 'Địa chỉ email không hợp lệ.');
   }
 
   const existingUser = await getUserIdByEmail(db, email);
   if (existingUser) {
-    return {
-      ok: false,
-      status: 409,
-      error:
-        'Email này đã có tài khoản trên hệ thống. Hãy duyệt hoặc chỉnh vai trò trực tiếp trong danh sách nhân sự.',
-    };
+    return fail(
+      409,
+      'Email này đã có tài khoản trên hệ thống. Hãy duyệt hoặc chỉnh vai trò trực tiếp trong danh sách nhân sự.',
+    );
   }
 
   const now = new Date();
@@ -126,20 +123,20 @@ export async function createStaffInvite(params: {
   });
 
   const inviteUrl = `${origin}/login?invite=${encodeURIComponent(token)}`;
-  return { ok: true, invite, inviteUrl };
+  return ok({ invite, inviteUrl });
 }
 
-export type RevokeInviteResult = { ok: true } | { ok: false; status: 404 | 409; error: string };
+export type RevokeInviteResult = ApiResponse<undefined, 404 | 409>;
 
 export async function revokeStaffInvite(db: AppDb, inviteId: string): Promise<RevokeInviteResult> {
   const existing = await findInviteById(db, inviteId);
   if (!existing) {
-    return { ok: false, status: 404, error: 'Không tìm thấy lời mời.' };
+    return fail(404, 'Không tìm thấy lời mời.');
   }
   if (existing.status === 'accepted') {
-    return { ok: false, status: 409, error: 'Không thể thu hồi lời mời đã được kích hoạt.' };
+    return fail(409, 'Không thể thu hồi lời mời đã được kích hoạt.');
   }
 
   await revokeInviteById(db, inviteId, new Date());
-  return { ok: true };
+  return ok();
 }

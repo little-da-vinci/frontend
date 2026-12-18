@@ -7,6 +7,7 @@ import {
   readAdminRequestBody,
   removeAdminUser,
   respondAdminError,
+  respondAdminFailure,
   updateAdminUser,
 } from '@/features/users';
 import { isHtmxRequest, jsonResponse } from '@/pkg/http';
@@ -36,7 +37,7 @@ async function respondWithRowRevert(params: {
 export const PATCH: APIRoute = async ({ params, request }) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) {
-    return respondAdminError(request, gate.status, gate.message, gate.code);
+    return respondAdminFailure(request, gate);
   }
 
   const userId = params.id?.trim();
@@ -50,9 +51,9 @@ export const PATCH: APIRoute = async ({ params, request }) => {
     if (htmxRequest) {
       return respondWithRowRevert({
         request,
-        db: gate.ctx.db,
+        db: gate.data.db,
         userId,
-        actorUserId: gate.ctx.session.user.id,
+        actorUserId: gate.data.session.user.id,
         status: 400,
         errorText: 'Dữ liệu gửi lên không hợp lệ.',
       });
@@ -64,10 +65,10 @@ export const PATCH: APIRoute = async ({ params, request }) => {
 
   try {
     const result = await updateAdminUser({
-      db: gate.ctx.db,
-      auth: gate.ctx.auth,
+      db: gate.data.db,
+      auth: gate.data.auth,
       headers: request.headers,
-      actorUserId: gate.ctx.session.user.id,
+      actorUserId: gate.data.session.user.id,
       targetUserId: userId,
       body,
     });
@@ -76,37 +77,37 @@ export const PATCH: APIRoute = async ({ params, request }) => {
       if (htmxRequest && isSetRole) {
         return await respondWithRowRevert({
           request,
-          db: gate.ctx.db,
+          db: gate.data.db,
           userId,
-          actorUserId: gate.ctx.session.user.id,
+          actorUserId: gate.data.session.user.id,
           status: result.status,
           errorText: result.error,
           skipLookup: result.status === 404,
         });
       }
-      return respondAdminError(request, result.status, result.error);
+      return respondAdminFailure(request, result);
     }
 
     if (htmxRequest) {
       if (isSetRole) {
-        return adminOobToastResponse({ text: result.message || 'Đã cập nhật vai trò nhân sự.' }, 200);
+        return adminOobToastResponse({ text: result.data.message || 'Đã cập nhật vai trò nhân sự.' }, 200);
       }
       return await renderAdminPanelResponse({
         request,
         status: 200,
-        toast: result.message ? { text: result.message } : null,
+        toast: result.data.message ? { text: result.data.message } : null,
       });
     }
 
-    return jsonResponse({ ok: true, message: result.message });
+    return jsonResponse({ ok: true, message: result.data.message });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Không thể cập nhật tài khoản.';
     if (htmxRequest && isSetRole) {
       return respondWithRowRevert({
         request,
-        db: gate.ctx.db,
+        db: gate.data.db,
         userId,
-        actorUserId: gate.ctx.session.user.id,
+        actorUserId: gate.data.session.user.id,
         status: 500,
         errorText: message,
       });
@@ -118,7 +119,7 @@ export const PATCH: APIRoute = async ({ params, request }) => {
 export const DELETE: APIRoute = async ({ params, request }) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) {
-    return respondAdminError(request, gate.status, gate.message, gate.code);
+    return respondAdminFailure(request, gate);
   }
 
   const userId = params.id?.trim();
@@ -128,14 +129,14 @@ export const DELETE: APIRoute = async ({ params, request }) => {
 
   try {
     const result = await removeAdminUser({
-      auth: gate.ctx.auth,
+      auth: gate.data.auth,
       headers: request.headers,
-      actorUserId: gate.ctx.session.user.id,
+      actorUserId: gate.data.session.user.id,
       targetUserId: userId,
     });
 
     if (!result.ok) {
-      return respondAdminError(request, result.status, result.error);
+      return respondAdminFailure(request, result);
     }
 
     if (isHtmxRequest(request)) {

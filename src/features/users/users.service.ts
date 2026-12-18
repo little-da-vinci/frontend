@@ -1,4 +1,5 @@
 import type { AppDb, UserRecord } from '@/pkg/db';
+import { fail, ok, type ApiResponse } from '@/pkg/http';
 import type { AppAuth } from '@/features/auth';
 import { isStaffRole } from '@/features/invites';
 import {
@@ -12,8 +13,8 @@ import {
   setUserApprovalStatus,
 } from './users.repo';
 
-export type AdminUserActionResult =
-  { ok: true; message?: string } | { ok: false; status: 400 | 404; error: string };
+export type AdminUserActionResult = ApiResponse<{ message?: string }, 400 | 404>;
+export type RemoveAdminUserResult = ApiResponse<undefined, 400>;
 
 export async function listAllUsers(db: AppDb): Promise<UserRecord[]> {
   return listUsers(db);
@@ -48,46 +49,45 @@ export async function updateAdminUser(params: {
 
   const target = await findUserById(db, targetUserId);
   if (!target) {
-    return { ok: false, status: 404, error: 'Không tìm thấy tài khoản.' };
+    return fail(404, 'Không tìm thấy tài khoản.');
   }
 
   const isSelf = actorUserId === targetUserId;
 
   if (action === 'approve') {
     await approveUser(db, targetUserId);
-    return { ok: true, message: 'Đã phê duyệt tài khoản.' };
+    return ok({ message: 'Đã phê duyệt tài khoản.' });
   }
 
   if (action === 'reject' || action === 'set_pending') {
     if (isSelf) {
-      return { ok: false, status: 400, error: 'Bạn không thể tự hủy phê duyệt tài khoản của chính mình.' };
+      return fail(400, 'Bạn không thể tự hủy phê duyệt tài khoản của chính mình.');
     }
     const nextStatus = action === 'reject' ? 'rejected' : 'pending';
     await setUserApprovalStatus(db, targetUserId, nextStatus);
     await deleteSessionsForUser(db, targetUserId);
-    return {
-      ok: true,
+    return ok({
       message: action === 'reject' ? 'Đã từ chối tài khoản.' : 'Đã chuyển về trạng thái chờ duyệt.',
-    };
+    });
   }
 
   if (action === 'set_role') {
     if (!isStaffRole(body.role)) {
-      return { ok: false, status: 400, error: 'Vai trò không hợp lệ.' };
+      return fail(400, 'Vai trò không hợp lệ.');
     }
     if (isSelf && body.role !== 'admin') {
-      return { ok: false, status: 400, error: 'Bạn không thể tự hạ quyền Quản trị viên của chính mình.' };
+      return fail(400, 'Bạn không thể tự hạ quyền Quản trị viên của chính mình.');
     }
     await auth.api.setRole({
       headers,
       body: { userId: targetUserId, role: body.role },
     });
-    return { ok: true, message: 'Đã cập nhật vai trò.' };
+    return ok({ message: 'Đã cập nhật vai trò.' });
   }
 
   if (action === 'ban') {
     if (isSelf) {
-      return { ok: false, status: 400, error: 'Bạn không thể tự khóa tài khoản của chính mình.' };
+      return fail(400, 'Bạn không thể tự khóa tài khoản của chính mình.');
     }
     const banReason =
       typeof body.banReason === 'string' && body.banReason.trim()
@@ -97,7 +97,7 @@ export async function updateAdminUser(params: {
       headers,
       body: { userId: targetUserId, banReason },
     });
-    return { ok: true, message: 'Đã khóa tài khoản.' };
+    return ok({ message: 'Đã khóa tài khoản.' });
   }
 
   if (action === 'unban') {
@@ -105,10 +105,10 @@ export async function updateAdminUser(params: {
       headers,
       body: { userId: targetUserId },
     });
-    return { ok: true, message: 'Đã mở khóa tài khoản.' };
+    return ok({ message: 'Đã mở khóa tài khoản.' });
   }
 
-  return { ok: false, status: 400, error: 'Hành động không được hỗ trợ.' };
+  return fail(400, 'Hành động không được hỗ trợ.');
 }
 
 export async function removeAdminUser(params: {
@@ -116,10 +116,10 @@ export async function removeAdminUser(params: {
   headers: Headers;
   actorUserId: string;
   targetUserId: string;
-}): Promise<AdminUserActionResult> {
+}): Promise<RemoveAdminUserResult> {
   const { auth, headers, actorUserId, targetUserId } = params;
   if (actorUserId === targetUserId) {
-    return { ok: false, status: 400, error: 'Bạn không thể tự xóa tài khoản của chính mình.' };
+    return fail(400, 'Bạn không thể tự xóa tài khoản của chính mình.');
   }
 
   await auth.api.removeUser({
@@ -127,5 +127,5 @@ export async function removeAdminUser(params: {
     body: { userId: targetUserId },
   });
 
-  return { ok: true };
+  return ok();
 }

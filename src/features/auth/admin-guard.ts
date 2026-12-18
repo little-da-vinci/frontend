@@ -1,3 +1,4 @@
+import { fail, ok } from '@/pkg/http';
 import { checkUserAccountStatus, type AbilityContext, type AbilityGateResult } from './guards';
 import { resolveRequestSession } from './session-context';
 
@@ -15,30 +16,17 @@ export async function requireAdmin(request: Request): Promise<AdminGateResult> {
     return resolved;
   }
 
-  const statusCheck = checkUserAccountStatus(resolved.user, {
+  const { auth, db, session, user, ability } = resolved.data;
+  const statusCheck = checkUserAccountStatus(user, {
     unauthorizedMessage: 'Vui lòng đăng nhập bằng tài khoản Quản trị viên.',
   });
   if (!statusCheck.ok) {
     return statusCheck;
   }
 
-  if (!resolved.session || statusCheck.user.role !== 'admin') {
-    return {
-      ok: false,
-      status: 403,
-      code: 'FORBIDDEN',
-      message: 'Chỉ Quản trị viên mới có quyền truy cập chức năng này.',
-    };
+  if (!session || statusCheck.data.role !== 'admin') {
+    return fail(403, 'Chỉ Quản trị viên mới có quyền truy cập chức năng này.', 'FORBIDDEN');
   }
 
-  return {
-    ok: true,
-    ctx: {
-      auth: resolved.auth,
-      db: resolved.db,
-      session: resolved.session,
-      user: statusCheck.user,
-      ability: resolved.ability,
-    },
-  };
+  return ok({ auth, db, session, user: statusCheck.data, ability });
 }

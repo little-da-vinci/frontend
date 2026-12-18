@@ -23,7 +23,7 @@ const { gate, queryError = null } = Astro.props;
           ? 'Chưa sẵn sàng kết nối cơ sở dữ liệu'
           : 'Không có quyền truy cập trang Nhân sự'}
     </h2>
-    <p class="text-sm text-brand-muted mt-2 leading-relaxed">{gate.message}</p>
+    <p class="text-sm text-brand-muted mt-2 leading-relaxed">{gate.error}</p>
 
     {gate.status === 503 && (
       <div class="mt-5 rounded-[16px] bg-brand-violet-50/70 border border-brand-violet-100 p-4 text-xs text-brand-text space-y-2">

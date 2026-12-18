@@ -1,4 +1,5 @@
 import type { getDb } from '@/pkg/db';
+import { fail, ok, type ApiFailure, type ApiResponse } from '@/pkg/http';
 import type { AppAbility, AppAction, AppSubject } from './ability';
 import type { AppAuth } from './auth.service';
 import { resolveRequestSession, type StaffSession, type StaffUser } from './session-context';
@@ -11,14 +12,9 @@ export interface AbilityContext {
   ability: AppAbility;
 }
 
-export type AbilityGateFailure = {
-  ok: false;
-  status: 401 | 403 | 503;
-  code: string;
-  message: string;
-};
-
-export type AbilityGateResult = { ok: true; ctx: AbilityContext } | AbilityGateFailure;
+export type AbilityGateStatus = 401 | 403 | 503;
+export type AbilityGateFailure = ApiFailure<AbilityGateStatus>;
+export type AbilityGateResult = ApiResponse<AbilityContext, AbilityGateStatus>;
 
 export interface GuardOptions {
   disableCookieCache?: boolean;
@@ -29,35 +25,20 @@ export interface GuardOptions {
 export function checkUserAccountStatus(
   user: StaffUser | null | undefined,
   options?: Pick<GuardOptions, 'unauthorizedMessage'>,
-): { ok: true; user: StaffUser } | AbilityGateFailure {
+): ApiResponse<StaffUser, 401 | 403> {
   if (!user) {
-    return {
-      ok: false,
-      status: 401,
-      code: 'UNAUTHORIZED',
-      message: options?.unauthorizedMessage ?? 'Vui lòng đăng nhập để tiếp tục.',
-    };
+    return fail(401, options?.unauthorizedMessage ?? 'Vui lòng đăng nhập để tiếp tục.', 'UNAUTHORIZED');
   }
 
   if (user.banned) {
-    return {
-      ok: false,
-      status: 403,
-      code: 'BANNED_USER',
-      message: 'Tài khoản của bạn đã bị tạm khóa.',
-    };
+    return fail(403, 'Tài khoản của bạn đã bị tạm khóa.', 'BANNED_USER');
   }
 
   if (user.approvalStatus !== 'approved') {
-    return {
-      ok: false,
-      status: 403,
-      code: 'PENDING_APPROVAL',
-      message: 'Tài khoản chưa được phê duyệt.',
-    };
+    return fail(403, 'Tài khoản chưa được phê duyệt.', 'PENDING_APPROVAL');
   }
 
-  return { ok: true, user };
+  return ok(user);
 }
 
 export function checkUserAbility(
@@ -66,22 +47,17 @@ export function checkUserAbility(
   action: AppAction,
   subject: AppSubject,
   options?: Pick<GuardOptions, 'unauthorizedMessage' | 'forbiddenMessage'>,
-): { ok: true } | AbilityGateFailure {
+): ApiResponse<undefined, 401 | 403> {
   const statusCheck = checkUserAccountStatus(user, options);
   if (!statusCheck.ok) {
     return statusCheck;
   }
 
   if (!ability.can(action, subject)) {
-    return {
-      ok: false,
-      status: 403,
-      code: 'FORBIDDEN',
-      message: options?.forbiddenMessage ?? 'Bạn không có quyền thực hiện thao tác này.',
-    };
+    return fail(403, options?.forbiddenMessage ?? 'Bạn không có quyền thực hiện thao tác này.', 'FORBIDDEN');
   }
 
-  return { ok: true };
+  return ok();
 }
 
 /**
@@ -101,30 +77,17 @@ export async function requireAbility(
     return resolved;
   }
 
-  const check = checkUserAbility(resolved.user, resolved.ability, action, subject, options);
+  const { auth, db, session, user, ability } = resolved.data;
+  const check = checkUserAbility(user, ability, action, subject, options);
   if (!check.ok) {
     return check;
   }
 
-  if (!resolved.session || !resolved.user) {
-    return {
-      ok: false,
-      status: 401,
-      code: 'UNAUTHORIZED',
-      message: options?.unauthorizedMessage ?? 'Vui lòng đăng nhập để tiếp tục.',
-    };
+  if (!session || !user) {
+    return fail(401, options?.unauthorizedMessage ?? 'Vui lòng đăng nhập để tiếp tục.', 'UNAUTHORIZED');
   }
 
-  return {
-    ok: true,
-    ctx: {
-      auth: resolved.auth,
-      db: resolved.db,
-      session: resolved.session,
-      user: resolved.user,
-      ability: resolved.ability,
-    },
-  };
+  return ok({ auth, db, session, user, ability });
 }
 
 /** Synchronous CASL guard against already-resolved Astro.locals from middleware. */
@@ -133,14 +96,9 @@ export function requireLocalsAbility(
   action: AppAction,
   subject: AppSubject,
   options?: Pick<GuardOptions, 'unauthorizedMessage' | 'forbiddenMessage'>,
-): { ok: true; user: StaffUser; ability: AppAbility } | AbilityGateFailure {
+): ApiResponse<{ user: StaffUser; ability: AppAbility }, AbilityGateStatus> {
   if (locals.authError && !locals.user) {
-    return {
-      ok: false,
-      status: 503,
-      code: 'DB_ERROR',
-      message: locals.authError,
-    };
+    return fail(503, locals.authError, 'DB_ERROR');
   }
 
   const check = checkUserAbility(locals.user, locals.ability, action, subject, options);
@@ -149,13 +107,8 @@ export function requireLocalsAbility(
   }
 
   if (!locals.user) {
-    return {
-      ok: false,
-      status: 401,
-      code: 'UNAUTHORIZED',
-      message: options?.unauthorizedMessage ?? 'Vui lòng đăng nhập để tiếp tục.',
-    };
+    return fail(401, options?.unauthorizedMessage ?? 'Vui lòng đăng nhập để tiếp tục.', 'UNAUTHORIZED');
   }
 
-  return { ok: true, user: locals.user, ability: locals.ability };
+  return ok({ user: locals.user, ability: locals.ability });
 }

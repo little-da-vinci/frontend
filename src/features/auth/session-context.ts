@@ -1,5 +1,6 @@
 import { getDb } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
+import { fail, ok, type ApiResponse } from '@/pkg/http';
 import { createGuestAbility, defineAbilityFor, type AppAbility } from './ability';
 import { createAuth, type AppAuth } from './auth.service';
 
@@ -23,9 +24,7 @@ export interface AuthSessionData {
   ability: AppAbility;
 }
 
-export type ResolveSessionResult =
-  | ({ ok: true } & AuthSessionData)
-  | { ok: false; status: 503; code: 'DB_NOT_CONFIGURED' | 'DB_ERROR'; message: string };
+export type ResolveSessionResult = ApiResponse<AuthSessionData, 503>;
 
 export interface MiddlewareSessionState {
   session: StaffSession | null;
@@ -50,12 +49,11 @@ export async function resolveRequestSession(
 ): Promise<ResolveSessionResult> {
   const d1 = resolveD1Binding();
   if (!d1) {
-    return {
-      ok: false,
-      status: 503,
-      code: 'DB_NOT_CONFIGURED',
-      message: 'Cơ sở dữ liệu Cloudflare D1 chưa được cấu hình (thiếu binding DB).',
-    };
+    return fail(
+      503,
+      'Cơ sở dữ liệu Cloudflare D1 chưa được cấu hình (thiếu binding DB).',
+      'DB_NOT_CONFIGURED',
+    );
   }
 
   try {
@@ -67,34 +65,27 @@ export async function resolveRequestSession(
     });
 
     if (!rawSession?.user) {
-      return {
-        ok: true,
+      return ok({
         auth,
         db,
         session: null,
         user: null,
         ability: createGuestAbility(),
-      };
+      });
     }
 
     const user = rawSession.user as StaffUser;
     const session: StaffSession = { ...rawSession, user };
-    return {
-      ok: true,
+    return ok({
       auth,
       db,
       session,
       user,
       ability: defineAbilityFor(user),
-    };
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Không thể kết nối cơ sở dữ liệu.';
-    return {
-      ok: false,
-      status: 503,
-      code: 'DB_ERROR',
-      message,
-    };
+    return fail(503, message, 'DB_ERROR');
   }
 }
 
@@ -115,14 +106,14 @@ export async function resolveMiddlewareSession(request: Request): Promise<Middle
       session: null,
       user: null,
       ability: createGuestAbility(),
-      authError: resolved.message,
+      authError: resolved.error,
     };
   }
 
   return {
-    session: resolved.session,
-    user: resolved.user,
-    ability: resolved.ability,
+    session: resolved.data.session,
+    user: resolved.data.user,
+    ability: resolved.data.ability,
     authError: null,
   };
 }

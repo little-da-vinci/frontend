@@ -17,6 +17,7 @@ export {
   type AbilityContext,
   type AbilityGateFailure,
   type AbilityGateResult,
+  type AbilityGateStatus,
   type GuardOptions,
 } from './guards';
 export {
