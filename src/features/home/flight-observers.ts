@@ -1,13 +1,4 @@
-export interface FlightObserversContext {
-  signal: AbortSignal;
-  reduceMQ: MediaQueryList;
-  isDestroyed: () => boolean;
-  onScrollTick: (now: number) => void;
-  onRelayout: () => void;
-  markInteractive: () => void;
-  setLastScrollT: (t: number) => void;
-  isLoopOn: () => boolean;
-}
+import type { FlightObserversContext } from './flight-observers.types';
 
 export function bindFlightObservers(ctx: FlightObserversContext): () => void {
   const { signal } = ctx;

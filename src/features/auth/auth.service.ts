@@ -187,5 +187,3 @@ export function createAuth(env?: Record<string, unknown>, request?: Request) {
     },
   });
 }
-
-export type AppAuth = ReturnType<typeof createAuth>;

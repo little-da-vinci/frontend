@@ -1,5 +1,5 @@
-import type { FlightDom } from './flight-dom';
 import { clamp, homeTarget, parkOf } from './flight-math';
+import type { FlightNavContext } from './flight-navigation.types';
 import {
   EXIT_SIDE,
   LANDING_MS,
@@ -8,34 +8,11 @@ import {
   ZLAND_MS,
   ZOOMIN_MS,
   ZOOMOUT_MS,
-  type FlightGeometry,
-  type FlightState,
   type FromOrigin,
   type GoToOptions,
   type PlanePos,
   type Point,
 } from './flight-types';
-
-export interface FlightNavContext {
-  F: FlightState;
-  dom: FlightDom;
-  root: HTMLElement;
-  sections: HTMLElement[];
-  getGeometry: () => FlightGeometry;
-  reduce: () => boolean;
-  isDestroyed: () => boolean;
-  isZoomPhase: () => boolean;
-  isLocked: () => boolean;
-  topOf: (i: number) => number;
-  setActive: (i: number) => void;
-  markInteractive: () => void;
-  startLoop: () => void;
-  render: (now?: number) => void;
-  clearWobble: () => void;
-  getScrollTimer: () => number;
-  setScrollTimer: (id: number) => void;
-  setBusyUntil: (value: number) => void;
-}
 
 export function createFlightNavigation(ctx: FlightNavContext) {
   const { F, dom, root, sections } = ctx;

@@ -1,18 +1,7 @@
 import { closeMenu } from '@/features/site';
+import type { FlightInputContext } from './flight-input.types';
 import { currentIndex } from './flight-math';
 import { bindFlightTouchListeners } from './flight-touch';
-import type { FlightGeometry, GoToOptions } from './flight-types';
-
-export interface FlightInputContext {
-  sections: HTMLElement[];
-  signal: AbortSignal;
-  getGeometry: () => FlightGeometry;
-  reduce: () => boolean;
-  isLocked: () => boolean;
-  markInteractive: () => void;
-  setBusyUntil: (value: number) => void;
-  goTo: (i: number, opts?: GoToOptions) => void;
-}
 
 export function findHashTarget(
   sections: HTMLElement[],

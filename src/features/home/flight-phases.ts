@@ -1,4 +1,5 @@
-import { stepLandingPhase, type PhaseStepContext } from './flight-landing';
+import { stepLandingPhase } from './flight-landing';
+import type { PhaseStepContext } from './flight-landing.types';
 import {
   bez,
   bezD,

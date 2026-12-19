@@ -1,18 +1,5 @@
 import { jsonResponse } from './json-response.ts';
-
-export interface ApiFailure<TStatus extends number = number> {
-  ok: false;
-  status: TStatus;
-  error: string;
-  code?: string;
-}
-
-export type ApiSuccess<TData = undefined> = [TData] extends [undefined]
-  ? { ok: true }
-  : { ok: true; data: TData };
-
-export type ApiResponse<TData = undefined, TStatus extends number = number> =
-  ApiSuccess<TData> | ApiFailure<TStatus>;
+import type { ApiFailure, ApiSuccess } from './result.types.ts';
 
 export function ok(): ApiSuccess;
 export function ok<TData>(data: TData): ApiSuccess<TData>;

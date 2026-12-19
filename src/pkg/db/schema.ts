@@ -104,6 +104,3 @@ export const staffInvitation = sqliteTable(
   },
   (table) => [index('staff_invitation_email_idx').on(table.email)],
 );
-
-export type UserRecord = typeof user.$inferSelect;
-export type StaffInvitationRecord = typeof staffInvitation.$inferSelect;

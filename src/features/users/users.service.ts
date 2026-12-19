@@ -1,6 +1,5 @@
 import type { AppDb, UserRecord } from '@/pkg/db';
-import { fail, ok, type ApiResponse } from '@/pkg/http';
-import type { AppAuth } from '@/features/auth';
+import { fail, ok } from '@/pkg/http';
 import { isStaffRole } from '@/features/invites';
 import {
   approveUser,
@@ -12,9 +11,12 @@ import {
   promoteBootstrapAdmin,
   setUserApprovalStatus,
 } from './users.repo';
-
-export type AdminUserActionResult = ApiResponse<{ message?: string }, 400 | 404>;
-export type RemoveAdminUserResult = ApiResponse<undefined, 400>;
+import type {
+  AdminUserActionResult,
+  RemoveAdminUserParams,
+  RemoveAdminUserResult,
+  UpdateAdminUserParams,
+} from './users.service.types';
 
 export async function listAllUsers(db: AppDb): Promise<UserRecord[]> {
   return listUsers(db);
@@ -36,14 +38,7 @@ export async function ensureBootstrapAdminProfile(db: AppDb, userId: string): Pr
   await promoteBootstrapAdmin(db, userId);
 }
 
-export async function updateAdminUser(params: {
-  db: AppDb;
-  auth: AppAuth;
-  headers: Headers;
-  actorUserId: string;
-  targetUserId: string;
-  body: Record<string, unknown>;
-}): Promise<AdminUserActionResult> {
+export async function updateAdminUser(params: UpdateAdminUserParams): Promise<AdminUserActionResult> {
   const { db, auth, headers, actorUserId, targetUserId, body } = params;
   const action = typeof body.action === 'string' ? body.action : '';
 
@@ -111,12 +106,7 @@ export async function updateAdminUser(params: {
   return fail(400, 'Hành động không được hỗ trợ.');
 }
 
-export async function removeAdminUser(params: {
-  auth: AppAuth;
-  headers: Headers;
-  actorUserId: string;
-  targetUserId: string;
-}): Promise<RemoveAdminUserResult> {
+export async function removeAdminUser(params: RemoveAdminUserParams): Promise<RemoveAdminUserResult> {
   const { auth, headers, actorUserId, targetUserId } = params;
   if (actorUserId === targetUserId) {
     return fail(400, 'Bạn không thể tự xóa tài khoản của chính mình.');

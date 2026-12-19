@@ -1,22 +1,13 @@
 import { getDb } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
-import { fail, ok, type ApiResponse } from '@/pkg/http';
+import { fail, ok } from '@/pkg/http';
 import { copySetCookies, createAuth } from '@/features/auth';
 import { getUserIdByEmail } from '@/features/users';
+import type { AcceptInviteResult, AcceptStaffInviteParams } from './accept-invite.service.types';
 import { DEFAULT_STAFF_ROLE, isStaffRole } from './invites.constants';
 import { findInviteByToken } from './invites.repo';
 
-export interface AcceptInviteData {
-  body: Record<string, unknown>;
-  headers?: Headers;
-}
-
-export type AcceptInviteResult = ApiResponse<AcceptInviteData, 400 | 404 | 409 | 410 | 500 | 503>;
-
-export async function acceptStaffInvite(params: {
-  request: Request;
-  body: Record<string, unknown>;
-}): Promise<AcceptInviteResult> {
+export async function acceptStaffInvite(params: AcceptStaffInviteParams): Promise<AcceptInviteResult> {
   const { request, body } = params;
 
   const d1 = resolveD1Binding();

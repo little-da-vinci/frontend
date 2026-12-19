@@ -1,6 +1,6 @@
 import { getDb, type AppDb, type StaffInvitationRecord } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
-import { fail, ok, type ApiResponse } from '@/pkg/http';
+import { fail, ok } from '@/pkg/http';
 import { getUserIdByEmail } from '@/features/users';
 import {
   DEFAULT_STAFF_ROLE,
@@ -18,11 +18,12 @@ import {
   revokeInviteById,
   revokePendingInvitesForEmail,
 } from './invites.repo';
-
-export type InviteTokenState =
-  | { kind: 'none' }
-  | { kind: 'valid'; invite: NonNullable<Awaited<ReturnType<typeof findInviteByToken>>> }
-  | { kind: 'invalid'; message: string };
+import type {
+  CreateInviteResult,
+  CreateStaffInviteParams,
+  InviteTokenState,
+  RevokeInviteResult,
+} from './invites.service.types';
 
 export async function listAllInvites(db: AppDb): Promise<StaffInvitationRecord[]> {
   return listInvites(db);
@@ -71,14 +72,7 @@ export async function getInviteStateForToken(inviteToken: string): Promise<Invit
   }
 }
 
-export type CreateInviteResult = ApiResponse<{ invite: StaffInvitationRecord; inviteUrl: string }, 400 | 409>;
-
-export async function createStaffInvite(params: {
-  db: AppDb;
-  invitedBy: string;
-  origin: string;
-  body: Record<string, unknown>;
-}): Promise<CreateInviteResult> {
+export async function createStaffInvite(params: CreateStaffInviteParams): Promise<CreateInviteResult> {
   const { db, invitedBy, origin, body } = params;
 
   const rawEmail = typeof body.email === 'string' ? body.email : '';
@@ -125,8 +119,6 @@ export async function createStaffInvite(params: {
   const inviteUrl = `${origin}/login?invite=${encodeURIComponent(token)}`;
   return ok({ invite, inviteUrl });
 }
-
-export type RevokeInviteResult = ApiResponse<undefined, 404 | 409>;
 
 export async function revokeStaffInvite(db: AppDb, inviteId: string): Promise<RevokeInviteResult> {
   const existing = await findInviteById(db, inviteId);

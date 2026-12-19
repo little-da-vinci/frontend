@@ -1,5 +1,4 @@
-export type StaffRole = 'admin' | 'instructor' | 'content_creator';
-export type ApprovalStatus = 'approved' | 'pending' | 'rejected';
+import type { ApprovalStatus, StaffRole } from './invites.constants.types.ts';
 
 export const DEFAULT_STAFF_ROLE: StaffRole = 'instructor';
 export const STAFF_ROLES: readonly StaffRole[] = ['instructor', 'content_creator', 'admin'] as const;

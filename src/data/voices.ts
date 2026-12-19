@@ -1,16 +1,6 @@
-export interface Testimonial {
-  quote: string;
-  avatar: string;
-  author: string;
-  meta: string;
-}
+import type { StudentProduct, Testimonial } from './voices.types';
 
-export interface StudentProduct {
-  id: 'maze' | 'car' | 'robot' | 'minecraft' | 'app' | 'platform';
-  artVariant: 'violet' | 'lime' | 'navy';
-  title: string;
-  meta: string;
-}
+export type { StudentProduct, Testimonial } from './voices.types';
 
 export const TESTIMONIALS: Testimonial[] = [
   {

@@ -6,11 +6,7 @@ import {
   readJsonObject,
   type ApiFailure,
 } from '../../pkg/http/index.ts';
-
-export interface AdminToastState {
-  text: string;
-  isError?: boolean;
-}
+import type { AdminToastState } from './admin-http.types.ts';
 
 const TOAST_BASE_CLASSES = 'text-xs sm:text-sm font-semibold p-3.5 rounded-[14px]';
 const TOAST_SUCCESS_CLASSES = 'bg-brand-lime-50 border border-brand-lime-border text-brand-lime-ink block';

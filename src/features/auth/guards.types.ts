@@ -1,7 +1,7 @@
 import type { getDb } from '@/pkg/db';
 import type { ApiFailure, ApiResponse } from '@/pkg/http';
 import type { AppAbility } from './ability.types';
-import type { AppAuth } from './auth.service';
+import type { AppAuth } from './auth.service.types';
 import type { StaffSession, StaffUser } from './session-context.types';
 
 export interface AbilityContext {

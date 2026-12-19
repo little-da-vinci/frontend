@@ -11,18 +11,26 @@ export {
   normalizeEmail,
   ROLE_LABELS,
   STAFF_ROLES,
-  type ApprovalStatus,
-  type StaffRole,
 } from './invites.constants';
+export type { ApprovalStatus, StaffRole } from './invites.constants.types';
 export {
   createStaffInvite,
   getInviteStateForToken,
   listAllInvites,
   revokeStaffInvite,
-  type CreateInviteResult,
-  type InviteTokenState,
-  type RevokeInviteResult,
 } from './invites.service';
-export { acceptStaffInvite, type AcceptInviteResult } from './accept-invite.service';
+export type {
+  CreateInviteResult,
+  CreateStaffInviteParams,
+  InviteTokenState,
+  RevokeInviteResult,
+} from './invites.service.types';
+export { acceptStaffInvite } from './accept-invite.service';
+export type {
+  AcceptInviteData,
+  AcceptInviteResult,
+  AcceptStaffInviteParams,
+} from './accept-invite.service.types';
 export { findActiveInviteByEmail, findInviteByToken, markEmailInvitesAccepted } from './invites.repo';
+export type { NewStaffInvitation } from './invites.repo.types';
 export type { StaffInvitationRecord } from '@/pkg/db';

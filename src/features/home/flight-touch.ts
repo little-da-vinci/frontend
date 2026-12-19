@@ -1,15 +1,5 @@
 import { currentIndex } from './flight-math';
-import type { FlightGeometry, GoToOptions } from './flight-types';
-
-export interface FlightTouchContext {
-  sections: HTMLElement[];
-  signal: AbortSignal;
-  getGeometry: () => FlightGeometry;
-  isLocked: () => boolean;
-  markInteractive: () => void;
-  canScrollInside: (i: number, dir: number) => boolean;
-  goTo: (i: number, opts?: GoToOptions) => void;
-}
+import type { FlightTouchContext } from './flight-touch.types';
 
 export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
   const { signal, sections } = ctx;

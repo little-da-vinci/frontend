@@ -1,4 +1,5 @@
-export { createAuth, type AppAuth } from './auth.service';
+export { createAuth } from './auth.service';
+export type { AppAuth } from './auth.service.types';
 export { createGuestAbility, defineAbilityFor, filterByAbility } from './ability';
 export type { AbilityRequirement, AbilityUser, AppAbility, AppAction, AppSubject } from './ability.types';
 export { checkUserAbility, checkUserAccountStatus, requireAbility, requireLocalsAbility } from './guards';

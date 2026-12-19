@@ -6,9 +6,13 @@ export {
   listAllUsers,
   removeAdminUser,
   updateAdminUser,
-  type AdminUserActionResult,
-  type RemoveAdminUserResult,
 } from './users.service';
+export type {
+  AdminUserActionResult,
+  RemoveAdminUserParams,
+  RemoveAdminUserResult,
+  UpdateAdminUserParams,
+} from './users.service.types';
 export {
   adminOobToastResponse,
   getAdminToastClass,
@@ -16,6 +20,6 @@ export {
   renderAdminToastOobHtml,
   respondAdminError,
   respondAdminFailure,
-  type AdminToastState,
 } from './admin-http';
+export type { AdminToastState } from './admin-http.types';
 export type { UserRecord } from '@/pkg/db';
