@@ -1,26 +1,8 @@
-import type { getDb } from '@/pkg/db';
-import { fail, ok, type ApiFailure, type ApiResponse } from '@/pkg/http';
-import type { AppAbility, AppAction, AppSubject } from './ability';
-import type { AppAuth } from './auth.service';
-import { resolveRequestSession, type StaffSession, type StaffUser } from './session-context';
-
-export interface AbilityContext {
-  auth: AppAuth;
-  db: ReturnType<typeof getDb>;
-  session: StaffSession;
-  user: StaffUser;
-  ability: AppAbility;
-}
-
-export type AbilityGateStatus = 401 | 403 | 503;
-export type AbilityGateFailure = ApiFailure<AbilityGateStatus>;
-export type AbilityGateResult = ApiResponse<AbilityContext, AbilityGateStatus>;
-
-export interface GuardOptions {
-  disableCookieCache?: boolean;
-  unauthorizedMessage?: string;
-  forbiddenMessage?: string;
-}
+import { fail, ok, type ApiResponse } from '@/pkg/http';
+import type { AppAbility, AppAction, AppSubject } from './ability.types';
+import type { AbilityGateResult, AbilityGateStatus, AuthLocalsInput, GuardOptions } from './guards.types';
+import { resolveRequestSession } from './session-context';
+import type { StaffUser } from './session-context.types';
 
 export function checkUserAccountStatus(
   user: StaffUser | null | undefined,
@@ -92,7 +74,7 @@ export async function requireAbility(
 
 /** Synchronous CASL guard against already-resolved Astro.locals from middleware. */
 export function requireLocalsAbility(
-  locals: { user: StaffUser | null; ability: AppAbility; authError?: string | null },
+  locals: AuthLocalsInput,
   action: AppAction,
   subject: AppSubject,
   options?: Pick<GuardOptions, 'unauthorizedMessage' | 'forbiddenMessage'>,

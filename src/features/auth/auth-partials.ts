@@ -1,15 +1,9 @@
 import { escapeHtml } from '../../pkg/http/index.ts';
-
-export type AuthMessageVariant = 'success' | 'warning' | 'error';
-
-export interface SignedInUserProfile {
-  id: string;
-  email: string;
-  name: string | null;
-  image: string | null;
-  role: string | null;
-  approvalStatus: string | null;
-}
+import type {
+  AuthMessageVariant,
+  InviteAcceptFormDataResult,
+  SignInResponsePayload,
+} from './auth-partials.types.ts';
 
 export const AUTH_MESSAGE_CLASSES: Record<AuthMessageVariant, string> = {
   success:
@@ -98,9 +92,7 @@ export function buildCookieHeaderWithSetCookies(existingCookieHeader: string | n
     .join('; ');
 }
 
-export function parseInviteAcceptFormData(
-  formData: FormData,
-): { ok: true; body: { token: string; name: string; password: string } } | { ok: false; error: string } {
+export function parseInviteAcceptFormData(formData: FormData): InviteAcceptFormDataResult {
   const getString = (key: string): string => {
     const value = formData.get(key);
     return typeof value === 'string' ? value : '';
@@ -122,11 +114,7 @@ function asOptionalString(value: unknown): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-export function parseSignInResponsePayload(raw: unknown): {
-  message?: string;
-  error?: string;
-  user: SignedInUserProfile | null;
-} {
+export function parseSignInResponsePayload(raw: unknown): SignInResponsePayload {
   if (!raw || typeof raw !== 'object') {
     return { user: null };
   }

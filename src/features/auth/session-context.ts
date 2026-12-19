@@ -1,37 +1,14 @@
 import { getDb } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
-import { fail, ok, type ApiResponse } from '@/pkg/http';
-import { createGuestAbility, defineAbilityFor, type AppAbility } from './ability';
-import { createAuth, type AppAuth } from './auth.service';
-
-export type RawAuthSession = NonNullable<Awaited<ReturnType<AppAuth['api']['getSession']>>>;
-
-export type StaffUser = RawAuthSession['user'] & {
-  role?: string;
-  approvalStatus?: string;
-  banned?: boolean;
-};
-
-export type StaffSession = Omit<RawAuthSession, 'user'> & {
-  user: StaffUser;
-};
-
-export interface AuthSessionData {
-  auth: AppAuth;
-  db: ReturnType<typeof getDb>;
-  session: StaffSession | null;
-  user: StaffUser | null;
-  ability: AppAbility;
-}
-
-export type ResolveSessionResult = ApiResponse<AuthSessionData, 503>;
-
-export interface MiddlewareSessionState {
-  session: StaffSession | null;
-  user: StaffUser | null;
-  ability: AppAbility;
-  authError: string | null;
-}
+import { fail, ok } from '@/pkg/http';
+import { createGuestAbility, defineAbilityFor } from './ability';
+import { createAuth } from './auth.service';
+import type {
+  MiddlewareSessionState,
+  ResolveSessionResult,
+  StaffSession,
+  StaffUser,
+} from './session-context.types';
 
 /** Fast pre-check so public requests without a session cookie skip auth/DB work. */
 export function hasSessionCookie(request: Request): boolean {

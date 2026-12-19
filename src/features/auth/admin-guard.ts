@@ -1,9 +1,7 @@
 import { fail, ok } from '@/pkg/http';
-import { checkUserAccountStatus, type AbilityContext, type AbilityGateResult } from './guards';
+import type { AdminGateResult } from './admin-guard.types';
+import { checkUserAccountStatus } from './guards';
 import { resolveRequestSession } from './session-context';
-
-export type AdminContext = AbilityContext;
-export type AdminGateResult = AbilityGateResult;
 
 /**
  * Verify that the incoming request has an active, approved, unbanned admin session.
