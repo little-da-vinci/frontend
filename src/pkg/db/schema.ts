@@ -9,7 +9,7 @@ export const user = sqliteTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
   image: text('image'),
-  role: text('role').notNull().default('teacher'),
+  role: text('role').notNull().default('instructor'),
   approvalStatus: text('approval_status').notNull().default('pending'),
   banned: integer('banned', { mode: 'boolean' }).notNull().default(false),
   banReason: text('ban_reason'),
@@ -88,7 +88,7 @@ export const staffInvitation = sqliteTable(
     id: text('id').primaryKey(),
     email: text('email').notNull(),
     name: text('name'),
-    role: text('role').notNull().default('teacher'),
+    role: text('role').notNull().default('instructor'),
     requiresApproval: integer('requires_approval', { mode: 'boolean' }).notNull().default(false),
     token: text('token').notNull().unique(),
     status: text('status').notNull().default('pending'),
@@ -104,6 +104,3 @@ export const staffInvitation = sqliteTable(
   },
   (table) => [index('staff_invitation_email_idx').on(table.email)],
 );
-
-export type UserRecord = typeof user.$inferSelect;
-export type StaffInvitationRecord = typeof staffInvitation.$inferSelect;

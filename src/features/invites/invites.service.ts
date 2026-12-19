@@ -1,7 +1,9 @@
 import { getDb, type AppDb, type StaffInvitationRecord } from '@/pkg/db';
 import { resolveD1Binding } from '@/pkg/env';
+import { fail, ok } from '@/pkg/http';
 import { getUserIdByEmail } from '@/features/users';
 import {
+  DEFAULT_STAFF_ROLE,
   generateInviteToken,
   INVITE_TTL_DAYS,
   isStaffRole,
@@ -16,11 +18,12 @@ import {
   revokeInviteById,
   revokePendingInvitesForEmail,
 } from './invites.repo';
-
-export type InviteTokenState =
-  | { kind: 'none' }
-  | { kind: 'valid'; invite: NonNullable<Awaited<ReturnType<typeof findInviteByToken>>> }
-  | { kind: 'invalid'; message: string };
+import type {
+  CreateInviteResult,
+  CreateStaffInviteParams,
+  InviteTokenState,
+  RevokeInviteResult,
+} from './invites.service.types';
 
 export async function listAllInvites(db: AppDb): Promise<StaffInvitationRecord[]> {
   return listInvites(db);
@@ -69,37 +72,26 @@ export async function getInviteStateForToken(inviteToken: string): Promise<Invit
   }
 }
 
-export type CreateInviteResult =
-  | { ok: true; invite: StaffInvitationRecord; inviteUrl: string }
-  | { ok: false; status: 400 | 409; error: string };
-
-export async function createStaffInvite(params: {
-  db: AppDb;
-  invitedBy: string;
-  origin: string;
-  body: Record<string, unknown>;
-}): Promise<CreateInviteResult> {
+export async function createStaffInvite(params: CreateStaffInviteParams): Promise<CreateInviteResult> {
   const { db, invitedBy, origin, body } = params;
 
   const rawEmail = typeof body.email === 'string' ? body.email : '';
   const email = normalizeEmail(rawEmail);
   const name = typeof body.name === 'string' ? body.name.trim() || null : null;
   const note = typeof body.note === 'string' ? body.note.trim() || null : null;
-  const role = isStaffRole(body.role) ? body.role : 'teacher';
+  const role = isStaffRole(body.role) ? body.role : DEFAULT_STAFF_ROLE;
   const requiresApproval = Boolean(body.requiresApproval);
 
   if (!isValidEmail(email)) {
-    return { ok: false, status: 400, error: 'Địa chỉ email không hợp lệ.' };
+    return fail(400, 'Địa chỉ email không hợp lệ.');
   }
 
   const existingUser = await getUserIdByEmail(db, email);
   if (existingUser) {
-    return {
-      ok: false,
-      status: 409,
-      error:
-        'Email này đã có tài khoản trên hệ thống. Hãy duyệt hoặc chỉnh vai trò trực tiếp trong danh sách nhân sự.',
-    };
+    return fail(
+      409,
+      'Email này đã có tài khoản trên hệ thống. Hãy duyệt hoặc chỉnh vai trò trực tiếp trong danh sách nhân sự.',
+    );
   }
 
   const now = new Date();
@@ -125,20 +117,18 @@ export async function createStaffInvite(params: {
   });
 
   const inviteUrl = `${origin}/login?invite=${encodeURIComponent(token)}`;
-  return { ok: true, invite, inviteUrl };
+  return ok({ invite, inviteUrl });
 }
-
-export type RevokeInviteResult = { ok: true } | { ok: false; status: 404 | 409; error: string };
 
 export async function revokeStaffInvite(db: AppDb, inviteId: string): Promise<RevokeInviteResult> {
   const existing = await findInviteById(db, inviteId);
   if (!existing) {
-    return { ok: false, status: 404, error: 'Không tìm thấy lời mời.' };
+    return fail(404, 'Không tìm thấy lời mời.');
   }
   if (existing.status === 'accepted') {
-    return { ok: false, status: 409, error: 'Không thể thu hồi lời mời đã được kích hoạt.' };
+    return fail(409, 'Không thể thu hồi lời mời đã được kích hoạt.');
   }
 
   await revokeInviteById(db, inviteId, new Date());
-  return { ok: true };
+  return ok();
 }

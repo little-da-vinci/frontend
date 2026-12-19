@@ -1,5 +1,5 @@
 import type { AppDb, UserRecord } from '@/pkg/db';
-import type { AppAuth } from '@/features/auth';
+import { fail, ok } from '@/pkg/http';
 import { isStaffRole } from '@/features/invites';
 import {
   approveUser,
@@ -11,9 +11,12 @@ import {
   promoteBootstrapAdmin,
   setUserApprovalStatus,
 } from './users.repo';
-
-export type AdminUserActionResult =
-  { ok: true; message?: string } | { ok: false; status: 400 | 404; error: string };
+import type {
+  AdminUserActionResult,
+  RemoveAdminUserParams,
+  RemoveAdminUserResult,
+  UpdateAdminUserParams,
+} from './users.service.types';
 
 export async function listAllUsers(db: AppDb): Promise<UserRecord[]> {
   return listUsers(db);
@@ -35,59 +38,51 @@ export async function ensureBootstrapAdminProfile(db: AppDb, userId: string): Pr
   await promoteBootstrapAdmin(db, userId);
 }
 
-export async function updateAdminUser(params: {
-  db: AppDb;
-  auth: AppAuth;
-  headers: Headers;
-  actorUserId: string;
-  targetUserId: string;
-  body: Record<string, unknown>;
-}): Promise<AdminUserActionResult> {
+export async function updateAdminUser(params: UpdateAdminUserParams): Promise<AdminUserActionResult> {
   const { db, auth, headers, actorUserId, targetUserId, body } = params;
   const action = typeof body.action === 'string' ? body.action : '';
 
   const target = await findUserById(db, targetUserId);
   if (!target) {
-    return { ok: false, status: 404, error: 'Không tìm thấy tài khoản.' };
+    return fail(404, 'Không tìm thấy tài khoản.');
   }
 
   const isSelf = actorUserId === targetUserId;
 
   if (action === 'approve') {
     await approveUser(db, targetUserId);
-    return { ok: true, message: 'Đã phê duyệt tài khoản.' };
+    return ok({ message: 'Đã phê duyệt tài khoản.' });
   }
 
   if (action === 'reject' || action === 'set_pending') {
     if (isSelf) {
-      return { ok: false, status: 400, error: 'Bạn không thể tự hủy phê duyệt tài khoản của chính mình.' };
+      return fail(400, 'Bạn không thể tự hủy phê duyệt tài khoản của chính mình.');
     }
     const nextStatus = action === 'reject' ? 'rejected' : 'pending';
     await setUserApprovalStatus(db, targetUserId, nextStatus);
     await deleteSessionsForUser(db, targetUserId);
-    return {
-      ok: true,
+    return ok({
       message: action === 'reject' ? 'Đã từ chối tài khoản.' : 'Đã chuyển về trạng thái chờ duyệt.',
-    };
+    });
   }
 
   if (action === 'set_role') {
     if (!isStaffRole(body.role)) {
-      return { ok: false, status: 400, error: 'Vai trò không hợp lệ.' };
+      return fail(400, 'Vai trò không hợp lệ.');
     }
     if (isSelf && body.role !== 'admin') {
-      return { ok: false, status: 400, error: 'Bạn không thể tự hạ quyền Quản trị viên của chính mình.' };
+      return fail(400, 'Bạn không thể tự hạ quyền Quản trị viên của chính mình.');
     }
     await auth.api.setRole({
       headers,
-      body: { userId: targetUserId, role: body.role as 'admin' },
+      body: { userId: targetUserId, role: body.role },
     });
-    return { ok: true, message: 'Đã cập nhật vai trò.' };
+    return ok({ message: 'Đã cập nhật vai trò.' });
   }
 
   if (action === 'ban') {
     if (isSelf) {
-      return { ok: false, status: 400, error: 'Bạn không thể tự khóa tài khoản của chính mình.' };
+      return fail(400, 'Bạn không thể tự khóa tài khoản của chính mình.');
     }
     const banReason =
       typeof body.banReason === 'string' && body.banReason.trim()
@@ -97,7 +92,7 @@ export async function updateAdminUser(params: {
       headers,
       body: { userId: targetUserId, banReason },
     });
-    return { ok: true, message: 'Đã khóa tài khoản.' };
+    return ok({ message: 'Đã khóa tài khoản.' });
   }
 
   if (action === 'unban') {
@@ -105,21 +100,16 @@ export async function updateAdminUser(params: {
       headers,
       body: { userId: targetUserId },
     });
-    return { ok: true, message: 'Đã mở khóa tài khoản.' };
+    return ok({ message: 'Đã mở khóa tài khoản.' });
   }
 
-  return { ok: false, status: 400, error: 'Hành động không được hỗ trợ.' };
+  return fail(400, 'Hành động không được hỗ trợ.');
 }
 
-export async function removeAdminUser(params: {
-  auth: AppAuth;
-  headers: Headers;
-  actorUserId: string;
-  targetUserId: string;
-}): Promise<AdminUserActionResult> {
+export async function removeAdminUser(params: RemoveAdminUserParams): Promise<RemoveAdminUserResult> {
   const { auth, headers, actorUserId, targetUserId } = params;
   if (actorUserId === targetUserId) {
-    return { ok: false, status: 400, error: 'Bạn không thể tự xóa tài khoản của chính mình.' };
+    return fail(400, 'Bạn không thể tự xóa tài khoản của chính mình.');
   }
 
   await auth.api.removeUser({
@@ -127,5 +117,5 @@ export async function removeAdminUser(params: {
     body: { userId: targetUserId },
   });
 
-  return { ok: true };
+  return ok();
 }

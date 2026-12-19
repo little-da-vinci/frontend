@@ -25,10 +25,10 @@ let currentUserEmail = '';
 let queryError: string | null = null;
 
 if (gate.ok) {
-  currentUserId = gate.ctx.session.user.id;
-  currentUserEmail = gate.ctx.session.user.email;
+  currentUserId = gate.data.session.user.id;
+  currentUserEmail = gate.data.session.user.email;
   try {
-    [users, invites] = await Promise.all([listAllUsers(gate.ctx.db), listAllInvites(gate.ctx.db)]);
+    [users, invites] = await Promise.all([listAllUsers(gate.data.db), listAllInvites(gate.data.db)]);
   } catch (err) {
     queryError = err instanceof Error ? err.message : 'Không thể truy vấn danh sách nhân sự.';
   }

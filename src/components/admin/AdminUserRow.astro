@@ -1,5 +1,5 @@
 ---
-import { APPROVAL_LABELS, ROLE_LABELS } from '@/features/invites';
+import { APPROVAL_LABELS, ROLE_LABELS, STAFF_ROLES } from '@/features/invites';
 import type { UserRecord } from '@/features/users';
 
 interface Props {
@@ -61,12 +61,11 @@ const searchText = `${u.name} ${u.email}`.toLowerCase();
         hx-disabled-elt="this"
         class="text-xs font-bold px-2.5 py-1.5 rounded-[10px] border border-brand-input-border bg-white text-brand-navy cursor-pointer"
       >
-        <option value="teacher" selected={u.role === 'teacher'}>
-          Giảng viên / Mentor
-        </option>
-        <option value="admin" selected={u.role === 'admin'}>
-          Quản trị viên
-        </option>
+        {STAFF_ROLES.map((role) => (
+          <option value={role} selected={u.role === role}>
+            {ROLE_LABELS[role] || role}
+          </option>
+        ))}
       </select>
     )}
   </td>

@@ -1,6 +1,6 @@
-const PHONE = /^(0|\+?84)(3|5|7|8|9)\d{8}$/;
+import type { FormField } from './forms.types';
 
-type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+const PHONE = /^(0|\+?84)(3|5|7|8|9)\d{8}$/;
 
 function validateForm(form: HTMLFormElement): FormField | null {
   let firstBad: FormField | null = null;

@@ -2,14 +2,11 @@ import {
   escapeHtml,
   htmlResponse,
   isHtmxRequest,
-  jsonResponse,
+  jsonErrorResponse,
   readJsonObject,
+  type ApiFailure,
 } from '../../pkg/http/index.ts';
-
-export interface AdminToastState {
-  text: string;
-  isError?: boolean;
-}
+import type { AdminToastState } from './admin-http.types.ts';
 
 const TOAST_BASE_CLASSES = 'text-xs sm:text-sm font-semibold p-3.5 rounded-[14px]';
 const TOAST_SUCCESS_CLASSES = 'bg-brand-lime-50 border border-brand-lime-border text-brand-lime-ink block';
@@ -60,14 +57,18 @@ export function adminOobToastResponse(toast: AdminToastState, status = 200, extr
   });
 }
 
+export function respondAdminFailure(request: Request, failure: ApiFailure): Response {
+  if (isHtmxRequest(request)) {
+    return adminOobToastResponse({ text: failure.error, isError: true }, failure.status);
+  }
+  return jsonErrorResponse(failure);
+}
+
 export function respondAdminError(
   request: Request,
   status: number,
   message: string,
   code?: string,
 ): Response {
-  if (isHtmxRequest(request)) {
-    return adminOobToastResponse({ text: message, isError: true }, status);
-  }
-  return jsonResponse(code ? { error: message, code } : { error: message }, status);
+  return respondAdminFailure(request, { ok: false, status, error: message, ...(code ? { code } : {}) });
 }

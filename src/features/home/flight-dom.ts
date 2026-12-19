@@ -1,14 +1,6 @@
 import { PLANE_SVG } from './plane-svg';
+import type { FlightDom } from './flight-dom.types';
 import type { FlightState } from './flight-types';
-
-export interface FlightDom {
-  plane: HTMLElement;
-  planeBody: HTMLElement;
-  planeShadow: HTMLElement;
-  veil: HTMLElement;
-  rail: HTMLElement;
-  railDots: HTMLButtonElement[];
-}
 
 function ensureContainer(
   selector: string,

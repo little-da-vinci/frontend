@@ -1,14 +1,15 @@
-export type StaffRole = 'teacher' | 'admin';
-export type ApprovalStatus = 'approved' | 'pending' | 'rejected';
+import type { ApprovalStatus, StaffRole } from './invites.constants.types.ts';
 
-export const STAFF_ROLES: readonly StaffRole[] = ['teacher', 'admin'] as const;
+export const DEFAULT_STAFF_ROLE: StaffRole = 'instructor';
+export const STAFF_ROLES: readonly StaffRole[] = ['instructor', 'content_creator', 'admin'] as const;
 export const APPROVAL_STATUSES: readonly ApprovalStatus[] = ['approved', 'pending', 'rejected'] as const;
 
 export const INVITE_TTL_DAYS = 14;
 
 export const ROLE_LABELS: Record<string, string> = {
   admin: 'Quản trị viên',
-  teacher: 'Giảng viên / Mentor',
+  instructor: 'Giảng viên / Mentor',
+  content_creator: 'Biên tập nội dung',
 };
 
 export const APPROVAL_LABELS: Record<string, string> = {
@@ -33,7 +34,7 @@ export function isValidEmail(email: string): boolean {
 }
 
 export function isStaffRole(value: unknown): value is StaffRole {
-  return value === 'teacher' || value === 'admin';
+  return value === 'admin' || value === 'instructor' || value === 'content_creator';
 }
 
 export function isApprovalStatus(value: unknown): value is ApprovalStatus {

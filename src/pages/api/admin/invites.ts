@@ -2,25 +2,25 @@ import type { APIRoute } from 'astro';
 import { renderAdminPanelResponse } from '@/components/admin/admin-render';
 import { requireAdmin } from '@/features/auth';
 import { createStaffInvite, listAllInvites } from '@/features/invites';
-import { readAdminRequestBody, respondAdminError } from '@/features/users';
-import { isHtmxRequest, jsonResponse } from '@/pkg/http';
+import { readAdminRequestBody, respondAdminError, respondAdminFailure } from '@/features/users';
+import { isHtmxRequest, jsonErrorResponse, jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) {
-    return jsonResponse({ error: gate.message, code: gate.code }, gate.status);
+    return jsonErrorResponse(gate);
   }
 
-  const invites = await listAllInvites(gate.ctx.db);
+  const invites = await listAllInvites(gate.data.db);
   return jsonResponse({ invites });
 };
 
 export const POST: APIRoute = async ({ request }) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) {
-    return respondAdminError(request, gate.status, gate.message, gate.code);
+    return respondAdminFailure(request, gate);
   }
 
   const body = await readAdminRequestBody(request);
@@ -30,26 +30,26 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     const result = await createStaffInvite({
-      db: gate.ctx.db,
-      invitedBy: gate.ctx.session.user.id,
+      db: gate.data.db,
+      invitedBy: gate.data.session.user.id,
       origin: new URL(request.url).origin,
       body,
     });
 
     if (!result.ok) {
-      return respondAdminError(request, result.status, result.error);
+      return respondAdminFailure(request, result);
     }
 
     if (isHtmxRequest(request)) {
       return await renderAdminPanelResponse({
         request,
         status: 201,
-        toast: { text: `Đã tạo lời mời cho ${result.invite.email}.` },
-        generatedInviteUrl: result.inviteUrl,
+        toast: { text: `Đã tạo lời mời cho ${result.data.invite.email}.` },
+        generatedInviteUrl: result.data.inviteUrl,
       });
     }
 
-    return jsonResponse({ invite: result.invite, inviteUrl: result.inviteUrl }, 201);
+    return jsonResponse({ invite: result.data.invite, inviteUrl: result.data.inviteUrl }, 201);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Không thể tạo lời mời.';
     return respondAdminError(request, 500, message);

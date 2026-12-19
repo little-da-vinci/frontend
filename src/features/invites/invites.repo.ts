@@ -1,7 +1,6 @@
 import { and, desc, eq, gt } from 'drizzle-orm';
 import { schema, type AppDb, type StaffInvitationRecord } from '@/pkg/db';
-
-export type NewStaffInvitation = typeof schema.staffInvitation.$inferInsert;
+import type { NewStaffInvitation } from './invites.repo.types';
 
 export async function listInvites(db: AppDb): Promise<StaffInvitationRecord[]> {
   return db.select().from(schema.staffInvitation).orderBy(desc(schema.staffInvitation.createdAt));

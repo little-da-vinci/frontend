@@ -25,4 +25,4 @@ export function getDb(d1OrEnv?: AnyD1Database | Record<string, unknown>): AppDb 
 }
 
 export { schema };
-export type { StaffInvitationRecord, UserRecord } from './schema';
+export type { StaffInvitationRecord, UserRecord } from './schema.types';

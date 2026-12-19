@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { parseInviteAcceptFormData, renderAuthMessage, renderInvitePendingCard } from '@/features/auth';
 import { acceptStaffInvite } from '@/features/invites';
-import { htmlResponse, isHtmxRequest, jsonResponse, readJsonObject } from '@/pkg/http';
+import { htmlResponse, isHtmxRequest, jsonErrorResponse, jsonResponse, readJsonObject } from '@/pkg/http';
 
 export const prerender = false;
 
@@ -23,20 +23,21 @@ async function handleHtmxAccept(request: Request): Promise<Response> {
     return htmlResponse(renderAuthMessage(result.error, 'error'), result.status);
   }
 
-  if (result.body.status === 'pending_approval') {
+  const { body, headers: extraHeaders } = result.data;
+  if (body.status === 'pending_approval') {
     const message =
-      typeof result.body.message === 'string'
-        ? result.body.message
+      typeof body.message === 'string'
+        ? body.message
         : 'Tài khoản đã được tạo! Vui lòng chờ Quản trị viên phê duyệt trước khi đăng nhập.';
-    const headers = new Headers(result.headers);
+    const headers = new Headers(extraHeaders);
     headers.set('HX-Retarget', '#auth-form-container');
     headers.set('HX-Reswap', 'outerHTML');
-    return htmlResponse(renderInvitePendingCard(message), result.status, headers);
+    return htmlResponse(renderInvitePendingCard(message), 200, headers);
   }
 
-  const headers = new Headers(result.headers);
+  const headers = new Headers(extraHeaders);
   headers.set('HX-Redirect', '/login');
-  return htmlResponse('', result.status, headers);
+  return htmlResponse('', 200, headers);
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -55,8 +56,8 @@ export const POST: APIRoute = async ({ request }) => {
 
   const result = await acceptStaffInvite({ request, body });
   if (!result.ok) {
-    return jsonResponse({ error: result.error }, result.status);
+    return jsonErrorResponse(result);
   }
 
-  return jsonResponse(result.body, result.status, result.headers);
+  return jsonResponse(result.data.body, 200, result.data.headers);
 };

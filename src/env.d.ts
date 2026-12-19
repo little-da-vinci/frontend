@@ -7,3 +7,12 @@ declare module '*.astro' {
 interface Window {
   htmx?: typeof import('htmx.org').default;
 }
+
+declare namespace App {
+  interface Locals {
+    session: import('@/features/auth').StaffSession | null;
+    user: import('@/features/auth').StaffUser | null;
+    ability: import('@/features/auth').AppAbility;
+    authError: string | null;
+  }
+}

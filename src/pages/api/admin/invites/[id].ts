@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { renderAdminPanelResponse } from '@/components/admin/admin-render';
 import { requireAdmin } from '@/features/auth';
 import { revokeStaffInvite } from '@/features/invites';
-import { respondAdminError } from '@/features/users';
+import { respondAdminError, respondAdminFailure } from '@/features/users';
 import { isHtmxRequest, jsonResponse } from '@/pkg/http';
 
 export const prerender = false;
@@ -10,7 +10,7 @@ export const prerender = false;
 export const DELETE: APIRoute = async ({ params, request }) => {
   const gate = await requireAdmin(request);
   if (!gate.ok) {
-    return respondAdminError(request, gate.status, gate.message, gate.code);
+    return respondAdminFailure(request, gate);
   }
 
   const inviteId = params.id?.trim();
@@ -19,9 +19,9 @@ export const DELETE: APIRoute = async ({ params, request }) => {
   }
 
   try {
-    const result = await revokeStaffInvite(gate.ctx.db, inviteId);
+    const result = await revokeStaffInvite(gate.data.db, inviteId);
     if (!result.ok) {
-      return respondAdminError(request, result.status, result.error);
+      return respondAdminFailure(request, result);
     }
 
     if (isHtmxRequest(request)) {

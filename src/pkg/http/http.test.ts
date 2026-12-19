@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { escapeHtml, htmlResponse, isHtmxRequest, jsonResponse, readJsonObject } from './index.ts';
+import {
+  escapeHtml,
+  fail,
+  htmlResponse,
+  isHtmxRequest,
+  jsonErrorResponse,
+  jsonResponse,
+  ok,
+  readJsonObject,
+} from './index.ts';
 
 await describe('escapeHtml', async () => {
   await it('escapes &, <, >, ", and single quotes while preserving plain text', () => {
@@ -69,5 +78,28 @@ await describe('readJsonObject', async () => {
     assert.equal(await readJsonObject(makeReq('"hello"')), null);
     assert.equal(await readJsonObject(makeReq('null')), null);
     assert.equal(await readJsonObject(makeReq('{invalid')), null);
+  });
+});
+
+await describe('ApiResponse helpers', async () => {
+  await it('builds void and data success objects cleanly', () => {
+    assert.deepEqual(ok(), { ok: true });
+    assert.deepEqual(ok({ id: 'u1' }), { ok: true, data: { id: 'u1' } });
+  });
+
+  await it('builds failures with optional code and serializes JSON errors', async () => {
+    const simple = fail(400, 'Bad input');
+    assert.deepEqual(simple, { ok: false, status: 400, error: 'Bad input' });
+
+    const coded = fail(403, 'Forbidden', 'FORBIDDEN');
+    assert.deepEqual(coded, { ok: false, status: 403, error: 'Forbidden', code: 'FORBIDDEN' });
+
+    const res = jsonErrorResponse(coded);
+    assert.equal(res.status, 403);
+    assert.deepEqual(await res.json(), { error: 'Forbidden', code: 'FORBIDDEN' });
+
+    const simpleRes = jsonErrorResponse(simple);
+    assert.equal(simpleRes.status, 400);
+    assert.deepEqual(await simpleRes.json(), { error: 'Bad input' });
   });
 });

@@ -1,19 +1,6 @@
-export interface PricingTier {
-  title: string;
-  amount: string;
-  unit: string;
-  featuredFlag?: string;
-  outcomes: string[];
-  ctaLabel: string;
-  ctaHref: string;
-  ctaVariant: 'primary' | 'outline';
-}
+import type { FaqItem, PricingTier } from './tuition.types';
 
-export interface FaqItem {
-  question: string;
-  answer: string;
-  open?: boolean;
-}
+export type { FaqItem, PricingTier } from './tuition.types';
 
 export const PRICING_TIERS: PricingTier[] = [
   {
