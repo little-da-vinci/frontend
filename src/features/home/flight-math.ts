@@ -1,11 +1,4 @@
-import {
-  FACE_DIR,
-  type FlightGeometry,
-  type HomeTarget,
-  type PadGeo,
-  type ParkKind,
-  type Point,
-} from './flight-types.ts';
+import type { FlightGeometry, PadGeo, ParkKind, Point } from './flight-types.ts';
 
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -47,6 +40,8 @@ export function computeGeometry(sections: HTMLElement[], header: HTMLElement | n
   const headerOffset = hr && hr.top < 0 ? hr.top : 0;
   const vh = window.innerHeight;
   const tops = sections.map((s) => s.getBoundingClientRect().top + sy - hh);
+  // Stop 0 rests at 0, where the brand line shows (D-19).
+  if (tops.length) tops[0] = 0;
   const pads: (PadGeo | null)[] = sections.map((s) => {
     const p = s.querySelector<HTMLElement>('[data-pad]');
     if (!p) return null;
@@ -60,67 +55,6 @@ export function computeGeometry(sections: HTMLElement[], header: HTMLElement | n
     ? { x: lr.left + lr.width * 0.55, y: lr.top - headerOffset + lr.height * 0.4 }
     : { x: 60, y: 36 };
   return { hh, vh, vw: window.innerWidth, avail: vh - hh, tops, pads, logo };
-}
-
-export function takeoffPath(
-  G: FlightGeometry,
-  S: Point,
-  side: 'left' | 'right',
-): [Point, Point, Point, Point] {
-  const dir = side === 'right' ? 1 : -1;
-  const exitX = side === 'right' ? G.vw + 160 : -160;
-  const dist = Math.abs(exitX - S.x);
-  const A = clamp(Math.min(G.vh * 0.36, G.vh - 90 - S.y), 50, 300);
-  return [
-    { x: S.x, y: S.y },
-    { x: S.x + dir * dist * 0.3, y: S.y + A },
-    { x: S.x + dir * dist * 0.66, y: S.y + A * 0.95 },
-    { x: exitX, y: S.y - G.vh * 0.05 },
-  ];
-}
-
-export function landingPath(
-  G: FlightGeometry,
-  E: Point,
-  type: ParkKind,
-  side: 'left' | 'right',
-): [Point, Point, Point, Point] {
-  const dir = side === 'left' ? 1 : -1;
-  const startX = side === 'left' ? -160 : G.vw + 160;
-  const dist = Math.abs(E.x - startX);
-  if (type === 'runway') {
-    const y0 = Math.max(G.hh + 60, E.y - G.vh * 0.5);
-    return [
-      { x: startX, y: y0 },
-      { x: startX + dir * dist * 0.35, y: y0 + 10 },
-      { x: E.x - dir * dist * 0.35, y: E.y - 6 },
-      { x: E.x, y: E.y },
-    ];
-  }
-  const y0 = clamp(E.y - 10, G.hh + 30, G.vh - 140);
-  const A = clamp(Math.min(G.vh * 0.2, G.vh - 100 - E.y), 40, 170);
-  return [
-    { x: startX, y: y0 },
-    { x: startX + dir * dist * 0.35, y: y0 + A },
-    { x: E.x - dir * dist * 0.3, y: E.y + A * 0.85 },
-    { x: E.x, y: E.y },
-  ];
-}
-
-export function homeTarget(
-  G: FlightGeometry,
-  sections: HTMLElement[],
-  k: number,
-  sy: number,
-): HomeTarget | null {
-  const t = parkOf(sections, k);
-  if (t === 'logo') return { x: G.logo.x, y: G.logo.y, vis: 0, face: 1, hidden: true };
-  if (t === 'cabin') return { x: G.vw / 2, y: G.vh / 2, vis: 0, face: 1, hidden: true };
-  const p = G.pads[k];
-  if (!p) return null;
-  const y = p.y - sy;
-  const vis = clamp((y - G.hh + 10) / 40, 0, 1) * clamp((G.vh + 30 - y) / 40, 0, 1);
-  return { x: p.x, y, vis, face: FACE_DIR[t] };
 }
 
 export function viewIndex(G: FlightGeometry, sy: number, count: number): number {
@@ -138,13 +72,5 @@ export function viewIndex(G: FlightGeometry, sy: number, count: number): number 
       }
     }
   }
-  return k;
-}
-
-export function currentIndex(G: FlightGeometry, sy: number): number {
-  let k = 0;
-  G.tops.forEach((t, i) => {
-    if (t <= sy + 4) k = i;
-  });
   return k;
 }

@@ -32,14 +32,12 @@ await describe('stopMoved', async () => {
 await describe('resizeAction', async () => {
   await it('does nothing when the stop did not move', () => {
     assert.equal(resizeAction('parked', false), 'none');
-    assert.equal(resizeAction('landing', false), 'none');
+    assert.equal(resizeAction('flying', false), 'none');
   });
   await it('aligns a parked plane', () => {
     assert.equal(resizeAction('parked', true), 'align');
   });
   await it('ends any flight whose stop moved', () => {
-    for (const m of ['takeoff', 'wait', 'landing', 'zoomin', 'reveal', 'zoomout'] as const) {
-      assert.equal(resizeAction(m, true), 'finish');
-    }
+    assert.equal(resizeAction('flying', true), 'finish');
   });
 });

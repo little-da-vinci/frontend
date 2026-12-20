@@ -18,13 +18,12 @@ export function bindFlightObservers(ctx: FlightObserversContext): () => void {
   window.addEventListener(
     'scroll',
     ctx.guard(() => {
-      ctx.setLastScrollT(performance.now());
       ctx.markInteractive();
       if (ctx.isLoopOn() || scrollRaf) return;
       scrollRaf = requestAnimationFrame(
-        ctx.guard((t: number) => {
+        ctx.guard(() => {
           scrollRaf = 0;
-          if (!ctx.isDestroyed()) ctx.onScrollTick(t);
+          if (!ctx.isDestroyed()) ctx.onScrollTick();
         }),
       );
     }),

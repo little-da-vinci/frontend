@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { applyStall, createFlightClock, MAX_FRAME_MS, turnStep } from './flight-clock.ts';
+import { createFlightClock, MAX_FRAME_MS, turnStep } from './flight-clock.ts';
+import { createProgress } from './flight-timeline.ts';
 
 /** Seconds the plane needs to turn from left to right at a given frame time. */
 function turnSeconds(frameMs: number): number {
@@ -13,19 +14,15 @@ function turnSeconds(frameMs: number): number {
   return t;
 }
 
-/** Elapsed flight time after frames of the given durations, as phases read it (now - t0). */
+/** Elapsed flight time in ms after frames of the given durations, as the progress of a flight counts it. */
 function runFlight(frames: number[]): number[] {
-  const clock = createFlightClock();
-  const F = { t0: 0, waitUntil: 0, lockUntil: 0 };
+  const total = 1e6;
+  const progress = createProgress(total, 0, 1000);
   let now = 1000;
-  clock.advance(now);
-  const elapsed: number[] = [];
-  for (const dt of frames) {
+  return frames.map((dt) => {
     now += dt;
-    applyStall(F, clock.advance(now));
-    elapsed.push(now - F.t0 - 1000);
-  }
-  return elapsed;
+    return progress.advance(now) * total;
+  });
 }
 
 await describe('FT-phongpx-v0.0.0.1-07 motion does not depend on the refresh rate', async () => {

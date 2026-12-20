@@ -44,20 +44,6 @@ export function createFlightClock(): FlightClock {
   };
 }
 
-/**
- * Push every deadline of a flight forward by the part of a stalled frame beyond the cap, so that the
- * flight resumes where it was and advances by at most MAX_FRAME_MS for that frame.
- */
-export function applyStall(
-  times: { t0: number; waitUntil: number; lockUntil: number },
-  excessMs: number,
-): void {
-  if (excessMs <= 0) return;
-  times.t0 += excessMs;
-  times.waitUntil += excessMs;
-  times.lockUntil += excessMs;
-}
-
 /** One step of the turn of the plane towards `face` (-1 or 1), `dtSec` seconds long. */
 export function turnStep(faceS: number, face: number, dtSec: number): number {
   const next = faceS + (face - faceS) * (1 - Math.exp(-TURN_RATE * Math.min(dtSec, MAX_FRAME_MS / 1000)));

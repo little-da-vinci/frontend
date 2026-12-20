@@ -1,9 +1,11 @@
 import { createFlightDom, drawPlane, hidePlaneElements, syncDock } from './flight-dom';
 import type { FlightDom } from './flight-dom.types';
-import { applyStall, createFlightClock } from './flight-clock';
+import { createFlightClock } from './flight-clock';
 import { createFxLevel, createTransitionMeter, type FxStorage } from './flight-fx';
-import { computeGeometry } from './flight-math';
+import { computeGeometry, parkOf } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
+import { cssTimings } from './flight-timing';
+import { FACE_DIR } from './flight-types';
 
 function sessionStore(): FxStorage | null {
   try {
@@ -30,40 +32,22 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     signal,
     dom: null as unknown as FlightDom,
     G: computeGeometry(sections, header),
-    F: {
-      mode: 'parked',
-      target: 0,
-      t0: 0,
-      from: null,
-      sy0: 0,
-      exitSide: 'right',
-      waitUntil: 0,
-      lockUntil: 0,
-      pos: null,
-      faceS: 1,
-      away: false,
-      fromZoom: false,
-      veilOut: false,
-      veil: 0,
-    },
+    F: { mode: 'parked', target: 0, pos: null, faceS: 1 },
     clock: createFlightClock(),
     fx: createFxLevel(location.search, sessionStore),
     meter: createTransitionMeter(),
     inFlight: false,
     destroyed: false,
     interactive: false,
-    lastScrollT: 0,
     loopOn: false,
     tickRaf: 0,
     wobbleTimer: 0,
-    cabinArriveTimer: 0,
-    scrollTimer: 0,
-    busyUntil: 0,
     atEnd: false,
     destroy: () => {
       rt.destroyBase();
     },
     goToRef: () => {},
+    finishFlight: () => {},
     guard:
       (fn) =>
       (...args) => {
@@ -76,11 +60,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
         }
       },
     frameStart: (now) => {
-      const excess = rt.clock.advance(now);
-      if (excess > 0) {
-        applyStall(rt.F, excess);
-        if (rt.busyUntil > 0) rt.busyUntil += excess;
-      }
+      rt.clock.advance(now);
       if (document.hidden) rt.meter.discard();
       rt.meter.frame(now);
     },
@@ -94,9 +74,9 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       rt.inFlight = inFlight;
       root.classList.toggle('is-in-flight', inFlight);
     },
-    isZoomPhase: () => rt.F.mode === 'zoomin' || rt.F.mode === 'zoomout' || rt.F.mode === 'reveal',
     topOf: (i) => {
       const max = Math.max(0, document.documentElement.scrollHeight - rt.G.vh);
+      if (i === 0) return 0;
       return rt.atEnd && i === sections.length - 1 ? max : Math.min(rt.G.tops[i], max);
     },
     jumpTo: (i) => {
@@ -143,6 +123,21 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       syncDock(rt.dom, rt.F.mode === 'parked' ? (rt.G.pads[rt.F.target]?.el ?? null) : null);
       drawPlane(rt.dom, rt.F, rt.clock.takeDt(), ...args);
     },
+    parkPlane: () => {
+      const k = rt.F.target;
+      const kind = parkOf(sections, k);
+      const pad = rt.G.pads[k];
+      if (kind === 'logo' || kind === 'cabin' || !pad) {
+        rt.hidePlane();
+        rt.landedOn(-1);
+        return;
+      }
+      // The plane faces its way at once, then CSS keeps it on its pad (D-05).
+      rt.F.faceS = FACE_DIR[kind];
+      rt.draw(pad.x, pad.y, 0, FACE_DIR[kind], 0, rt.G.vw < 768);
+      rt.landedOn(k);
+      rt.scheduleWobble(true);
+    },
     hidePlane: () => {
       hidePlaneElements(rt.dom, rt.F);
     },
@@ -151,13 +146,10 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       root.classList.remove('scroll-locked');
       rt.destroyed = true;
       rt.loopOn = false;
-      rt.busyUntil = 0;
       ac.abort();
       if (rt.tickRaf) cancelAnimationFrame(rt.tickRaf);
       rt.tickRaf = 0;
-      [rt.wobbleTimer, rt.cabinArriveTimer, rt.scrollTimer].forEach((id) => {
-        window.clearTimeout(id);
-      });
+      window.clearTimeout(rt.wobbleTimer);
       rt.dom.plane.remove();
       rt.dom.veil.remove();
       rt.dom.rail.remove();
@@ -174,12 +166,18 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
         'cabin-leave',
         'is-in-flight',
       );
+      Object.keys(cssTimings()).forEach((name) => {
+        root.style.removeProperty(name);
+      });
       delete root.dataset.fx;
       delete root.dataset.flightInit;
       if (import.meta.env.DEV) delete window.__flight;
     },
   };
 
+  Object.entries(cssTimings()).forEach(([name, value]) => {
+    root.style.setProperty(name, value);
+  });
   document.addEventListener(
     'visibilitychange',
     rt.guard(() => {

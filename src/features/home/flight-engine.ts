@@ -1,16 +1,13 @@
-import { applyVeil } from './flight-dom';
 import { createDirector } from './flight-director';
 import { createWheelGesture } from './flight-gesture';
 import { bindFlightInputListeners } from './flight-input';
-import { parkOf, viewIndex } from './flight-math';
+import { viewIndex } from './flight-math';
 import { placeAtStart } from './flight-start';
 import { alignAfterResize } from './flight-resize-align';
-import { createFlightNavigation } from './flight-navigation';
 import { bindFlightObservers } from './flight-observers';
-import { frameContext } from './flight-frame-context';
-import { stepFlightFrame } from './flight-phases';
+import { createFlightRunner } from './flight-runner';
 import { createFlightRuntime } from './flight-runtime';
-import { SETTLE_MS, type FlightEngineHandle, type FlightMode, type ParkKind } from './flight-types';
+import type { FlightEngineHandle, FlightMode, ParkKind } from './flight-types';
 
 export type { FlightEngineHandle, FlightMode, ParkKind };
 
@@ -54,63 +51,14 @@ function buildEngine(
     }
   };
 
-  const tick = rt.guard((now: number): void => {
-    rt.tickRaf = 0;
-    if (rt.destroyed) {
-      rt.loopOn = false;
-      return;
-    }
-    rt.frameStart(now);
-    render(now);
-    if (rt.F.mode !== 'parked') rt.tickRaf = requestAnimationFrame(tick);
-    else {
-      rt.loopOn = false;
-      rt.loopEnded();
-      director.landed();
-    }
+  const runner = createFlightRunner(rt, () => {
+    director.landed();
   });
-
-  const startLoop = () => {
-    if (rt.loopOn || rt.destroyed) return;
-    rt.loopOn = true;
-    rt.clock.reset();
-    rt.tickRaf = requestAnimationFrame(tick);
-  };
-
-  const nav = createFlightNavigation({
-    F: rt.F,
-    dom: rt.dom,
-    root,
-    sections,
-    getGeometry: () => rt.G,
-    guard: rt.guard,
-    isDestroyed: () => rt.destroyed,
-    isZoomPhase: rt.isZoomPhase,
-    beginTransition: (i) => {
-      if (i !== rt.F.target) rt.meter.start();
-    },
-    topOf: rt.topOf,
-    setActive: rt.setActive,
-    markInteractive: rt.markInteractive,
-    startLoop,
-    render: (now) => {
-      render(now);
-    },
-    clearWobble: () => {
-      window.clearTimeout(rt.wobbleTimer);
-    },
-    getScrollTimer: () => rt.scrollTimer,
-    setScrollTimer: (id) => {
-      rt.scrollTimer = id;
-    },
-    setBusyUntil: (v) => {
-      rt.busyUntil = v;
-    },
-  });
+  rt.finishFlight = runner.finish;
   const wheel = createWheelGesture();
   const director = createDirector({
     rt,
-    goTo: nav.goTo,
+    runner,
     onFlightStart: () => {
       wheel.consume();
     },
@@ -119,33 +67,13 @@ function buildEngine(
     director.dispatch({ kind: 'goto', stop: i, focus: true });
   };
 
-  function render(now?: number): void {
-    if (rt.destroyed) return;
-    const tNow = now || performance.now();
-    const sy = window.scrollY;
-    const view = viewIndex(rt.G, sy, N);
-    rt.setActive(view);
-
-    if (rt.F.mode === 'parked' && view !== rt.F.target) {
-      rt.atEnd = false;
-      const touchCabin = parkOf(sections, view) === 'cabin' || parkOf(sections, rt.F.target) === 'cabin';
-      nav.fly(view, touchCabin ? undefined : { overshoot: true });
-    } else if (
-      !rt.isZoomPhase() &&
-      rt.F.mode !== 'parked' &&
-      view !== rt.F.target &&
-      tNow > rt.F.lockUntil &&
-      tNow >= rt.busyUntil &&
-      tNow - rt.lastScrollT > SETTLE_MS
-    ) {
-      rt.F.target = view;
-    }
-    rt.F.veil = 0;
-
-    stepFlightFrame(frameContext(rt), tNow, sy, rt.G.vw < 768);
-
-    applyVeil(rt.dom, rt.F.veil);
-    rt.syncInFlight();
+  /** The browser moved the page while the plane is parked: the plane lands on the stop shown. */
+  function render(): void {
+    if (rt.destroyed || rt.F.mode !== 'parked') return;
+    const view = viewIndex(rt.G, window.scrollY, N);
+    if (view === rt.F.target) return;
+    rt.atEnd = false;
+    runner.start(view, { landingOnly: true });
   }
 
   bindFlightInputListeners({
@@ -164,27 +92,26 @@ function buildEngine(
     signal: rt.signal,
     guard: rt.guard,
     isDestroyed: () => rt.destroyed,
-    onScrollTick: (t) => {
-      render(t);
+    onScrollTick: () => {
+      render();
     },
     onRelayout: () => {
       alignAfterResize(rt);
       render();
     },
     markInteractive: rt.markInteractive,
-    setLastScrollT: (t) => {
-      rt.lastScrollT = t;
-    },
     isLoopOn: () => rt.loopOn,
   });
 
-  placeAtStart(rt, startLoop);
+  placeAtStart(rt, runner);
 
   root.dataset.fx = rt.fx.level();
   root.classList.add('flight-ready');
   if (import.meta.env.DEV) {
     window.__flight = {
-      goTo: nav.goTo,
+      goTo: (i, opts) => {
+        director.dispatch({ kind: 'goto', stop: i, focus: opts?.focus });
+      },
       F: rt.F,
       get G() {
         return rt.G;
