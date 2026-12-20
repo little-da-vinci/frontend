@@ -7,10 +7,9 @@ export interface FlightNavContext {
   root: HTMLElement;
   sections: HTMLElement[];
   getGeometry: () => FlightGeometry;
-  reduce: () => boolean;
   isDestroyed: () => boolean;
   isZoomPhase: () => boolean;
-  isLocked: () => boolean;
+  guard: <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
   topOf: (i: number) => number;
   setActive: (i: number) => void;
   markInteractive: () => void;

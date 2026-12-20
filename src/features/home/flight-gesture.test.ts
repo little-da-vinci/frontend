@@ -22,19 +22,19 @@ function swipe(start: number, sign: 1 | -1, peak = 80): [number, number][] {
   return out;
 }
 
-describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', () => {
-  it('FT-09 one wheel notch gives one next', () => {
+await describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', async () => {
+  await it('FT-09 one wheel notch gives one next', () => {
     assert.deepEqual(run([[1000, 100]]), [1]);
   });
 
-  it('FT-09 a touchpad swipe with inertia gives one next', () => {
+  await it('FT-09 a touchpad swipe with inertia gives one next', () => {
     const events = swipe(0, 1);
     assert.equal(events.length, 60);
     assert.ok(events[59][0] - events[0][0] >= 880);
     assert.deepEqual(run(events), [1]);
   });
 
-  it('FT-09 sizes 1 then 9 are one gesture, not two', () => {
+  await it('FT-09 sizes 1 then 9 are one gesture, not two', () => {
     assert.deepEqual(
       run([
         [0, 1],
@@ -46,19 +46,19 @@ describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', () => {
     );
   });
 
-  it('FT-09 two separate swipes give two commands', () => {
+  await it('FT-09 two separate swipes give two commands', () => {
     const first = swipe(0, 1);
     const end = first[first.length - 1][0];
     assert.deepEqual(run([...first, ...swipe(end + 400, 1)]), [1, 1]);
   });
 
-  it('FT-09 a swipe in the other direction gives previous', () => {
+  await it('FT-09 a swipe in the other direction gives previous', () => {
     const first = swipe(0, 1);
     const end = first[first.length - 1][0];
     assert.deepEqual(run([...first, ...swipe(end + 400, -1)]), [1, -1]);
   });
 
-  it('FT-09 a reversal without a pause starts a new gesture', () => {
+  await it('FT-09 a reversal without a pause starts a new gesture', () => {
     assert.deepEqual(
       run([
         [0, 40],
@@ -70,7 +70,7 @@ describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', () => {
     );
   });
 
-  it('FT-09 a clear rise after the size has fallen starts a new gesture', () => {
+  await it('FT-09 a clear rise after the size has fallen starts a new gesture', () => {
     const events: [number, number][] = [
       [0, 80],
       [20, 60],
@@ -84,7 +84,7 @@ describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', () => {
     assert.deepEqual(run(events), [1, 1]);
   });
 
-  it('FT-09 jitter in the tail of a swipe is not a new gesture', () => {
+  await it('FT-09 jitter in the tail of a swipe is not a new gesture', () => {
     const tail: [number, number][] = [
       [0, 80],
       [20, 40],
@@ -98,7 +98,7 @@ describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', () => {
     assert.deepEqual(run(tail), [1]);
   });
 
-  it('FT-09 a very small move gives no command', () => {
+  await it('FT-09 a very small move gives no command', () => {
     assert.deepEqual(run([[0, 2]]), []);
     assert.deepEqual(
       run([
@@ -109,7 +109,7 @@ describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', () => {
     );
   });
 
-  it('FT-09 a gesture that began before a flight gives none after it', () => {
+  await it('FT-09 a gesture that began before a flight gives none after it', () => {
     const gesture = createWheelGesture();
     assert.equal(gesture.feed({ time: 0, deltaY: 1, deltaMode: 0 }), 0);
     gesture.consume();
@@ -117,7 +117,7 @@ describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', () => {
     assert.equal(gesture.feed({ time: 500, deltaY: 60, deltaMode: 0 }), 1);
   });
 
-  it('FT-09 lines and pages are counted in pixels', () => {
+  await it('FT-09 lines and pages are counted in pixels', () => {
     assert.equal(wheelPixels(3, 1), 48);
     assert.equal(wheelPixels(1, 2, 700), 700);
     assert.equal(wheelPixels(5, 0), 5);

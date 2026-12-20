@@ -1,90 +1,100 @@
-import { currentIndex } from './flight-math';
 import type { FlightTouchContext } from './flight-touch.types';
+import { isMenuOpen, isPinchZoomed } from './flight-native';
 
+/** A swipe must travel this far to give a command. */
+const SWIPE_PX = 30;
+/** The first move decides what the swipe is, once it travelled this far. */
+const DECIDE_PX = 6;
+
+/**
+ * One finger moving up or down is one command, given when the finger lifts (D-18). Two or more fingers,
+ * a sideways move, a pinch-zoomed page, an open menu and a downward swipe at the top (pull to refresh)
+ * stay with the browser.
+ */
 export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
-  const { signal, sections } = ctx;
-  const last = sections.length - 1;
-  let tx: number | null = null;
-  let ty: number | null = null;
-  let tDir = 0;
-  let tOwn = false;
-  let tLocked = false;
+  const { signal } = ctx;
+  let x0 = 0;
+  let y0 = 0;
+  let dir: 1 | -1 | 0 = 0;
+  /** The swipe is ours: its moves are cancelled and its end gives a command. */
+  let own = false;
+  /** Left to the browser until every finger is up. */
+  let ignored = false;
+  let serial = 0;
 
   window.addEventListener(
     'touchstart',
-    (ev) => {
+    ctx.guard((ev: TouchEvent) => {
       ctx.markInteractive();
       if (ev.touches.length !== 1) {
-        ty = null;
-        tLocked = false;
+        ignored = true;
+        own = false;
         return;
       }
-      tLocked = ctx.isLocked();
-      if (tLocked) {
-        ty = null;
-        tOwn = false;
-        tDir = 0;
-        return;
-      }
-      tx = ev.touches[0].clientX;
-      ty = ev.touches[0].clientY;
-      tDir = 0;
-      tOwn = false;
-    },
+      ignored = isMenuOpen() || isPinchZoomed();
+      own = false;
+      dir = 0;
+      x0 = ev.touches[0].clientX;
+      y0 = ev.touches[0].clientY;
+      serial = ctx.serial();
+    }),
     { passive: true, signal },
   );
 
   window.addEventListener(
     'touchmove',
-    (ev) => {
-      if (tLocked || ctx.isLocked()) {
-        if (ev.cancelable) ev.preventDefault();
-        return;
+    ctx.guard((ev: TouchEvent) => {
+      if (ev.touches.length > 1) {
+        ignored = true;
+        own = false;
       }
-      if (ty == null || tx == null) return;
-      const dx = tx - ev.touches[0].clientX;
-      const dy = ty - ev.touches[0].clientY;
-      if (!tDir) {
-        if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          ty = null;
+      if (ignored) return;
+      const dx = x0 - ev.touches[0].clientX;
+      const dy = y0 - ev.touches[0].clientY;
+      if (!dir) {
+        if (Math.abs(dy) < DECIDE_PX && Math.abs(dx) < DECIDE_PX) return;
+        const target = ev.target as Element | null;
+        if (Math.abs(dx) > Math.abs(dy) || target?.closest('[data-free-scroll], input, textarea, select')) {
+          ignored = true;
           return;
         }
-        const evTarget = ev.target as Element | null;
-        if (
-          document.body.classList.contains('menu-open') ||
-          evTarget?.closest('[data-free-scroll], input, textarea, select')
-        ) {
-          ty = null;
+        dir = dy > 0 ? 1 : -1;
+        if (dir < 0 && ctx.currentStop() === 0) {
+          ignored = true;
           return;
         }
-        tDir = dy > 0 ? 1 : -1;
-        const G = ctx.getGeometry();
-        const i = currentIndex(G, window.scrollY);
-        const native =
-          (tDir > 0 && i === last) ||
-          (tDir < 0 && i === 0) ||
-          (tDir < 0 && i === last && window.scrollY > G.tops[last] + 2) ||
-          ctx.canScrollInside(i, tDir);
-        tOwn = !native && ev.cancelable;
+        own = ev.cancelable;
       }
-      if (tOwn) ev.preventDefault();
-    },
+      if (own) ev.preventDefault();
+    }),
     { passive: false, signal },
   );
 
+  const finish = (ev: TouchEvent, cancelled: boolean) => {
+    if (ev.touches.length > 0) return;
+    const give = own && !ignored && !cancelled && dir !== 0 && serial === ctx.serial();
+    const dy = y0 - ev.changedTouches[0].clientY;
+    own = false;
+    ignored = false;
+    const sign = dir;
+    dir = 0;
+    if (give && Math.abs(dy) > SWIPE_PX && sign !== 0) {
+      ctx.dispatch({ kind: sign > 0 ? 'next' : 'previous' });
+    }
+  };
+
   window.addEventListener(
     'touchend',
-    (ev) => {
-      if (!tLocked && !ctx.isLocked() && tOwn && ty != null) {
-        const dy = ty - ev.changedTouches[0].clientY;
-        if (Math.abs(dy) > 30) ctx.goTo(currentIndex(ctx.getGeometry(), window.scrollY) + tDir);
-      }
-      ty = null;
-      tOwn = false;
-      tDir = 0;
-      tLocked = false;
-    },
+    ctx.guard((ev: TouchEvent) => {
+      finish(ev, false);
+    }),
+    { passive: true, signal },
+  );
+  window.addEventListener(
+    'touchcancel',
+    ctx.guard((ev: TouchEvent) => {
+      finish(ev, true);
+    }),
     { passive: true, signal },
   );
 }

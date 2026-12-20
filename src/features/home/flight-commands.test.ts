@@ -13,8 +13,8 @@ const STOPS = 9;
 const next: FlightCommand = { kind: 'next' };
 const previous: FlightCommand = { kind: 'previous' };
 
-describe('FT-phongpx-v0.0.0.1-09 from command to stop', () => {
-  it('FT-09 each command leads to its stop', () => {
+await describe('FT-phongpx-v0.0.0.1-09 from command to stop', async () => {
+  await it('FT-09 each command leads to its stop', () => {
     assert.equal(stopFor(3, next, STOPS), 4);
     assert.equal(stopFor(3, previous, STOPS), 2);
     assert.equal(stopFor(3, { kind: 'first' }, STOPS), 0);
@@ -23,14 +23,14 @@ describe('FT-phongpx-v0.0.0.1-09 from command to stop', () => {
     assert.equal(stopFor(3, { kind: 'goto', stop: 99 }, STOPS), 8);
   });
 
-  it('FT-09 at the ends of the page the stop does not change', () => {
+  await it('FT-09 at the ends of the page the stop does not change', () => {
     const queue = createCommandQueue(STOPS);
     assert.equal(queue.give(previous, { current: 0, busy: false }), null);
     assert.equal(queue.give(next, { current: 8, busy: false }), null);
     assert.equal(queue.give(next, { current: 7, busy: false }), 8);
   });
 
-  it('FT-09 a command during a flight is remembered once and run once after the landing', () => {
+  await it('FT-09 a command during a flight is remembered once and run once after the landing', () => {
     const queue = createCommandQueue(STOPS);
     assert.equal(queue.give(next, { current: 0, busy: false }), 1);
     for (let i = 0; i < 7; i++) assert.equal(queue.give(next, { current: 0, busy: true }), null);
@@ -40,7 +40,7 @@ describe('FT-phongpx-v0.0.0.1-09 from command to stop', () => {
     assert.equal(queue.pending(), null);
   });
 
-  it('FT-09 8 presses on stage 01 lead to stage 02 and then stage 03', () => {
+  await it('FT-09 8 presses on stage 01 lead to stage 02 and then stage 03', () => {
     const queue = createCommandQueue(STOPS);
     let current = 0;
     const first = queue.give(next, { current, busy: false });
@@ -53,7 +53,7 @@ describe('FT-phongpx-v0.0.0.1-09 from command to stop', () => {
     assert.equal(queue.landed(current), null);
   });
 
-  it('FT-09 the latest command replaces the former', () => {
+  await it('FT-09 the latest command replaces the former', () => {
     const queue = createCommandQueue(STOPS);
     queue.give(next, { current: 1, busy: true });
     queue.give({ kind: 'goto', stop: 6 }, { current: 1, busy: true });
@@ -61,18 +61,18 @@ describe('FT-phongpx-v0.0.0.1-09 from command to stop', () => {
     assert.deepEqual(queue.landed(2), { stop: 1, command: previous });
   });
 
-  it('FT-09 with nothing remembered no other flight starts', () => {
+  await it('FT-09 with nothing remembered no other flight starts', () => {
     const queue = createCommandQueue(STOPS);
     assert.equal(queue.landed(1), null);
   });
 
-  it('FT-09 a remembered command that leads nowhere is dropped', () => {
+  await it('FT-09 a remembered command that leads nowhere is dropped', () => {
     const queue = createCommandQueue(STOPS);
     queue.give({ kind: 'goto', stop: 2 }, { current: 1, busy: true });
     assert.equal(queue.landed(2), null);
   });
 
-  it('FT-09 clearing forgets the remembered command', () => {
+  await it('FT-09 clearing forgets the remembered command', () => {
     const queue = createCommandQueue(STOPS);
     queue.give(next, { current: 1, busy: true });
     queue.clear();
@@ -90,8 +90,8 @@ const key = (k: string, extra: Partial<KeyInput> = {}): KeyInput => ({
 });
 const free: KeyContext = { typing: false, menuOpen: false, onButton: false };
 
-describe('FT-phongpx-v0.0.0.1-09 keys give commands (D-17)', () => {
-  it('FT-09 keys that move forward and back', () => {
+await describe('FT-phongpx-v0.0.0.1-09 keys give commands (D-17)', async () => {
+  await it('FT-09 keys that move forward and back', () => {
     for (const k of ['ArrowDown', 'PageDown', ' ']) assert.deepEqual(commandForKey(key(k), free), next);
     for (const k of ['ArrowUp', 'PageUp']) assert.deepEqual(commandForKey(key(k), free), previous);
     assert.deepEqual(commandForKey(key(' ', { shiftKey: true }), free), previous);
@@ -99,7 +99,7 @@ describe('FT-phongpx-v0.0.0.1-09 keys give commands (D-17)', () => {
     assert.deepEqual(commandForKey(key('End'), free), { kind: 'last' });
   });
 
-  it('FT-09 other keys and modified keys are left to the browser', () => {
+  await it('FT-09 other keys and modified keys are left to the browser', () => {
     assert.equal(commandForKey(key('a'), free), null);
     assert.equal(commandForKey(key('Tab'), free), null);
     assert.equal(commandForKey(key('ArrowDown', { altKey: true }), free), null);
@@ -109,7 +109,7 @@ describe('FT-phongpx-v0.0.0.1-09 keys give commands (D-17)', () => {
     assert.equal(commandForKey(key('End', { shiftKey: true }), free), null);
   });
 
-  it('FT-09 typing, an open menu and Space on a button are left to the browser', () => {
+  await it('FT-09 typing, an open menu and Space on a button are left to the browser', () => {
     assert.equal(commandForKey(key('ArrowDown'), { ...free, typing: true }), null);
     assert.equal(commandForKey(key('Home'), { ...free, typing: true }), null);
     assert.equal(commandForKey(key('PageDown'), { ...free, menuOpen: true }), null);

@@ -39,12 +39,6 @@ export function createFlightNavigation(ctx: FlightNavContext) {
   function fly(k: number, { overshoot = false }: { overshoot?: boolean } = {}): void {
     const G = ctx.getGeometry();
     k = clamp(k, 0, N - 1);
-    if (ctx.reduce()) {
-      F.mode = 'parked';
-      F.target = k;
-      ctx.render();
-      return;
-    }
     if (k === F.target || ctx.isZoomPhase()) return;
     const now = performance.now();
     ctx.clearWobble();
@@ -113,8 +107,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
   function goTo(i: number, opts: GoToOptions = {}): void {
     i = clamp(i, 0, N - 1);
     const top = ctx.topOf(i);
-    const smooth = !ctx.reduce() && opts.smooth !== false;
-    if (smooth && ctx.isLocked()) return;
+    const smooth = opts.smooth !== false;
     if (ctx.getScrollTimer()) {
       window.clearTimeout(ctx.getScrollTimer());
       ctx.setScrollTimer(0);
@@ -175,7 +168,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
       ctx.setScrollTimer(0);
       if (!ctx.isDestroyed()) window.scrollTo({ top, behavior: 'smooth' });
     };
-    if (delay) ctx.setScrollTimer(window.setTimeout(go, delay));
+    if (delay) ctx.setScrollTimer(window.setTimeout(ctx.guard(go), delay));
     else go();
     focusIt();
   }

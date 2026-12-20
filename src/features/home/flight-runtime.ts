@@ -16,7 +16,6 @@ function sessionStore(): FxStorage | null {
 export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
   const root = document.documentElement;
   const header = document.querySelector<HTMLElement>('.site-header');
-  const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ac = new AbortController();
   const { signal } = ac;
 
@@ -27,7 +26,6 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     root,
     sections,
     header,
-    reduceMQ,
     ac,
     signal,
     dom: null as unknown as FlightDom,
@@ -61,8 +59,22 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     cabinArriveTimer: 0,
     scrollTimer: 0,
     busyUntil: 0,
+    atEnd: false,
+    destroy: () => {
+      rt.destroyBase();
+    },
     goToRef: () => {},
-    reduce: () => reduceMQ.matches,
+    guard:
+      (fn) =>
+      (...args) => {
+        if (rt.destroyed) return;
+        try {
+          fn(...args);
+        } catch (error) {
+          console.error('[flight] the engine failed and releases the page', error);
+          rt.destroy();
+        }
+      },
     frameStart: (now) => {
       const excess = rt.clock.advance(now);
       if (excess > 0) {
@@ -83,8 +95,10 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       root.classList.toggle('is-in-flight', inFlight);
     },
     isZoomPhase: () => rt.F.mode === 'zoomin' || rt.F.mode === 'zoomout' || rt.F.mode === 'reveal',
-    isLocked: () => rt.isZoomPhase() || (rt.F.mode !== 'parked' && performance.now() < rt.busyUntil),
-    topOf: (i) => Math.min(rt.G.tops[i], document.documentElement.scrollHeight - rt.G.vh),
+    topOf: (i) => {
+      const max = Math.max(0, document.documentElement.scrollHeight - rt.G.vh);
+      return rt.atEnd && i === sections.length - 1 ? max : Math.min(rt.G.tops[i], max);
+    },
     jumpTo: (i) => {
       window.scrollTo({ top: rt.topOf(i), behavior: 'instant' });
     },
@@ -111,9 +125,9 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     },
     scheduleWobble: (first) => {
       window.clearTimeout(rt.wobbleTimer);
-      if (rt.destroyed || rt.reduce()) return;
+      if (rt.destroyed) return;
       rt.wobbleTimer = window.setTimeout(
-        () => {
+        rt.guard(() => {
           if (rt.destroyed) return;
           if (rt.F.mode === 'parked' && !document.hidden && rt.F.pos && rt.F.pos.vis > 0.9) {
             rt.dom.plane.classList.remove('is-wobble');
@@ -121,7 +135,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
             rt.dom.plane.classList.add('is-wobble');
           }
           rt.scheduleWobble(false);
-        },
+        }),
         first ? 1600 : 4500 + Math.random() * 3500,
       );
     },
@@ -133,6 +147,8 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       hidePlaneElements(rt.dom, rt.F);
     },
     destroyBase: () => {
+      // Release first: whatever fails below, the visitor is never trapped (INV-007).
+      root.classList.remove('scroll-locked');
       rt.destroyed = true;
       rt.loopOn = false;
       rt.busyUntil = 0;
@@ -166,23 +182,23 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
 
   document.addEventListener(
     'visibilitychange',
-    () => {
+    rt.guard(() => {
       if (document.hidden) rt.meter.discard();
-    },
+    }),
     { signal },
   );
   rt.dom = createFlightDom(
     sections,
-    (i) => {
+    rt.guard((i) => {
       rt.goToRef(i);
-    },
+    }),
     signal,
   );
   rt.dom.plane.addEventListener(
     'animationend',
-    () => {
+    rt.guard(() => {
       rt.dom.plane.classList.remove('is-wobble');
-    },
+    }),
     { signal },
   );
 

@@ -7,7 +7,6 @@ export interface FlightRuntime {
   root: HTMLElement;
   sections: HTMLElement[];
   header: HTMLElement | null;
-  reduceMQ: MediaQueryList;
   ac: AbortController;
   signal: AbortSignal;
   dom: FlightDom;
@@ -26,15 +25,19 @@ export interface FlightRuntime {
   cabinArriveTimer: number;
   scrollTimer: number;
   busyUntil: number;
+  /** The current stop is the end of the page, with the footer (stop 8, D-19). */
+  atEnd: boolean;
   goToRef: (i: number, opts?: GoToOptions) => void;
-  reduce: () => boolean;
+  /** Wraps a listener, timer or frame: an exception destroys the engine, which releases the page (D-12). */
+  guard: <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
+  /** Set by the engine: what destroying it means. */
+  destroy: () => void;
   /** Start of a frame of the loop: stall handling and the measure of the transition. */
   frameStart: (now: number) => void;
   /** The loop stopped: the level may change now, after the landing (D-08). */
   loopEnded: () => void;
   syncInFlight: () => void;
   isZoomPhase: () => boolean;
-  isLocked: () => boolean;
   topOf: (i: number) => number;
   jumpTo: (i: number) => void;
   relayout: () => void;

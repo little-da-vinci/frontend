@@ -1,6 +1,6 @@
 export interface FlightObserversContext {
   signal: AbortSignal;
-  reduceMQ: MediaQueryList;
+  guard: <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
   isDestroyed: () => boolean;
   onScrollTick: (now: number) => void;
   onRelayout: () => void;
