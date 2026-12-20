@@ -101,3 +101,12 @@ export function createTransitionMeter(): TransitionMeter {
     },
   };
 }
+
+/** The session storage, or `null` where the browser refuses it. */
+export function sessionStore(): FxStorage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}

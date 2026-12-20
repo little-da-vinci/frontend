@@ -1,0 +1,97 @@
+/**
+ * What the engine does when the browser moves the page by itself (D-25, D-26). Pure: which stop a move leads
+ * to, when it has settled, what is kept in `history.state`, how far a focused element must move to be seen,
+ * and the words of the dot rail (D-27). The DOM side is `flight-sync.ts`.
+ */
+
+/** The page is where the director last wrote it, give or take this: more is a move by the browser. */
+export const BROWSER_MOVE_PX = 1;
+/** A move is followed once nothing has scrolled for this long. */
+export const SETTLE_MS = 100;
+/** A pointer that stays down longer than this no longer holds the page back. */
+export const POINTER_WAIT_MS = 3000;
+
+export const isBrowserMove = (written: number, now: number): boolean =>
+  Math.abs(now - written) > BROWSER_MOVE_PX;
+
+/** What happened since the page was last in step with the director. */
+export interface Moves {
+  /** The stop where the focus moved to, or `null`. */
+  focus: number | null;
+  /** The stop named by a changed hash, or `null`. */
+  hash: number | null;
+  /** The stop of a history move (`popstate`, a restored page), or `null`. */
+  history: number | null;
+  /** The document was scrolled by something other than the director. */
+  scrolled: boolean;
+}
+
+export const noMoves = (): Moves => ({ focus: null, hash: null, history: null, scrolled: false });
+
+export const hasMoves = (m: Moves): boolean =>
+  m.focus !== null || m.hash !== null || m.history !== null || m.scrolled;
+
+/**
+ * The stop to adopt (D-25). A history move or a hash names it; else where the focus moved; else the last stop
+ * when the page is at its maximum scroll; else the stage at the middle of the screen. `null`: nothing to adopt.
+ */
+export function chooseStop(m: Moves, view: { atMax: boolean; middle: number; last: number }): number | null {
+  if (m.history !== null) return m.history;
+  if (m.hash !== null) return m.hash;
+  if (m.focus !== null) return m.focus;
+  if (!m.scrolled) return null;
+  return view.atMax ? view.last : view.middle;
+}
+
+/** The stage at the middle of the screen: the last one whose top is at or above it. */
+export function stageAtMiddle(tops: readonly number[], scrollY: number, avail: number): number {
+  const mid = scrollY + avail / 2;
+  let k = 0;
+  tops.forEach((t, i) => {
+    if (t <= mid) k = i;
+  });
+  return k;
+}
+
+/** Has the move settled? No event for `SETTLE_MS`, and no pointer down (unless it has been down very long). */
+export function isSettled(t: {
+  now: number;
+  lastEvent: number;
+  firstEvent: number;
+  pointerDown: boolean;
+}): boolean {
+  if (t.now - t.lastEvent < SETTLE_MS) return false;
+  return !t.pointerDown || t.now - t.firstEvent > POINTER_WAIT_MS;
+}
+
+type StateObject = Record<string, unknown>;
+
+const isObject = (v: unknown): v is StateObject => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** `history.state` with the stop added: whatever else is in it stays (D-26). */
+export function withStop(state: unknown, stop: number): StateObject {
+  return { ...(isObject(state) ? state : {}), ldvStop: stop };
+}
+
+/** The stop stored in `history.state`, if it is one of `stops` stops. */
+export function storedStop(state: unknown, stops: number): number | null {
+  if (!isObject(state)) return null;
+  const v = state.ldvStop;
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < stops ? v : null;
+}
+
+/** How far a scroller must move so that the box `[top, bottom]` is inside `[from, to]`; 0 when it is. */
+export function shiftToSee(box: { top: number; bottom: number }, from: number, to: number): number {
+  if (box.top >= from && box.bottom <= to) return 0;
+  if (box.bottom - box.top > to - from || box.top < from) return box.top - from;
+  return box.bottom - to;
+}
+
+const two = (n: number): string => String(n).padStart(2, '0');
+
+/** "Chặng 03 trên 8: Phương pháp" (D-27). `index` is from 0. */
+export const railLabel = (index: number, count: number, name: string): string =>
+  `Chặng ${two(index + 1)} trên ${String(count)}: ${name}`;
+
+/** "3/8" (D-27). `index` is from 0. */
+export const railCounter = (index: number, count: number): string => `${String(index + 1)}/${String(count)}`;

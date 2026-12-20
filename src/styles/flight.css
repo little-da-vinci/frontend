@@ -472,7 +472,7 @@
 
   .runway__label {
     position: absolute;
-    right: 24px;
+    right: calc(var(--gutter) + 8px);
     top: 50%;
     transform: translateY(-50%);
     font-size: var(--fs-12);
@@ -602,7 +602,13 @@
     will-change: opacity;
   }
 
+  /*
+   * The dot rail (D-27). A dot is 28px high where the height allows and shrinks with it, so that the 8 dots
+   * and the counter always fit between the header and the contact bar.
+   */
   .rail {
+    --rail-dot: clamp(16px, calc((100svh - var(--chrome, 73px) - var(--bar, 0px) - 44px) / 8), 28px);
+
     position: fixed;
     right: 20px;
     top: 50%;
@@ -610,12 +616,13 @@
     z-index: 40;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 6px;
   }
 
   .rail__dot {
     width: 28px;
-    height: 28px;
+    height: var(--rail-dot);
     padding: 0;
     border: 0;
     background: none;
@@ -636,7 +643,7 @@
       background 0.2s;
   }
 
-  .rail__dot[aria-current]::before {
+  .rail__dot[aria-current='true']::before {
     background: var(--lime);
     border-color: var(--navy);
     transform: scale(1.25);
@@ -646,9 +653,34 @@
     transform: scale(1.25);
   }
 
+  /* The counter: "3/8". It stays clear of the dots' touch targets and takes no tap. */
+  .rail__count {
+    width: 100%;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: var(--navy);
+    background: var(--white);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+
+  /*
+   * Below 1280px the rail sits inside the page gutter (20, 32 or 48px), between the header and the contact
+   * bar, where no text stands. The dots keep the width of the gutter: no tap meant for the content lands on one.
+   */
   @media (max-width: 1279px) {
     .rail {
-      display: none;
+      right: 0;
+      top: calc((var(--chrome, 73px) + 100svh - var(--bar, 0px)) / 2);
+      width: var(--gutter);
+      gap: 2px;
+    }
+
+    .rail__dot {
+      width: 100%;
     }
   }
 

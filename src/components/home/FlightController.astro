@@ -44,6 +44,16 @@
     function releaseGate(): void {
       root.classList.remove('scroll-locked');
       root.dataset.flightGate = 'expired';
+      restoreAuto();
+    }
+
+    /** A release gives the browser its own scroll restoration back (D-26). */
+    function restoreAuto(): void {
+      try {
+        history.scrollRestoration = 'auto';
+      } catch {
+        // Some browsers refuse; nothing else to do.
+      }
     }
 
     let handle: FlightEngineHandle | null = null;
@@ -52,6 +62,7 @@
       handle?.destroy();
       handle = null;
       root.classList.remove('scroll-locked');
+      restoreAuto();
     }
 
     function bootFlight(): void {

@@ -1,9 +1,10 @@
+import { createAdopt } from './flight-adopt';
+import { createFocus } from './flight-focus';
 import { createCommandQueue, stopFor, type FlightCommand } from './flight-commands';
-import { clamp, easeInOut, lerp } from './flight-math';
 import type { FlightRunner } from './flight-runner';
 import type { FlightRuntime } from './flight-runtime.types';
 import { atEdge, keyStepTarget, routeGesture, type GestureRoute, type ScrollBox } from './flight-scroll';
-import { END_SLIDE_MS } from './flight-timing';
+import { createSlide } from './flight-slide';
 
 export interface FlightDirector {
   /** Gives a command: it runs now, or it is the one remembered until the landing (D-16). */
@@ -21,6 +22,15 @@ export interface FlightDirector {
   route: (dir: 1 | -1) => GestureRoute;
   /** The scroller of the current stop: its scene, or the footer at the end of the page. */
   scroller: () => HTMLElement | null;
+  /**
+   * The browser moved the page to stop `to` (D-25): align the page at once, keep the inner scroll and play the
+   * landing only. During a flight it fills the command slot. `seeFocus`: bring the focused element into view.
+   */
+  adopt: (to: number, seeFocus: boolean) => void;
+  /** Aligns the page to the current stop again, with no plane move (a page restored from the cache). */
+  realign: () => void;
+  /** The director is moving the focus itself (to a heading, to the new stage): `focusin` is not the browser's. */
+  ownFocus: () => boolean;
 }
 
 const boxOf = (el: HTMLElement): ScrollBox => ({
@@ -48,26 +58,29 @@ interface DirectorContext {
   runner: FlightRunner;
   /** The gesture of an input that is still going gives no more commands. */
   onFlightStart: () => void;
+  /** The page rests on a stop: it is remembered for Back and reload (D-26). */
+  onStop: (stop: number) => void;
 }
 
 /**
  * Owns the current stop (ADR-0001): every input arrives here as a command. A transition between stops is
  * one run of the timeline (ADR-0002); the end of the page is a plain slide (D-20).
  */
-export function createDirector({ rt, runner, onFlightStart }: DirectorContext): FlightDirector {
+export function createDirector({ rt, runner, onFlightStart, onStop }: DirectorContext): FlightDirector {
   const { sections } = rt;
   const last = sections.length - 1;
   const stops = sections.length + 1;
   const queue = createCommandQueue(stops);
   let started = 0;
   const footer = document.querySelector<HTMLElement>('.site-footer');
-  let sliding = false;
-  let slideRaf = 0;
   /** The target a link named inside the stage the running transition leads to (D-29). */
   let reveal: string | null = null;
+  /** The running transition leads where the browser moved the page: the focused element must end up visible. */
+  let seeAfter = false;
+  const focus = createFocus(rt);
 
   const stop = () => (rt.atEnd ? stops - 1 : rt.F.target);
-  const busy = () => rt.F.mode !== 'parked' || sliding;
+  const busy = () => rt.F.mode !== 'parked' || slider.running();
 
   const scrollerOf = (k: number): HTMLElement | null =>
     k > last ? footer : (sections[k]?.closest<HTMLElement>('.scene') ?? null);
@@ -102,54 +115,24 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
     return true;
   }
 
-  rt.signal.addEventListener('abort', () => {
-    sliding = false;
-    if (slideRaf) cancelAnimationFrame(slideRaf);
-    slideRaf = 0;
-  });
-
-  function slide(top: number): void {
-    const from = window.scrollY;
-    const t0 = performance.now();
-    sliding = true;
-    const step = rt.guard(() => {
-      slideRaf = 0;
-      const t = clamp((performance.now() - t0) / END_SLIDE_MS, 0, 1);
-      window.scrollTo({ top: lerp(from, top, easeInOut(t)), behavior: 'instant' });
-      if (t < 1) {
-        slideRaf = requestAnimationFrame(step);
-        return;
-      }
-      sliding = false;
-      landed();
-    });
-    slideRaf = requestAnimationFrame(step);
-  }
+  const slider = createSlide(rt);
+  const slide = (top: number): void => {
+    slider.start(top, landed);
+  };
 
   /** The focus left in another scene would catch Space, and the next Tab would pull the visitor back (D-29). */
-  function followFocus(to: number): void {
-    const active = document.activeElement;
-    if (!active || active === document.body) return;
-    const home = to > last ? document.querySelector<HTMLElement>('.site-footer') : sections[to];
-    if (!home || home.contains(active)) return;
-    const insideOther = sections.some((s) => s.contains(active)) || Boolean(active.closest('.site-footer'));
-    if (!insideOther) return;
-    home.setAttribute('tabindex', '-1');
-    home.style.outline = 'none';
-    home.focus({ preventScroll: true });
-  }
-
-  function focusHeading(i: number): void {
-    const heading = sections[i].querySelector<HTMLElement>('h1, h2');
-    heading?.setAttribute('tabindex', '-1');
-    heading?.focus({ preventScroll: true });
-  }
+  const followFocus = (to: number): void => {
+    focus.follow(to > last ? footer : sections[to]);
+  };
+  const focusHeading = focus.heading;
 
   function run(to: number, command: FlightCommand): void {
     const from = stop();
     started++;
-    // Entering a stage always shows its start, also when going back (D-24).
-    scrollerOf(to)?.scrollTo({ top: 0, behavior: 'instant' });
+    // Entering a stage always shows its start, also when going back (D-24); not where the browser left it.
+    const keep = command.kind === 'goto' && command.keep === true;
+    if (!keep) scrollerOf(to)?.scrollTo({ top: 0, behavior: 'instant' });
+    seeAfter = keep;
     reveal = command.kind === 'goto' ? (command.reveal ?? null) : null;
     onFlightStart();
     const focus = Boolean(command.focus);
@@ -173,7 +156,16 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
     if (!focus) followFocus(to);
   }
 
+  const seeFocused = (): void => {
+    focus.see(scroller());
+  };
+
   function landed(): void {
+    if (seeAfter) {
+      seeAfter = false;
+      seeFocused();
+    }
+    onStop(stop());
     if (reveal) {
       const target = document.getElementById(reveal);
       const el = scroller();
@@ -190,7 +182,29 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
     if (next) run(next.stop, next.command);
   }
 
-  return {
+  const adopt = createAdopt({
+    rt,
+    runner,
+    stop,
+    busy,
+    queue: (to) => {
+      api.dispatch({ kind: 'goto', stop: to, keep: true });
+    },
+    see: seeFocused,
+    follow: followFocus,
+    onStop,
+  });
+
+  const api: FlightDirector = {
+    adopt,
+    ownFocus: focus.own,
+    realign() {
+      if (rt.destroyed || busy()) return;
+      rt.relayout();
+      rt.jumpTo(rt.F.target);
+      rt.setActive(rt.F.target);
+      rt.parkPlane();
+    },
     dispatch(command) {
       if (rt.destroyed) return;
       rt.markInteractive();
@@ -218,4 +232,5 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
     },
     scroller,
   };
+  return api;
 }

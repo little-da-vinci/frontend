@@ -61,21 +61,3 @@ export function computeGeometry(sections: HTMLElement[], header: HTMLElement | n
     : { x: 60, y: 36 };
   return { hh, vh, vw: window.innerWidth, avail: vh - hh, tops, pads, logo };
 }
-
-export function viewIndex(G: FlightGeometry, sy: number, count: number): number {
-  const mid = sy + G.avail / 2;
-  let k = 0;
-  G.tops.forEach((t, i) => {
-    if (t <= mid) k = i;
-  });
-  const maxScroll = document.documentElement.scrollHeight - G.vh;
-  if (sy >= maxScroll - 2) {
-    for (let i = count - 1; i > k; i--) {
-      if (G.tops[i] <= sy + G.avail - 40) {
-        k = i;
-        break;
-      }
-    }
-  }
-  return k;
-}

@@ -1,20 +1,14 @@
-import { createFlightDom, drawPlane, hidePlaneElements, syncDock } from './flight-dom';
+import { createFlightDom, drawPlane, hidePlaneElements, markRail, syncDock } from './flight-dom';
 import type { FlightDom } from './flight-dom.types';
+import { createGuard } from './flight-guard';
 import { createFlightClock } from './flight-clock';
-import { createFxLevel, createTransitionMeter, type FxStorage } from './flight-fx';
+import { createFxLevel, createTransitionMeter, sessionStore } from './flight-fx';
 import { parkOf } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
 import { bindSceneHints, layoutScenes, readPlace, releaseScenes } from './flight-scenes';
 import { cssTimings } from './flight-timing';
+import { restoreAuto } from './flight-restoration';
 import { FACE_DIR } from './flight-types';
-
-function sessionStore(): FxStorage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
 
 export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
   const root = document.documentElement;
@@ -44,22 +38,25 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     tickRaf: 0,
     wobbleTimer: 0,
     atEnd: false,
+    written: window.scrollY,
+    onForeign: null,
+    scrollPage: (top) => {
+      // The browser moved the page since the last write (find, focus): keep where, before it is overwritten.
+      if (Math.abs(window.scrollY - rt.written) > 1) rt.onForeign?.(window.scrollY);
+      window.scrollTo({ top, behavior: 'instant' });
+      rt.written = window.scrollY;
+    },
     destroy: () => {
       rt.destroyBase();
     },
     goToRef: () => {},
     finishFlight: () => {},
-    guard:
-      (fn) =>
-      (...args) => {
-        if (rt.destroyed) return;
-        try {
-          fn(...args);
-        } catch (error) {
-          console.error('[flight] the engine failed and releases the page', error);
-          rt.destroy();
-        }
+    guard: createGuard(
+      () => rt.destroyed,
+      () => {
+        rt.destroy();
       },
+    ),
     frameStart: (now) => {
       rt.clock.advance(now);
       if (document.hidden) rt.meter.discard();
@@ -81,7 +78,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       return rt.atEnd && i === sections.length - 1 ? max : Math.min(rt.G.tops[i], max);
     },
     jumpTo: (i) => {
-      window.scrollTo({ top: rt.topOf(i), behavior: 'instant' });
+      rt.scrollPage(rt.topOf(i));
     },
     relayout: () => {
       rt.G = layoutScenes(root, sections, header);
@@ -89,7 +86,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     setActive: (i) => {
       if (i === activeIndex) return;
       activeIndex = i;
-      rt.dom.railDots.forEach((d, k) => d.toggleAttribute('aria-current', k === i));
+      markRail(rt.dom, i);
       sections.forEach((s, k) => s.classList.toggle('is-current', k === i));
     },
     markInteractive: () => {
@@ -147,6 +144,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       const keep = readPlace(sections[rt.F.target], rt.atEnd);
       // Release first: whatever fails below, the visitor is never trapped (INV-007).
       root.classList.remove('scroll-locked');
+      restoreAuto();
       rt.destroyed = true;
       rt.loopOn = false;
       ac.abort();

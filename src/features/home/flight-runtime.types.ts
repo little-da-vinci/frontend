@@ -23,6 +23,12 @@ export interface FlightRuntime {
   wobbleTimer: number;
   /** The current stop is the end of the page, with the footer (stop 8, D-19). */
   atEnd: boolean;
+  /** Where the director last wrote the page: a difference of more than 1 px is a move by the browser (D-25). */
+  written: number;
+  /** Called with where the browser moved the page, before the next write covers it (D-25). */
+  onForeign: ((top: number) => void) | null;
+  /** Writes the document position and remembers it as `written`. */
+  scrollPage: (top: number) => void;
   goToRef: (i: number, opts?: GoToOptions) => void;
   /** Wraps a listener, timer or frame: an exception destroys the engine, which releases the page (D-12). */
   guard: <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;

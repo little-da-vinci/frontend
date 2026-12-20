@@ -1,10 +1,10 @@
 import { createDirector } from './flight-director';
 import { createWheelGesture } from './flight-gesture';
 import { bindFlightInputListeners } from './flight-input';
-import { viewIndex } from './flight-math';
 import { placeAtStart } from './flight-start';
 import { alignAfterResize } from './flight-resize-align';
 import { bindFlightObservers } from './flight-observers';
+import { bindFlightSync, type FlightSync } from './flight-sync';
 import { createFlightRunner } from './flight-runner';
 import { createFlightRuntime } from './flight-runtime';
 import type { FlightEngineHandle, FlightMode, ParkKind } from './flight-types';
@@ -40,7 +40,6 @@ function buildEngine(
   root: HTMLElement,
   sections: HTMLElement[],
 ): FlightEngineHandle {
-  const N = sections.length;
   let cleanupObservers: (() => void) | null = null;
   rt.destroy = () => {
     if (rt.destroyed) return;
@@ -62,19 +61,14 @@ function buildEngine(
     onFlightStart: () => {
       wheel.consume();
     },
+    onStop: (stop) => {
+      sync?.record(stop);
+    },
   });
+  let sync: FlightSync | null = null;
   rt.goToRef = (i) => {
     director.dispatch({ kind: 'goto', stop: i, focus: true });
   };
-
-  /** The browser moved the page while the plane is parked: the plane lands on the stop shown. */
-  function render(): void {
-    if (rt.destroyed || rt.F.mode !== 'parked') return;
-    const view = viewIndex(rt.G, window.scrollY, N);
-    if (view === rt.F.target) return;
-    rt.atEnd = false;
-    runner.start(view, { landingOnly: true });
-  }
 
   bindFlightInputListeners({
     sections,
@@ -95,18 +89,15 @@ function buildEngine(
     signal: rt.signal,
     guard: rt.guard,
     isDestroyed: () => rt.destroyed,
-    onScrollTick: () => {
-      render();
-    },
     onRelayout: () => {
       alignAfterResize(rt);
-      render();
     },
     markInteractive: rt.markInteractive,
-    isLoopOn: () => rt.loopOn,
   });
 
+  sync = bindFlightSync(rt, director);
   placeAtStart(rt, runner);
+  sync.record(director.stop());
 
   root.dataset.fx = rt.fx.level();
   root.classList.add('flight-ready');

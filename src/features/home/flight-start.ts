@@ -1,19 +1,15 @@
-import { findHashTarget } from './flight-input';
-import { parkOf, viewIndex } from './flight-math';
+import { parkOf } from './flight-math';
 import type { FlightRunner } from './flight-runner';
 import type { FlightRuntime } from './flight-runtime.types';
+import { startStop } from './flight-sync';
 
-/** The stop the page opens on: the one it is scrolled to, or the one named by the hash. Then the plane. */
+/** The stop the page opens on (D-26): the one kept in `history.state`, else the hash, else the first. Then the plane. */
 export function placeAtStart(rt: FlightRuntime, runner: FlightRunner): void {
   const { sections } = rt;
-  let startIdx = viewIndex(rt.G, window.scrollY, sections.length);
-  if (location.hash && window.scrollY < 4) {
-    const found = findHashTarget(sections, location.hash.slice(1));
-    if (found && found.idx > 0) {
-      rt.jumpTo(found.idx);
-      startIdx = found.idx;
-    }
-  }
+  const stop = startStop(sections);
+  const startIdx = Math.min(stop, sections.length - 1);
+  rt.atEnd = stop > sections.length - 1;
+  rt.jumpTo(startIdx);
   rt.F.target = startIdx;
   rt.setActive(startIdx);
   rt.F.mode = 'parked';

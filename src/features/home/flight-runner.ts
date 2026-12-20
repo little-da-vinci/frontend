@@ -49,7 +49,7 @@ export function createFlightRunner(rt: FlightRuntime, onLanded: () => void): Fli
     if (!plan) return;
     if (frame.page !== lastPage) {
       lastPage = frame.page;
-      window.scrollTo({ top: frame.page, behavior: 'instant' });
+      rt.scrollPage(frame.page);
     }
     rt.setActive(frame.current === 'to' ? rt.F.target : from);
     root.classList.toggle('cabin-arrive', frame.cabin === 'arrive');

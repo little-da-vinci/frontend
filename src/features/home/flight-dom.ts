@@ -1,4 +1,5 @@
 import { turnStep } from './flight-clock';
+import { railCounter, railLabel } from './flight-sync-logic';
 import { PLANE_SVG } from './plane-svg';
 import type { FlightDom } from './flight-dom.types';
 import type { FlightState } from './flight-types';
@@ -38,7 +39,7 @@ export function createFlightDom(
     b.type = 'button';
     b.className = 'rail__dot';
     const label = s.getAttribute('data-stage') || `Chặng ${String(i + 1)}`;
-    b.setAttribute('aria-label', `Chặng ${String(i + 1).padStart(2, '0')}: ${label}`);
+    b.setAttribute('aria-label', railLabel(i, sections.length, label));
     b.title = label;
     b.addEventListener(
       'click',
@@ -51,7 +52,21 @@ export function createFlightDom(
     return b;
   });
 
-  return { plane, planeBody, planeShadow, veil, rail, railDots };
+  const railCount = document.createElement('span');
+  railCount.className = 'rail__count';
+  railCount.setAttribute('aria-hidden', 'true');
+  rail.appendChild(railCount);
+
+  return { plane, planeBody, planeShadow, veil, rail, railDots, railCount };
+}
+
+/** Marks stop `i` on the rail: only its dot is current, and the counter says "3/8" (D-27). */
+export function markRail(dom: FlightDom, i: number): void {
+  dom.railDots.forEach((d, k) => {
+    if (k === i) d.setAttribute('aria-current', 'true');
+    else d.removeAttribute('aria-current');
+  });
+  dom.railCount.textContent = railCounter(i, dom.railDots.length);
 }
 
 /**

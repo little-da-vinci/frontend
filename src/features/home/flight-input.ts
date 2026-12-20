@@ -125,12 +125,13 @@ export function bindFlightInputListeners(ctx: FlightInputContext): void {
       if (found.idx === -1) {
         if (!found.target.closest('.site-footer')) return;
         ev.preventDefault();
-        history.replaceState(null, '', `#${found.id}`);
+        // Merged, never overwritten: `history.state` also keeps the stop (D-26).
+        history.replaceState(history.state, '', `#${found.id}`);
         ctx.dispatch({ kind: 'last' });
         return;
       }
       ev.preventDefault();
-      history.replaceState(null, '', `#${found.id}`);
+      history.replaceState(history.state, '', `#${found.id}`);
       // A target inside a stage is also scrolled to in its scene (D-29).
       const inside = found.target === sections[found.idx] ? undefined : found.id;
       ctx.dispatch({ kind: 'goto', stop: found.idx, focus: true, reveal: inside });

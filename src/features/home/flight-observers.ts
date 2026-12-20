@@ -2,7 +2,6 @@ import type { FlightObserversContext } from './flight-observers.types';
 
 export function bindFlightObservers(ctx: FlightObserversContext): () => void {
   const { signal } = ctx;
-  let scrollRaf = 0;
   let relayoutRaf = 0;
 
   const scheduleRelayout = () => {
@@ -19,13 +18,6 @@ export function bindFlightObservers(ctx: FlightObserversContext): () => void {
     'scroll',
     ctx.guard(() => {
       ctx.markInteractive();
-      if (ctx.isLoopOn() || scrollRaf) return;
-      scrollRaf = requestAnimationFrame(
-        ctx.guard(() => {
-          scrollRaf = 0;
-          if (!ctx.isDestroyed()) ctx.onScrollTick();
-        }),
-      );
     }),
     { passive: true, signal },
   );
@@ -66,9 +58,8 @@ export function bindFlightObservers(ctx: FlightObserversContext): () => void {
   }
 
   return () => {
-    if (scrollRaf) cancelAnimationFrame(scrollRaf);
     if (relayoutRaf) cancelAnimationFrame(relayoutRaf);
-    scrollRaf = relayoutRaf = 0;
+    relayoutRaf = 0;
     resizeObserver?.disconnect();
   };
 }
