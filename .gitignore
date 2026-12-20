@@ -34,3 +34,8 @@ key.txt
 
 # jetbrains setting folder
 .idea/
+
+# project-level vinci skills & agents (kept local, not committed)
+/.claude/skills/vinci-*/
+/.claude/agents/vinci-*.md
+/.claude/vinci/
