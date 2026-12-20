@@ -1,6 +1,7 @@
 import { applyVeil } from './flight-dom';
 import { bindFlightInputListeners, findHashTarget } from './flight-input';
 import { parkOf, viewIndex } from './flight-math';
+import { alignAfterResize } from './flight-resize-align';
 import { createFlightNavigation } from './flight-navigation';
 import { bindFlightObservers } from './flight-observers';
 import { stepFlightFrame } from './flight-phases';
@@ -82,6 +83,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
       rt.F.mode !== 'parked' &&
       view !== rt.F.target &&
       tNow > rt.F.lockUntil &&
+      !rt.isLocked() &&
       tNow - rt.lastScrollT > SETTLE_MS
     ) {
       rt.F.target = view;
@@ -141,7 +143,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
       render(t);
     },
     onRelayout: () => {
-      rt.relayout();
+      alignAfterResize(rt);
       render();
     },
     markInteractive: rt.markInteractive,

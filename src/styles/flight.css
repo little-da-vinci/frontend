@@ -314,6 +314,13 @@
     flex-direction: row-reverse;
   }
 
+  /* The rail of dots (28px buttons, 20px from the edge) shows from 1280px: keep the parked plane off it. */
+  @media (min-width: 1280px) {
+    .pad:not(.pad--left, .pad--runway) {
+      right: 28px;
+    }
+  }
+
   .pad__label {
     font-size: var(--fs-12);
     font-weight: 700;
@@ -491,6 +498,13 @@
     height: 0;
     pointer-events: none;
     opacity: 0;
+  }
+
+  /* Parked: a child of the pad ring, on its centre (D-05). */
+  .plane.is-docked {
+    position: absolute;
+    left: 50%;
+    top: 50%;
   }
 
   .plane.is-flying,

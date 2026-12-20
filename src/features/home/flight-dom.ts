@@ -53,6 +53,24 @@ export function createFlightDom(
   return { plane, planeBody, planeShadow, veil, rail, railDots };
 }
 
+/**
+ * Docks the plane into the ring of `pad` (D-05): CSS keeps it on the centre of the ring, whatever the
+ * layout does. With no pad it goes back to `body`, where a flying plane is `position: fixed`.
+ */
+export function syncDock(dom: FlightDom, pad: HTMLElement | null): void {
+  const { plane } = dom;
+  const ring = pad ? (pad.querySelector<HTMLElement>('.pad__ring') ?? pad) : null;
+  if (!ring) {
+    if (plane.classList.contains('is-docked')) {
+      document.body.appendChild(plane);
+      plane.classList.remove('is-docked');
+    }
+    return;
+  }
+  if (plane.parentElement !== ring) ring.appendChild(plane);
+  plane.classList.add('is-docked');
+}
+
 export function drawPlane(
   dom: FlightDom,
   F: FlightState,
@@ -70,8 +88,9 @@ export function drawPlane(
   const fs = Math.abs(F.faceS) < 0.08 ? 0.08 * Math.sign(F.faceS || face) : F.faceS;
   F.pos = { x, y, alt, face, vis, zoom };
   const sc = (1 + alt * 0.14) * zoom;
-  dom.plane.style.opacity = String(vis);
-  dom.plane.style.transform = `translate3d(${String(x)}px, ${String(y)}px, 0)`;
+  const docked = dom.plane.classList.contains('is-docked');
+  dom.plane.style.opacity = docked ? '1' : String(vis);
+  dom.plane.style.transform = docked ? '' : `translate3d(${String(x)}px, ${String(y)}px, 0)`;
   dom.planeBody.style.transform =
     `translate(-56%, -84%) scaleX(${fs.toFixed(3)}) ` + `rotate(${tilt.toFixed(2)}deg) scale(${String(sc)})`;
   const so = 10 + alt * (small ? 22 : 36);
@@ -85,6 +104,7 @@ export function drawPlane(
 }
 
 export function hidePlaneElements(dom: FlightDom, F: FlightState): void {
+  syncDock(dom, null);
   dom.plane.style.opacity = '0';
   dom.plane.classList.remove('is-flying');
   F.pos = { x: 0, y: 0, vis: 0, face: F.faceS >= 0 ? 1 : -1 };

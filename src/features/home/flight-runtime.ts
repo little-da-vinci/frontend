@@ -1,4 +1,4 @@
-import { createFlightDom, drawPlane, hidePlaneElements } from './flight-dom';
+import { createFlightDom, drawPlane, hidePlaneElements, syncDock } from './flight-dom';
 import type { FlightDom } from './flight-dom.types';
 import { computeGeometry } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
@@ -92,6 +92,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       );
     },
     draw: (...args) => {
+      syncDock(rt.dom, rt.F.mode === 'parked' ? (rt.G.pads[rt.F.target]?.el ?? null) : null);
       drawPlane(rt.dom, rt.F, ...args);
     },
     hidePlane: () => {
