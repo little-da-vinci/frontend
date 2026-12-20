@@ -68,7 +68,7 @@ body[data-page='home'] {
     padding-block: var(--stage-pt) var(--stage-pb);
   }
 
-  body[data-page='home'] .stage--padleft {
+  body[data-page='home'] .stage.stage--padleft {
     padding-top: var(--stage-pt-left);
   }
 
@@ -99,7 +99,7 @@ body[data-page='home'] {
 
   /* Stage 03 has no spare room at 945px: its bottom padding gives the pixels. */
   body[data-page='home'] #phuong-phap {
-    padding-bottom: clamp(12px, calc(10svh - 58px), 36px);
+    padding-bottom: clamp(8px, calc(10svh - 58px), 36px);
   }
 }
 
@@ -171,20 +171,36 @@ body[data-page='home'] {
     padding: var(--s3) var(--s4);
   }
 
+  /* The arrow button (36px) sits in the gap between two cards: keep the gap wide enough. */
   body[data-page='home'] .cycle {
-    gap: var(--s5);
+    gap: 44px;
+  }
+
+  body[data-page='home'] .cycle li:not(:last-child)::after {
+    right: -22px;
   }
 
   body[data-page='home'] .cycle__loop {
-    margin-top: var(--s3);
+    margin-top: var(--s2);
   }
 
-  body[data-page='home'] .grid-4 {
+  body[data-page='home'] #phuong-phap .grid-4 {
     gap: var(--s3);
   }
 
-  body[data-page='home'] #phuong-phap .link-more {
+  /* Wider first and last cards: the longest texts take one line less. */
+  @media (min-width: 1024px) {
+    body[data-page='home'] #phuong-phap .grid-4 {
+      grid-template-columns: 1.35fr 1fr 0.9fr 1.15fr;
+    }
+  }
+
+  body[data-page='home'] #phuong-phap .method-block.mt-s6 {
     margin-top: var(--s4);
+  }
+
+  body[data-page='home'] #phuong-phap .link-more {
+    margin-top: var(--s3);
   }
 
   /* 04 */
