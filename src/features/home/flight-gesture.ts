@@ -39,6 +39,8 @@ export interface WheelGesture {
   feed: (sample: WheelSample) => WheelDirection | 0;
   /** The current gesture gives no command any more (a flight started that it did not start). */
   consume: () => void;
+  /** The last `feed` began a new gesture: where it goes (inside a long stage, or a command) is decided now (D-24). */
+  started: () => boolean;
 }
 
 export function createWheelGesture(): WheelGesture {
@@ -50,11 +52,13 @@ export function createWheelGesture(): WheelGesture {
   let low = Infinity;
   let fell = false;
   let done = false;
+  let began = false;
 
   return {
     feed({ time, deltaY, deltaMode, pageSize }) {
       const px = wheelPixels(deltaY, deltaMode, pageSize);
       const mag = Math.abs(px);
+      began = false;
       if (mag === 0) return 0;
       const d: WheelDirection = px > 0 ? 1 : -1;
 
@@ -67,6 +71,7 @@ export function createWheelGesture(): WheelGesture {
         low = Infinity;
         fell = false;
         done = false;
+        began = true;
       }
       last = time;
       total += mag;
@@ -83,5 +88,6 @@ export function createWheelGesture(): WheelGesture {
     consume() {
       done = true;
     },
+    started: () => began,
   };
 }

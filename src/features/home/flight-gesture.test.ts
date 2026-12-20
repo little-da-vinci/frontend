@@ -125,3 +125,33 @@ await describe('FT-phongpx-v0.0.0.1-09 one wheel gesture is one command', async 
     assert.equal(gesture.feed({ time: 0, deltaY: 1, deltaMode: 1 }), 1);
   });
 });
+
+await describe('FT-phongpx-v0.0.0.1-13 a gesture is routed once, when it starts', async () => {
+  await it('only the first event of a swipe starts a gesture', () => {
+    const gesture = createWheelGesture();
+    const starts = swipe(1000, 1).map(([time, deltaY]) => {
+      gesture.feed({ time, deltaY, deltaMode: 0 });
+      return gesture.started();
+    });
+    assert.equal(starts.filter(Boolean).length, 1);
+    assert.equal(starts[0], true);
+  });
+
+  await it('a pause, a reversal and a notch each start a new gesture', () => {
+    const gesture = createWheelGesture();
+    const start = (time: number, deltaY: number) => {
+      gesture.feed({ time, deltaY, deltaMode: 0 });
+      return gesture.started();
+    };
+    assert.equal(start(1000, 100), true);
+    assert.equal(start(1050, 100), false);
+    assert.equal(start(1100, -100), true);
+    assert.equal(start(1500, -100), true);
+  });
+
+  await it('an empty event starts nothing', () => {
+    const gesture = createWheelGesture();
+    gesture.feed({ time: 1000, deltaY: 0, deltaMode: 0 });
+    assert.equal(gesture.started(), false);
+  });
+});
