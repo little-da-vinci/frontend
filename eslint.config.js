@@ -66,7 +66,16 @@ const layers = [
 ];
 
 export default defineConfig(
-  globalIgnores(['dist/', '.astro/', '.wrangler/', 'drizzle/', 'worker-configuration.d.ts']),
+  globalIgnores([
+    'dist/',
+    '.astro/',
+    '.wrangler/',
+    '.context/',
+    '.vinci-run/',
+    '.vinci-review/',
+    'drizzle/',
+    'worker-configuration.d.ts',
+  ]),
 
   // Base
   js.configs.recommended,
