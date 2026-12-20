@@ -1,8 +1,8 @@
 ---
 build_id: phongpx-v0.0.0.1
 kind: feature
-status: approved
-revision: 0
+status: planned
+revision: 1
 lane: standard
 title: "Homepage: consistent plane transitions that fit the screen and run smoothly on every device"
 created_at: 2026-12-20
@@ -95,13 +95,14 @@ and 1280×593.
   - WHEN the window is resized THE SYSTEM SHALL stay on the same stage and place the plane on the
     centre of the pad again.
 - **REQ-04**
-  - WHEN entering or leaving stage 04 at 1440×789 on a 2x screen without a GPU THE SYSTEM SHALL
-    reach at least 55 fps with fewer than 5% of frames longer than 25 ms.
+  - WHEN entering or leaving stage 04 at 1440×789 on a 2x screen without a GPU, once the page has
+    switched to `lite` by itself, THE SYSTEM SHALL reach at least 55 fps with fewer than 5% of
+    frames longer than 25 ms. The slow transition that triggers the switch is not counted.
   - WHILE a GPU is available THE SYSTEM SHALL keep about 60 fps, and its still images SHALL not
     differ from today at a normal look.
 - **REQ-05**
-  - IF more than 10% of the frames of the first transition are longer than 25 ms THEN THE SYSTEM
-    SHALL switch to `lite` and keep that level until the end of the session.
+  - IF more than 10% of the frames of any transition are longer than 25 ms THEN THE SYSTEM SHALL
+    switch to `lite` and keep that level until the end of the session.
   - WHILE in `lite` THE SYSTEM SHALL hide the clouds and use a fade for stage 04.
   - WHEN the URL has `?fx=lite` or `?fx=full` THE SYSTEM SHALL use exactly that level.
 - **REQ-06**
@@ -178,4 +179,11 @@ Approved by PhongPx on 2026-12-20.
 
 ## Revisions
 
-None.
+### Revision 1 — 2026-12-20
+
+- **Requested by:** PhongPx, at the plan gate.
+- **Summary:** wording of two acceptance criteria aligned with the decision recorded in #14. No REQ
+  added or removed, same kind of change.
+- **REQ-05:** "the first transition" became "any transition": 01→02 is smooth even without a GPU, so
+  measuring only that one would never detect a weak device.
+- **REQ-04:** the figures without a GPU apply once the page has switched to `lite` by itself.
