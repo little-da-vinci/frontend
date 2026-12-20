@@ -6,6 +6,7 @@ import { createFxLevel, createTransitionMeter, sessionStore } from './flight-fx'
 import { parkOf } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
 import { bindSceneHints, layoutScenes, readPlace, releaseScenes } from './flight-scenes';
+import { writtenTop } from './flight-sync-logic';
 import { cssTimings } from './flight-timing';
 import { restoreAuto } from './flight-restoration';
 import { FACE_DIR } from './flight-types';
@@ -44,7 +45,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       // The browser moved the page since the last write (find, focus): keep where, before it is overwritten.
       if (Math.abs(window.scrollY - rt.written) > 1) rt.onForeign?.(window.scrollY);
       window.scrollTo({ top, behavior: 'instant' });
-      rt.written = window.scrollY;
+      rt.written = writtenTop(top, document.documentElement.scrollHeight - window.innerHeight);
     },
     destroy: () => {
       rt.destroyBase();

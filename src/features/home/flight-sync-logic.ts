@@ -14,6 +14,13 @@ export const POINTER_WAIT_MS = 3000;
 export const isBrowserMove = (written: number, now: number): boolean =>
   Math.abs(now - written) > BROWSER_MOVE_PX;
 
+/**
+ * Where the page is after the director wrote `top`: the same, or the end of the page when `top` is past it.
+ * It is remembered as written instead of read back, so a write that did not take effect (the browser is still
+ * scrolling to a text fragment) is seen as the move of the browser that it is.
+ */
+export const writtenTop = (top: number, max: number): number => Math.min(Math.max(top, 0), Math.max(max, 0));
+
 /** What happened since the page was last in step with the director. */
 export interface Moves {
   /** The stop where the focus moved to, or `null`. */
@@ -51,6 +58,21 @@ export function stageAtMiddle(tops: readonly number[], scrollY: number, avail: n
     if (t <= mid) k = i;
   });
   return k;
+}
+
+/**
+ * Where a visitor arrived when the browser had already scrolled before the engine started (a link to a text
+ * fragment): the first scene scrolled inside, else the stage at the middle of a scrolled page, else `null`.
+ */
+export function arrivalStop(
+  inner: readonly number[],
+  scrollY: number,
+  tops: readonly number[],
+  avail: number,
+): number | null {
+  const scrolledInside = inner.findIndex((top) => top > BROWSER_MOVE_PX);
+  if (scrolledInside >= 0) return scrolledInside;
+  return scrollY > BROWSER_MOVE_PX ? stageAtMiddle(tops, scrollY, avail) : null;
 }
 
 /** Has the move settled? No event for `SETTLE_MS`, and no pointer down (unless it has been down very long). */

@@ -3,10 +3,10 @@ import type { FlightRunner } from './flight-runner';
 import type { FlightRuntime } from './flight-runtime.types';
 import { startStop } from './flight-sync';
 
-/** The stop the page opens on (D-26): the one kept in `history.state`, else the hash, else the first. Then the plane. */
+/** The stop the page opens on (D-26): the one kept in `history.state`, else the hash, else where the browser already scrolled, else the first. Then the plane. */
 export function placeAtStart(rt: FlightRuntime, runner: FlightRunner): void {
   const { sections } = rt;
-  const stop = startStop(sections);
+  const stop = startStop(rt);
   const startIdx = Math.min(stop, sections.length - 1);
   rt.atEnd = stop > sections.length - 1;
   rt.jumpTo(startIdx);

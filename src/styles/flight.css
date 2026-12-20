@@ -179,6 +179,9 @@
 
   .story-v2 .media-slot {
     aspect-ratio: 16 / 8;
+    /* Taller content makes the card taller, not wider: with an auto width the ratio widened it past its column. */
+    width: 100%;
+    min-width: 0;
   }
 
   .story-v2 .link-more {

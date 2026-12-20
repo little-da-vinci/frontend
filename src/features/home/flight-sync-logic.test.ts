@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  arrivalStop,
   chooseStop,
   isBrowserMove,
   isSettled,
@@ -11,6 +12,7 @@ import {
   stageAtMiddle,
   storedStop,
   withStop,
+  writtenTop,
 } from './flight-sync-logic.ts';
 
 const view = { atMax: false, middle: 3, last: 8 };
@@ -87,5 +89,29 @@ await describe('FT-phongpx-v0.0.0.1-15 the words of the rail (D-27)', async () =
     assert.equal(railLabel(7, 8, 'Bãi đáp'), 'Chặng 08 trên 8: Bãi đáp');
     assert.equal(railCounter(2, 8), '3/8');
     assert.equal(railCounter(0, 8), '1/8');
+  });
+});
+
+await describe('FT-phongpx-v0.0.0.1-14 the written position is what the director meant (D-26)', async () => {
+  await it('is the position asked for, clamped to the page, not what the browser reports', () => {
+    assert.equal(writtenTop(0, 5000), 0);
+    assert.equal(writtenTop(1432.4, 5000), 1432.4);
+    assert.equal(writtenTop(6000, 5383), 5383);
+    assert.equal(writtenTop(-5, 5383), 0);
+    assert.equal(writtenTop(10, -3), 0);
+  });
+  await it('a text fragment that scrolled the page where a write did not take effect is a browser move', () => {
+    assert.equal(isBrowserMove(writtenTop(0, 5383), 3660), true);
+    assert.equal(isBrowserMove(writtenTop(1432.4, 5383), 1432), false);
+  });
+});
+
+await describe('FT-phongpx-v0.0.0.1-14 arrival by a text fragment (D-26)', async () => {
+  await it('the scene scrolled inside wins, then the stage at the middle of a scrolled page, else nothing', () => {
+    const tops = [0, 700, 1400, 2100];
+    assert.equal(arrivalStop([0, 0, 260, 0], 2563, tops, 600), 2);
+    assert.equal(arrivalStop([0, 0, 0, 0], 1500, tops, 600), 2);
+    assert.equal(arrivalStop([0, 0, 0, 0], 0.5, tops, 600), null);
+    assert.equal(arrivalStop([0, 1, 0, 0], 0, tops, 600), null);
   });
 });

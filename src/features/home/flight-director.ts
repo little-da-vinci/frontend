@@ -103,6 +103,11 @@ export function createDirector({ rt, runner, onFlightStart, onStop }: DirectorCo
       return true;
     }
     if (stopFor(current, command, stops) !== current) return false;
+    if (command.kind === 'goto' && command.keep) {
+      // The browser put the page here: keep the inner scroll it made and show the focused element.
+      seeFocused();
+      return true;
+    }
     if (command.kind === 'goto' && command.reveal) {
       const target = document.getElementById(command.reveal);
       if (el && target && el.contains(target)) revealIn(el, target);

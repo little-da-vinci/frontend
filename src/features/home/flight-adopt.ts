@@ -32,6 +32,8 @@ export function createAdopt(ctx: AdoptContext): (to: number, seeFocus: boolean) 
       ctx.queue(to);
       return;
     }
+    // The move is taken in: the writes below are the director's, not a second move by the browser.
+    rt.written = window.scrollY;
     const current = ctx.stop();
     const target = Math.min(to, last);
     rt.relayout();

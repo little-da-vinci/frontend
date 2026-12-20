@@ -3,6 +3,7 @@ import { lockRestoration } from './flight-restoration';
 import type { FlightDirector } from './flight-director';
 import type { FlightRuntime } from './flight-runtime.types';
 import {
+  arrivalStop,
   chooseStop,
   hasMoves,
   isBrowserMove,
@@ -35,10 +36,19 @@ function stopOfFocus(sections: HTMLElement[], el: Element | null): number | null
   return el.closest('.site-footer') ? sections.length : null;
 }
 
-/** Where the engine begins (D-26): the stop kept in `history.state`, else the hash, else the first. */
-export function startStop(sections: HTMLElement[]): number {
-  const stops = sections.length + 1;
-  return storedStop(history.state, stops) ?? stopOfHash(sections, location.hash) ?? 0;
+/**
+ * Where the engine begins (D-26): the stop kept in `history.state`, else the hash, else where the browser had
+ * already scrolled (a text fragment), else the first.
+ */
+export function startStop(rt: FlightRuntime): number {
+  const { sections } = rt;
+  const inner = sections.map((s) => s.closest<HTMLElement>('.scene')?.scrollTop ?? 0);
+  return (
+    storedStop(history.state, sections.length + 1) ??
+    stopOfHash(sections, location.hash) ??
+    arrivalStop(inner, window.scrollY, rt.G.tops, rt.G.avail) ??
+    0
+  );
 }
 
 /**
