@@ -5,7 +5,7 @@ import {
   type PadGeo,
   type ParkKind,
   type Point,
-} from './flight-types';
+} from './flight-types.ts';
 
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
