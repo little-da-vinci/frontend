@@ -1,8 +1,12 @@
 /* Homepage 7-stage flight experience, fuselage cabin, conveyor suitcases, and runway */
 
 @layer components {
-  html.snap.flight-ready {
-    scroll-snap-type: none;
+  /* The gate locks the page while the engine starts or runs; every way out removes the class (INV-007, D-14). */
+  @media screen {
+    html.scroll-locked {
+      overflow: hidden;
+      scroll-behavior: auto;
+    }
   }
 
   .stage {
@@ -12,7 +16,6 @@
     flex-direction: column;
     justify-content: center;
     padding-block: var(--s8) var(--s9);
-    scroll-snap-align: start;
     overflow: clip;
   }
 
@@ -1555,10 +1558,6 @@
 }
 
 @media print {
-  html.snap {
-    scroll-snap-type: none;
-  }
-
   .plane,
   .rail,
   .zoomveil {
@@ -1568,5 +1567,11 @@
   .stage {
     min-height: 0;
     break-inside: avoid;
+  }
+
+  html.flight-interactive .case,
+  .case {
+    opacity: 1;
+    transform: none;
   }
 }

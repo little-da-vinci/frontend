@@ -2210,7 +2210,6 @@
     color: var(--on-dark-muted);
     border-top: 4px solid var(--lime);
     padding: var(--s7) 0 var(--s5);
-    scroll-snap-align: end;
   }
 
   .footer__grid {

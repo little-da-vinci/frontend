@@ -9,6 +9,7 @@ import VoicesStage from '../components/home/VoicesStage.astro';
 import CommunityStage from '../components/home/CommunityStage.astro';
 import RunwayStage from '../components/home/RunwayStage.astro';
 import FlightController from '../components/home/FlightController.astro';
+import ScrollGate from '../components/home/ScrollGate.astro';
 import '../styles/flight.css';
 import '../styles/home-fit.css';
 
@@ -20,8 +21,8 @@ export const prerender = true;
   description="Dự án giáo dục công nghệ nuôi dưỡng đam mê, tò mò và sự chủ động ở trẻ. Chúng tôi tìm kiếm những đơn vị và cá nhân chung hệ giá trị để cùng đồng hành."
   pageId="home"
   activeNav="trang-chu"
-  snap={true}
 >
+  <ScrollGate slot="head" />
   <HeroStage />
   <ProblemStage />
   <MethodStage />

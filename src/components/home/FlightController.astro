@@ -29,46 +29,60 @@
       }
     }
 
+    const root = document.documentElement;
     const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
     const shouldBootFlight = (): boolean => {
       const saveData = Boolean((navigator as ConnectionNavigator).connection?.saveData);
       return !reduceMQ.matches && !saveData;
     };
 
+    /** The gate locked the page for this engine and has not given up on it (D-12). */
+    const gateAllowsEngine = (): boolean =>
+      root.classList.contains('scroll-locked') && root.dataset.flightGate !== 'expired';
+
+    /** The engine will not run on this page load: the page scrolls normally (INV-007). */
+    function releaseGate(): void {
+      root.classList.remove('scroll-locked');
+      root.dataset.flightGate = 'expired';
+    }
+
     let handle: FlightEngineHandle | null = null;
-    let booting = false;
 
     function destroyFlight(): void {
       handle?.destroy();
       handle = null;
+      root.classList.remove('scroll-locked');
     }
 
     function bootFlight(): void {
-      if (booting || handle || !shouldBootFlight()) return;
-      booting = true;
+      if (!shouldBootFlight() || !gateAllowsEngine()) return;
 
       void import('@/features/home/flight-engine')
-        .then((m) => m.initFlightEngine())
+        .then((m) => {
+          // The gate may have expired while the file was on its way: it does not start late (D-12).
+          if (!shouldBootFlight() || !gateAllowsEngine()) return null;
+          return m.initFlightEngine();
+        })
         .then((created) => {
-          booting = false;
-          if (!created) return;
-          if (!shouldBootFlight() || handle) {
+          if (!created) {
+            if (!handle) releaseGate();
+            return;
+          }
+          if (!shouldBootFlight()) {
             created.destroy();
+            releaseGate();
             return;
           }
           handle = created;
         })
         .catch(() => {
-          booting = false;
+          releaseGate();
         });
     }
 
+    /** Reduced motion turned on: the engine goes. It never comes back before the next page load (D-12). */
     function syncEligibility(): void {
-      if (!shouldBootFlight()) {
-        destroyFlight();
-      } else if (!handle && !booting) {
-        bootFlight();
-      }
+      if (!shouldBootFlight()) destroyFlight();
     }
 
     reduceMQ.addEventListener?.('change', syncEligibility);
