@@ -1149,47 +1149,6 @@
     }
   }
 
-  @media (min-width: 900px) and (max-height: 820px) {
-    .stage--cabin {
-      padding-block: 24px 18px;
-    }
-
-    .cabin__scene {
-      gap: 12px;
-    }
-
-    body[data-page] .cabin__head h2 {
-      font-size: var(--fs-32);
-    }
-
-    .cabin__head .lead {
-      font-size: var(--fs-14);
-    }
-
-    .hull__livery {
-      padding-block: 10px 6px;
-    }
-
-    .seat {
-      padding-block: 10px;
-      grid-template-columns: 92px minmax(0, 1fr);
-    }
-
-    .port {
-      width: 92px;
-      padding: 6px;
-    }
-
-    .seat__list {
-      font-size: 13px;
-      line-height: 1.35;
-    }
-
-    .seat__tag {
-      margin-bottom: 3px;
-    }
-  }
-
   /* ---------- Stage 05 · Suitcases & Conveyor Belt ---------- */
   .stage--cases {
     padding-bottom: 40px;
