@@ -1,0 +1,8 @@
+# Where this repo keeps the documents the Vinci SDD skills read, and the repo's
+# settings for them. Paths are relative to the repo root; only what differs from
+# the default layout is listed.
+paths:
+  decisions: docs/adr # fixed by docs/agents/domain.md; the template is docs/adr/_template.md
+# How invariants are cited (docs/02-constraints/invariants.md): INV-001.
+invariant_id: 'INV-{nnn}'
+# settings: # none: every setting has its default
