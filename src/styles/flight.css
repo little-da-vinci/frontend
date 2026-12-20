@@ -314,10 +314,20 @@
     flex-direction: row-reverse;
   }
 
-  /* The rail of dots (28px buttons, 20px from the edge) shows from 1280px: keep the parked plane off it. */
+  /*
+   * The rail of dots (28px buttons, 20px from the edge) shows from 1280px. Where the content column
+   * ends too close to it, the right-hand pad moves in by what the parked wing (about 0.64 of the plane
+   * width past the ring centre) needs to clear the dots; 0 once there is room, so wide screens
+   * keep their pad where it was.
+   */
   @media (min-width: 1280px) {
     .pad:not(.pad--left, .pad--runway) {
-      right: 28px;
+      right: max(
+        0px,
+        calc(
+          var(--plane-w) * 0.64 - var(--pad) / 2 + 50px - max(var(--gutter), (100vw - var(--container)) / 2)
+        )
+      );
     }
   }
 
