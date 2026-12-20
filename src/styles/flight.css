@@ -731,6 +731,16 @@
     will-change: transform;
   }
 
+  /* Nothing moves in the cabin while the plane flies (D-06); the animations resume where they stopped. */
+  html.is-in-flight .cloud {
+    animation-play-state: paused;
+  }
+
+  /* The lite level (D-07) shows no cloud. */
+  html[data-fx='lite'] .cloud {
+    display: none;
+  }
+
   @keyframes drift {
     from {
       transform: translate3d(100vw, 0, 0) scale(var(--sc));
@@ -1452,6 +1462,10 @@
 
   .is-current .belt {
     animation-play-state: running;
+  }
+
+  html.is-in-flight .belt {
+    animation-play-state: paused;
   }
 
   @keyframes belt {

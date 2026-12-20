@@ -58,7 +58,15 @@ export function createFlightNavigation(ctx: FlightNavContext) {
       if (F.mode === 'parked' && p && !p.hidden && p.vis > 0.5 && !F.away) S = { x: p.x, y: p.y };
       else if (F.mode !== 'parked' && F.pos && F.pos.vis > 0.5) S = { x: F.pos.x, y: F.pos.y };
       else S = visibleSpot();
-      Object.assign(F, { from: S, mode: 'zoomin', t0: now, target: k, away: false, fromZoom: false });
+      Object.assign(F, {
+        from: S,
+        mode: 'zoomin',
+        t0: now,
+        target: k,
+        away: false,
+        fromZoom: false,
+        veilOut: false,
+      });
       ctx.startLoop();
       return;
     }
@@ -73,6 +81,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
         away: false,
         target: k,
         fromZoom: false,
+        veilOut: false,
         mode: 'wait',
         waitUntil: now + 80,
         lockUntil: now + 120,
@@ -95,6 +104,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
     }
     F.target = k;
     F.fromZoom = false;
+    F.veilOut = false;
     F.waitUntil = now + 240;
     F.lockUntil = now + 200;
     ctx.startLoop();
@@ -124,6 +134,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
       ctx.setBusyUntil(
         performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 300,
       );
+      ctx.beginTransition(i);
       fly(i);
       focusIt();
       return;
@@ -137,6 +148,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
         mode: 'parked',
         target: i,
         fromZoom: false,
+        veilOut: false,
         away: kindTo === 'logo' || kindTo === 'cabin',
       });
       ctx.render();
@@ -157,6 +169,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
     ctx.setBusyUntil(
       performance.now() + delay + Math.min(2200, 900 + Math.abs(top - window.scrollY) * 0.25) + LANDING_MS,
     );
+    ctx.beginTransition(i);
     fly(i);
     const go = () => {
       ctx.setScrollTimer(0);

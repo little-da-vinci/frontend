@@ -15,6 +15,8 @@ export interface FlightNavContext {
   setActive: (i: number) => void;
   markInteractive: () => void;
   startLoop: () => void;
+  /** A command starts a transition towards stop `i` (it is measured, D-08). */
+  beginTransition: (i: number) => void;
   render: (now?: number) => void;
   clearWobble: () => void;
   getScrollTimer: () => number;

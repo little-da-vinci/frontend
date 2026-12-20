@@ -24,6 +24,7 @@ export function stepLandingPhase(ctx: PhaseStepContext, tNow: number, sy: number
     ctx.setBusyUntil(0);
     ctx.hidePlane();
     F.fromZoom = false;
+    F.veilOut = false;
     return;
   }
 
@@ -61,6 +62,7 @@ export function stepLandingPhase(ctx: PhaseStepContext, tNow: number, sy: number
     face = t < 0.92 ? moving : E.face;
     tilt = tiltOf(d) * (1 - clamp((t - 0.8) / 0.2, 0, 1));
     alt = 1 - e;
+    if (F.veilOut) F.veil = 1 - clamp(t / 0.3, 0, 1);
   }
 
   if (E.hidden) {
@@ -72,6 +74,7 @@ export function stepLandingPhase(ctx: PhaseStepContext, tNow: number, sy: number
   if (t >= 1) {
     F.mode = 'parked';
     F.fromZoom = false;
+    F.veilOut = false;
     ctx.setBusyUntil(0);
     if (!E.hidden) ctx.scheduleWobble(true);
   }

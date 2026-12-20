@@ -27,14 +27,19 @@ export function initFlightEngine(): FlightEngineHandle | null {
       rt.loopOn = false;
       return;
     }
+    rt.frameStart(now);
     render(now);
     if (rt.F.mode !== 'parked') rt.tickRaf = requestAnimationFrame(tick);
-    else rt.loopOn = false;
+    else {
+      rt.loopOn = false;
+      rt.loopEnded();
+    }
   }
 
   const startLoop = () => {
     if (rt.loopOn || rt.destroyed) return;
     rt.loopOn = true;
+    rt.clock.reset();
     rt.tickRaf = requestAnimationFrame(tick);
   };
 
@@ -47,6 +52,9 @@ export function initFlightEngine(): FlightEngineHandle | null {
     reduce: rt.reduce,
     isDestroyed: () => rt.destroyed,
     isZoomPhase: rt.isZoomPhase,
+    beginTransition: (i) => {
+      if (i !== rt.F.target) rt.meter.start();
+    },
     isLocked: rt.isLocked,
     topOf: rt.topOf,
     setActive: rt.setActive,
@@ -97,6 +105,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
         sections,
         root,
         isDestroyed: () => rt.destroyed,
+        isLite: () => rt.fx.level() === 'lite',
         isInteractive: () => rt.interactive,
         getLastScrollT: () => rt.lastScrollT,
         getBusyUntil: () => rt.busyUntil,
@@ -120,6 +129,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
     );
 
     applyVeil(rt.dom, rt.F.veil);
+    rt.syncInFlight();
   }
 
   bindFlightInputListeners({
@@ -181,6 +191,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
     render();
   }
 
+  root.dataset.fx = rt.fx.level();
   root.classList.add('flight-ready');
   if (import.meta.env.DEV) {
     window.__flight = {

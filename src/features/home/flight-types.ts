@@ -63,6 +63,8 @@ export interface FlightState {
   faceS: number;
   away: boolean;
   fromZoom: boolean;
+  /** After the cut out of the cabin at the lite level: the veil still fades out during the landing. */
+  veilOut: boolean;
   veil: number;
 }
 

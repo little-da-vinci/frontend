@@ -1,3 +1,4 @@
+import { turnStep } from './flight-clock';
 import { PLANE_SVG } from './plane-svg';
 import type { FlightDom } from './flight-dom.types';
 import type { FlightState } from './flight-types';
@@ -74,6 +75,7 @@ export function syncDock(dom: FlightDom, pad: HTMLElement | null): void {
 export function drawPlane(
   dom: FlightDom,
   F: FlightState,
+  dtSec: number,
   x: number,
   y: number,
   alt: number,
@@ -83,8 +85,7 @@ export function drawPlane(
   vis = 1,
   zoom = 1,
 ): void {
-  F.faceS += (face - F.faceS) * 0.2;
-  if (Math.abs(face - F.faceS) < 0.02) F.faceS = face;
+  F.faceS = turnStep(F.faceS, face, dtSec);
   const fs = Math.abs(F.faceS) < 0.08 ? 0.08 * Math.sign(F.faceS || face) : F.faceS;
   F.pos = { x, y, alt, face, vis, zoom };
   const sc = (1 + alt * 0.14) * zoom;

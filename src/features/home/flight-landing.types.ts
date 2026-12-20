@@ -6,6 +6,7 @@ export interface PhaseStepContext {
   sections: HTMLElement[];
   root: HTMLElement;
   isDestroyed: () => boolean;
+  isLite: () => boolean;
   isInteractive: () => boolean;
   getLastScrollT: () => number;
   getBusyUntil: () => number;

@@ -1,7 +1,17 @@
 import { createFlightDom, drawPlane, hidePlaneElements, syncDock } from './flight-dom';
 import type { FlightDom } from './flight-dom.types';
+import { applyStall, createFlightClock } from './flight-clock';
+import { createFxLevel, createTransitionMeter, type FxStorage } from './flight-fx';
 import { computeGeometry } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
+
+function sessionStore(): FxStorage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
   const root = document.documentElement;
@@ -35,8 +45,13 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       faceS: 1,
       away: false,
       fromZoom: false,
+      veilOut: false,
       veil: 0,
     },
+    clock: createFlightClock(),
+    fx: createFxLevel(location.search, sessionStore),
+    meter: createTransitionMeter(),
+    inFlight: false,
     destroyed: false,
     interactive: false,
     lastScrollT: 0,
@@ -48,6 +63,25 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     busyUntil: 0,
     goToRef: () => {},
     reduce: () => reduceMQ.matches,
+    frameStart: (now) => {
+      const excess = rt.clock.advance(now);
+      if (excess > 0) {
+        applyStall(rt.F, excess);
+        if (rt.busyUntil > 0) rt.busyUntil += excess;
+      }
+      if (document.hidden) rt.meter.discard();
+      rt.meter.frame(now);
+    },
+    loopEnded: () => {
+      const frames = rt.meter.finish();
+      if (frames) root.dataset.fx = rt.fx.record(frames);
+    },
+    syncInFlight: () => {
+      const inFlight = rt.F.mode !== 'parked';
+      if (inFlight === rt.inFlight) return;
+      rt.inFlight = inFlight;
+      root.classList.toggle('is-in-flight', inFlight);
+    },
     isZoomPhase: () => rt.F.mode === 'zoomin' || rt.F.mode === 'zoomout' || rt.F.mode === 'reveal',
     isLocked: () => rt.isZoomPhase() || (rt.F.mode !== 'parked' && performance.now() < rt.busyUntil),
     topOf: (i) => Math.min(rt.G.tops[i], document.documentElement.scrollHeight - rt.G.vh),
@@ -93,7 +127,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     },
     draw: (...args) => {
       syncDock(rt.dom, rt.F.mode === 'parked' ? (rt.G.pads[rt.F.target]?.el ?? null) : null);
-      drawPlane(rt.dom, rt.F, ...args);
+      drawPlane(rt.dom, rt.F, rt.clock.takeDt(), ...args);
     },
     hidePlane: () => {
       hidePlaneElements(rt.dom, rt.F);
@@ -117,12 +151,26 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       sections.forEach((s) => {
         s.classList.remove('is-current');
       });
-      root.classList.remove('flight-ready', 'flight-interactive', 'cabin-arrive', 'cabin-leave');
+      root.classList.remove(
+        'flight-ready',
+        'flight-interactive',
+        'cabin-arrive',
+        'cabin-leave',
+        'is-in-flight',
+      );
+      delete root.dataset.fx;
       delete root.dataset.flightInit;
       if (import.meta.env.DEV) delete window.__flight;
     },
   };
 
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) rt.meter.discard();
+    },
+    { signal },
+  );
   rt.dom = createFlightDom(
     sections,
     (i) => {

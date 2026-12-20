@@ -57,9 +57,14 @@ export function stepFlightFrame(ctx: PhaseStepContext, tNow: number, sy: number,
   } else if (F.mode === 'zoomin' && F.from) {
     const t = clamp((tNow - F.t0) / ZOOMIN_MS, 0, 1);
     const pe = easeInOut(t);
-    const zoom = Math.pow(ZOOM_MAX, easeIn(t));
-    ctx.draw(lerp(F.from.x, G.vw / 2, pe), lerp(F.from.y, G.vh / 2, pe), 0, 1, 0, small, 1, zoom);
-    F.veil = clamp((t - 0.35) / 0.65, 0, 1);
+    if (ctx.isLite()) {
+      ctx.draw(F.from.x, F.from.y, 0, F.pos?.face ?? 1, 0, small, 1 - clamp(t / 0.6, 0, 1), 1);
+      F.veil = clamp((t - 0.3) / 0.7, 0, 1);
+    } else {
+      const zoom = Math.pow(ZOOM_MAX, easeIn(t));
+      ctx.draw(lerp(F.from.x, G.vw / 2, pe), lerp(F.from.y, G.vh / 2, pe), 0, 1, 0, small, 1, zoom);
+      F.veil = clamp((t - 0.35) / 0.65, 0, 1);
+    }
     ctx.landedOn(-1);
     if (t >= 1) {
       ctx.jumpTo(F.target);
@@ -77,7 +82,8 @@ export function stepFlightFrame(ctx: PhaseStepContext, tNow: number, sy: number,
     }
   } else if (F.mode === 'reveal') {
     const t = clamp((tNow - F.t0) / REVEAL_MS, 0, 1);
-    ctx.draw(G.vw / 2, G.vh / 2, 0, 1, 0, small, 1 - clamp(t / 0.3, 0, 1), ZOOM_MAX);
+    if (ctx.isLite()) ctx.hidePlane();
+    else ctx.draw(G.vw / 2, G.vh / 2, 0, 1, 0, small, 1 - clamp(t / 0.3, 0, 1), ZOOM_MAX);
     F.veil = 1 - easeOut(t);
     ctx.landedOn(-1);
     if (t >= 1) {
@@ -98,7 +104,8 @@ export function stepFlightFrame(ctx: PhaseStepContext, tNow: number, sy: number,
       ctx.root.classList.remove('cabin-leave');
       F.mode = 'landing';
       F.t0 = tNow;
-      F.fromZoom = true;
+      F.fromZoom = !ctx.isLite();
+      F.veilOut = ctx.isLite();
     }
   }
 
