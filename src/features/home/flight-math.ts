@@ -33,13 +33,18 @@ export function parkOf(sections: HTMLElement[], i: number): ParkKind {
   return 'tr';
 }
 
+/** How far the scene of a stage is scrolled inside: positions are measured as if it were 0 (D-23). */
+export function innerScrollOf(section: Element): number {
+  return section.closest<HTMLElement>('.scene')?.scrollTop ?? 0;
+}
+
 export function computeGeometry(sections: HTMLElement[], header: HTMLElement | null): FlightGeometry {
   const sy = window.scrollY;
   const hr = header ? header.getBoundingClientRect() : null;
   const hh = hr ? hr.height : 0;
   const headerOffset = hr && hr.top < 0 ? hr.top : 0;
   const vh = window.innerHeight;
-  const tops = sections.map((s) => s.getBoundingClientRect().top + sy - hh);
+  const tops = sections.map((s) => s.getBoundingClientRect().top + sy + innerScrollOf(s) - hh);
   // Stop 0 rests at 0, where the brand line shows (D-19).
   if (tops.length) tops[0] = 0;
   const pads: (PadGeo | null)[] = sections.map((s) => {
@@ -47,7 +52,7 @@ export function computeGeometry(sections: HTMLElement[], header: HTMLElement | n
     if (!p) return null;
     const target = p.querySelector<HTMLElement>('.pad__ring') || p;
     const r = target.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 + sy, el: p };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 + sy + innerScrollOf(s), el: p };
   });
   const lg = document.querySelector<HTMLElement>('.brand img');
   const lr = lg ? lg.getBoundingClientRect() : null;

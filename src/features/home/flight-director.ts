@@ -1,7 +1,8 @@
-import { createCommandQueue, type FlightCommand } from './flight-commands';
+import { createCommandQueue, stopFor, type FlightCommand } from './flight-commands';
 import { clamp, easeInOut, lerp } from './flight-math';
 import type { FlightRunner } from './flight-runner';
 import type { FlightRuntime } from './flight-runtime.types';
+import { atEdge, keyStepTarget, routeGesture, type GestureRoute, type ScrollBox } from './flight-scroll';
 import { END_SLIDE_MS } from './flight-timing';
 
 export interface FlightDirector {
@@ -14,6 +15,32 @@ export interface FlightDirector {
   /** A flight has landed: runs the remembered command. */
   landed: () => void;
   clearPending: () => void;
+  /** A command or a flight is running: a gesture now is remembered, not routed (D-16). */
+  busy: () => boolean;
+  /** Where a gesture that starts now, towards `dir`, goes: a command, or the scroll inside a long stage (D-24). */
+  route: (dir: 1 | -1) => GestureRoute;
+  /** The scroller of the current stop: its scene, or the footer at the end of the page. */
+  scroller: () => HTMLElement | null;
+}
+
+const boxOf = (el: HTMLElement): ScrollBox => ({
+  top: el.scrollTop,
+  height: el.scrollHeight,
+  client: el.clientHeight,
+});
+
+/** The height the reader sees of a scene: its paddings lie behind the header and the contact bar (D-23). */
+function visibleHeight(el: HTMLElement): number {
+  if (!el.classList.contains('scene')) return el.clientHeight;
+  const cs = getComputedStyle(el);
+  return el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+}
+
+/** Scrolls a scene so that `target` is at the top of what the reader sees (D-29). */
+function revealIn(el: HTMLElement, target: HTMLElement): void {
+  const pad = el.classList.contains('scene') ? parseFloat(getComputedStyle(el).paddingTop) || 0 : 0;
+  const offset = target.getBoundingClientRect().top - el.getBoundingClientRect().top - pad;
+  el.scrollTo({ top: el.scrollTop + offset, behavior: 'instant' });
 }
 
 interface DirectorContext {
@@ -33,11 +60,47 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
   const stops = sections.length + 1;
   const queue = createCommandQueue(stops);
   let started = 0;
+  const footer = document.querySelector<HTMLElement>('.site-footer');
   let sliding = false;
   let slideRaf = 0;
+  /** The target a link named inside the stage the running transition leads to (D-29). */
+  let reveal: string | null = null;
 
   const stop = () => (rt.atEnd ? stops - 1 : rt.F.target);
   const busy = () => rt.F.mode !== 'parked' || sliding;
+
+  const scrollerOf = (k: number): HTMLElement | null =>
+    k > last ? footer : (sections[k]?.closest<HTMLElement>('.scene') ?? null);
+  const scroller = () => scrollerOf(stop());
+
+  /**
+   * A command that stays inside the current stop (D-24): a key or a remembered command while the stage has
+   * more to read, and `first`, `last` or `goto` to the stop already shown. Returns whether it did.
+   */
+  function stayInside(command: FlightCommand): boolean {
+    if (busy()) return false;
+    const current = stop();
+    const el = scroller();
+    const dir = command.kind === 'next' ? 1 : command.kind === 'previous' ? -1 : 0;
+    if (dir) {
+      if (!el) return false;
+      const box = boxOf(el);
+      if (atEdge(box, dir)) return false;
+      el.scrollTo({ top: keyStepTarget(box, dir, visibleHeight(el)), behavior: 'instant' });
+      return true;
+    }
+    if (stopFor(current, command, stops) !== current) return false;
+    if (command.kind === 'goto' && command.reveal) {
+      const target = document.getElementById(command.reveal);
+      if (el && target && el.contains(target)) revealIn(el, target);
+      else el?.scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+      el?.scrollTo({ top: command.kind === 'last' ? el.scrollHeight : 0, behavior: 'instant' });
+    }
+    // A link or a button still takes the focus to the stage it names.
+    if (command.focus && current <= last) focusHeading(current);
+    return true;
+  }
 
   rt.signal.addEventListener('abort', () => {
     sliding = false;
@@ -85,6 +148,9 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
   function run(to: number, command: FlightCommand): void {
     const from = stop();
     started++;
+    // Entering a stage always shows its start, also when going back (D-24).
+    scrollerOf(to)?.scrollTo({ top: 0, behavior: 'instant' });
+    reveal = command.kind === 'goto' ? (command.reveal ?? null) : null;
     onFlightStart();
     const focus = Boolean(command.focus);
     const goTo = (i: number): void => {
@@ -108,6 +174,18 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
   }
 
   function landed(): void {
+    if (reveal) {
+      const target = document.getElementById(reveal);
+      const el = scroller();
+      reveal = null;
+      if (target && el?.contains(target)) revealIn(el, target);
+    }
+    // A remembered command on a long stage is one step inside it, not a jump past it (D-16).
+    const waiting = queue.pending();
+    if (waiting && stayInside(waiting)) {
+      queue.clear();
+      return;
+    }
     const next = queue.landed(stop());
     if (next) run(next.stop, next.command);
   }
@@ -116,6 +194,7 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
     dispatch(command) {
       if (rt.destroyed) return;
       rt.markInteractive();
+      if (stayInside(command)) return;
       const to = queue.give(command, { current: stop(), busy: busy() });
       if (to === null) {
         // Nothing to move: a link or a button still takes the focus to the stage it names.
@@ -132,5 +211,11 @@ export function createDirector({ rt, runner, onFlightStart }: DirectorContext): 
     clearPending: () => {
       queue.clear();
     },
+    busy,
+    route: (dir) => {
+      const el = scroller();
+      return routeGesture(el ? boxOf(el) : null, dir, busy());
+    },
+    scroller,
   };
 }

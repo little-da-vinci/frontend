@@ -2,8 +2,9 @@ import { createFlightDom, drawPlane, hidePlaneElements, syncDock } from './fligh
 import type { FlightDom } from './flight-dom.types';
 import { createFlightClock } from './flight-clock';
 import { createFxLevel, createTransitionMeter, type FxStorage } from './flight-fx';
-import { computeGeometry, parkOf } from './flight-math';
+import { parkOf } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
+import { bindSceneHints, layoutScenes, readPlace, releaseScenes } from './flight-scenes';
 import { cssTimings } from './flight-timing';
 import { FACE_DIR } from './flight-types';
 
@@ -31,7 +32,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     ac,
     signal,
     dom: null as unknown as FlightDom,
-    G: computeGeometry(sections, header),
+    G: layoutScenes(root, sections, header),
     F: { mode: 'parked', target: 0, pos: null, faceS: 1 },
     clock: createFlightClock(),
     fx: createFxLevel(location.search, sessionStore),
@@ -83,7 +84,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       window.scrollTo({ top: rt.topOf(i), behavior: 'instant' });
     },
     relayout: () => {
-      rt.G = computeGeometry(sections, header);
+      rt.G = layoutScenes(root, sections, header);
     },
     setActive: (i) => {
       if (i === activeIndex) return;
@@ -142,6 +143,8 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       hidePlaneElements(rt.dom, rt.F);
     },
     destroyBase: () => {
+      // Where the reader is, read while the scenes still scroll.
+      const keep = readPlace(sections[rt.F.target], rt.atEnd);
       // Release first: whatever fails below, the visitor is never trapped (INV-007).
       root.classList.remove('scroll-locked');
       rt.destroyed = true;
@@ -171,6 +174,8 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       });
       delete root.dataset.fx;
       delete root.dataset.flightInit;
+      // The stage stays in view, and no inner position, `--bar` or hidden header is left behind (D-14).
+      releaseScenes(root, keep);
       if (import.meta.env.DEV) delete window.__flight;
     },
   };
@@ -192,6 +197,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     }),
     signal,
   );
+  bindSceneHints(signal, rt.guard);
   rt.dom.plane.addEventListener(
     'animationend',
     rt.guard(() => {

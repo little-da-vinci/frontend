@@ -8,10 +8,12 @@ import RoadmapStage from '../components/home/RoadmapStage.astro';
 import VoicesStage from '../components/home/VoicesStage.astro';
 import CommunityStage from '../components/home/CommunityStage.astro';
 import RunwayStage from '../components/home/RunwayStage.astro';
+import Scene from '../components/home/Scene.astro';
 import FlightController from '../components/home/FlightController.astro';
 import ScrollGate from '../components/home/ScrollGate.astro';
 import '../styles/flight.css';
 import '../styles/home-fit.css';
+import '../styles/home-scene.css';
 
 export const prerender = true;
 ---
@@ -23,13 +25,29 @@ export const prerender = true;
   activeNav="trang-chu"
 >
   <ScrollGate slot="head" />
-  <HeroStage />
-  <ProblemStage />
-  <MethodStage />
-  <CabinStage />
-  <RoadmapStage />
-  <VoicesStage />
-  <CommunityStage />
-  <RunwayStage />
+  <Scene tone="white">
+    <HeroStage />
+  </Scene>
+  <Scene tone="soft">
+    <ProblemStage />
+  </Scene>
+  <Scene tone="paper">
+    <MethodStage />
+  </Scene>
+  <Scene tone="navy">
+    <CabinStage />
+  </Scene>
+  <Scene tone="white">
+    <RoadmapStage />
+  </Scene>
+  <Scene tone="paper">
+    <VoicesStage />
+  </Scene>
+  <Scene tone="soft">
+    <CommunityStage />
+  </Scene>
+  <Scene tone="navy">
+    <RunwayStage />
+  </Scene>
   <FlightController />
 </SiteLayout>

@@ -84,6 +84,9 @@ function buildEngine(
     dispatch: director.dispatch,
     currentStop: director.stop,
     serial: director.serial,
+    busy: director.busy,
+    route: director.route,
+    scroller: director.scroller,
     markInteractive: rt.markInteractive,
     clearPending: director.clearPending,
   });

@@ -1,5 +1,7 @@
 import { closeMenu } from '@/features/site';
 import { commandForKey } from './flight-commands';
+import { wheelPixels } from './flight-gesture';
+import type { GestureRoute } from './flight-scroll';
 import type { FlightInputContext } from './flight-input.types';
 import { isMenuOpen, isPinchZoomed, isTyping } from './flight-native';
 import { bindFlightTouchListeners } from './flight-touch';
@@ -36,20 +38,35 @@ function samePageHash(a: HTMLAnchorElement): string | null {
 export function bindFlightInputListeners(ctx: FlightInputContext): void {
   const { signal, sections } = ctx;
 
+  /** Where the gesture going on was sent when it started (D-24). */
+  let route: GestureRoute = 'command';
   window.addEventListener(
     'wheel',
     ctx.guard((ev: WheelEvent) => {
       if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
       if (isMenuOpen() || isPinchZoomed()) return;
-      if ((ev.target as Element | null)?.closest('[data-free-scroll]')) return;
+      const target = ev.target as Element | null;
+      if (target?.closest('[data-free-scroll]')) return;
       ctx.markInteractive();
-      if (ev.cancelable) ev.preventDefault();
       const dir = ctx.wheel.feed({
         time: performance.now(),
         deltaY: ev.deltaY,
         deltaMode: ev.deltaMode,
         pageSize: window.innerHeight,
       });
+      if (ev.deltaY === 0) return;
+      if (ctx.wheel.started()) route = ctx.route(ev.deltaY > 0 ? 1 : -1);
+      if (route === 'inner' && !ctx.busy()) {
+        // Inside the scroller the browser scrolls it, inertia included, and never passes the end on. Over the
+        // header, the rail or the contact bar nothing would scroll: the current scene does.
+        const scroller = ctx.scroller();
+        if (scroller && !scroller.contains(target)) {
+          if (ev.cancelable) ev.preventDefault();
+          scroller.scrollTop += wheelPixels(ev.deltaY, ev.deltaMode, window.innerHeight);
+        }
+        return;
+      }
+      if (ev.cancelable) ev.preventDefault();
       if (dir) ctx.dispatch({ kind: dir > 0 ? 'next' : 'previous' });
     }),
     { passive: false, signal },
@@ -82,6 +99,8 @@ export function bindFlightInputListeners(ctx: FlightInputContext): void {
     currentStop: ctx.currentStop,
     serial: ctx.serial,
     markInteractive: ctx.markInteractive,
+    route: ctx.route,
+    scroller: ctx.scroller,
   });
 
   document.addEventListener(
@@ -112,7 +131,9 @@ export function bindFlightInputListeners(ctx: FlightInputContext): void {
       }
       ev.preventDefault();
       history.replaceState(null, '', `#${found.id}`);
-      ctx.dispatch({ kind: 'goto', stop: found.idx, focus: true });
+      // A target inside a stage is also scrolled to in its scene (D-29).
+      const inside = found.target === sections[found.idx] ? undefined : found.id;
+      ctx.dispatch({ kind: 'goto', stop: found.idx, focus: true, reveal: inside });
     }),
     { signal },
   );

@@ -1,5 +1,5 @@
 import { applyVeil } from './flight-dom';
-import { parkOf } from './flight-math';
+import { innerScrollOf, parkOf } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
 import {
   createProgress,
@@ -22,13 +22,16 @@ export interface FlightRunner {
   finish: () => void;
 }
 
-/** Where the plane stands on stop `k` with the page at `top`, in screen coordinates. */
-function endpointOf(rt: FlightRuntime, k: number, top: number): Endpoint | null {
+/**
+ * Where the plane stands on stop `k` with the page at `top`, in screen coordinates. Pads are measured as if
+ * the scene were not scrolled; `inner` is how far it is (D-23).
+ */
+function endpointOf(rt: FlightRuntime, k: number, top: number, inner = 0): Endpoint | null {
   const kind = parkOf(rt.sections, k);
   if (kind === 'logo') return { x: rt.G.logo.x, y: rt.G.logo.y, face: FACE_DIR.logo, logo: true };
   const pad = rt.G.pads[k];
   if (kind === 'cabin' || !pad) return null;
-  return { x: pad.x, y: pad.y - top, face: FACE_DIR[kind] };
+  return { x: pad.x, y: pad.y - top - inner, face: FACE_DIR[kind] };
 }
 
 /**
@@ -120,7 +123,7 @@ export function createFlightRunner(rt: FlightRuntime, onLanded: () => void): Fli
         view: { vw: rt.G.vw, vh: rt.G.vh, hh: rt.G.hh },
         fromTop: sy,
         toTop,
-        from: endpointOf(rt, from, sy),
+        from: endpointOf(rt, from, sy, landingOnly ? 0 : innerScrollOf(rt.sections[from])),
         to: endpointOf(rt, to, toTop),
         landingOnly,
       });

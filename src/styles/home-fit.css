@@ -11,7 +11,6 @@
 body[data-page='home'] {
   /* Screen measures (D-02). The header is 72px high plus 1px of border. */
   --chrome: calc(var(--header) + 1px);
-  --bar: 80px;
   --stage-h: calc(100svh - var(--chrome) - var(--bar));
 
   /* Plane and landing pad (D-04): at today's size on phones. */
@@ -19,9 +18,20 @@ body[data-page='home'] {
   --pad: 48px;
 }
 
+/*
+ * The contact bar: 80px until the engine has measured it (D-02), none from 768px of width. The engine sets
+ * `--bar` on `html` with the measured height; it is on `html` so that one inline value reaches `--stage-h`.
+ */
+html:has(body[data-page='home']) {
+  --bar: 80px;
+}
+
 @media (min-width: 768px) {
-  body[data-page='home'] {
+  html:has(body[data-page='home']) {
     --bar: 0px;
+  }
+
+  body[data-page='home'] {
     --plane-w: 112px;
     --pad: 64px;
   }

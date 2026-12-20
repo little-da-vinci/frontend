@@ -20,6 +20,9 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
   let own = false;
   /** Left to the browser until every finger is up. */
   let ignored = false;
+  /** The finger is over the header, rail or contact bar: its moves scroll this scene directly (D-24). */
+  let direct: HTMLElement | null = null;
+  let lastY = 0;
   let serial = 0;
 
   window.addEventListener(
@@ -33,6 +36,7 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
       }
       ignored = isMenuOpen() || isPinchZoomed();
       own = false;
+      direct = null;
       dir = 0;
       x0 = ev.touches[0].clientX;
       y0 = ev.touches[0].clientY;
@@ -49,6 +53,14 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
         own = false;
       }
       if (ignored) return;
+      if (direct) {
+        // Nothing would scroll under a fixed bar: the current scene follows the finger.
+        const y = ev.touches[0].clientY;
+        direct.scrollTop += lastY - y;
+        lastY = y;
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
       const dx = x0 - ev.touches[0].clientX;
       const dy = y0 - ev.touches[0].clientY;
       if (!dir) {
@@ -59,6 +71,19 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
           return;
         }
         dir = dy > 0 ? 1 : -1;
+        if (ctx.route(dir) === 'inner') {
+          // The scene reads on: the browser scrolls it, with its inertia, and these moves stay uncancelled.
+          const scroller = ctx.scroller();
+          if (scroller && target && !scroller.contains(target)) {
+            direct = scroller;
+            lastY = ev.touches[0].clientY;
+            direct.scrollTop += dy;
+            if (ev.cancelable) ev.preventDefault();
+          } else {
+            ignored = true;
+          }
+          return;
+        }
         if (dir < 0 && ctx.currentStop() === 0) {
           ignored = true;
           return;
@@ -76,6 +101,7 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
     const dy = y0 - ev.changedTouches[0].clientY;
     own = false;
     ignored = false;
+    direct = null;
     const sign = dir;
     dir = 0;
     if (give && Math.abs(dy) > SWIPE_PX && sign !== 0) {

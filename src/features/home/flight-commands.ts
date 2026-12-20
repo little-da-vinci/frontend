@@ -8,7 +8,8 @@ export type FlightCommand =
   | { kind: 'previous'; focus?: boolean }
   | { kind: 'first'; focus?: boolean }
   | { kind: 'last'; focus?: boolean }
-  | { kind: 'goto'; stop: number; focus?: boolean };
+  /** `reveal`: the id of a target inside the stage, which its scene scrolls to (D-29). */
+  | { kind: 'goto'; stop: number; focus?: boolean; reveal?: string };
 
 /** The stop a command leads to from `current`, among `stops` stops (0 to `stops - 1`). */
 export function stopFor(current: number, command: FlightCommand, stops: number): number {
