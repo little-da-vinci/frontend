@@ -131,6 +131,9 @@ html:has(body[data-page='home']) {
   /* 02 */
   body[data-page='home'] .story-v2 .media-slot {
     aspect-ratio: 16 / 4.8;
+    /* Taller content makes the box taller, not wider: with an auto width the ratio would widen it past its column. */
+    width: 100%;
+    min-width: 0;
   }
 
   body[data-page='home'] .origin-strip__steps > li {
