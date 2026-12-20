@@ -35,7 +35,7 @@ key.txt
 # jetbrains setting folder
 .idea/
 
-# project-level vinci skills & agents (kept local, not committed)
-/.claude/skills/vinci-*/
-/.claude/agents/vinci-*.md
-/.claude/vinci/
+# local agent files: skills, agents, settings, scratch
+# (.claude/vinci.yml is tracked on purpose: it maps the docs layout)
+.claude/
+.context/
