@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { advanceElapsed, createFlightClock, MAX_FRAME_MS, turnStep } from './flight-clock.ts';
+import { FACE_SWITCH } from './flight-plane.ts';
+import { CABIN_MS, FLIGHT_MS } from './flight-timing.ts';
 import { createProgress } from './flight-timeline.ts';
 
 /** Seconds the plane needs to turn from left to right at a given frame time. */
@@ -86,5 +88,15 @@ await describe('review CR-14 the end slide counts capped frame time', async () =
   });
   await it('a clock that went back adds nothing', () => {
     assert.equal(advanceElapsed(100, -30, 700), 100);
+  });
+});
+
+await describe('review CR-15 the plane has turned to its pad before it docks', async () => {
+  await it('the turn that starts at FACE_SWITCH is over before the landing, at 60 Hz and at 30 Hz', () => {
+    for (const total of [FLIGHT_MS, CABIN_MS]) {
+      for (const frameMs of [16, 33]) {
+        assert.ok(turnSeconds(frameMs) * 1000 <= (1 - FACE_SWITCH) * total, `${String(total)} @ ${String(frameMs)}`);
+      }
+    }
   });
 });

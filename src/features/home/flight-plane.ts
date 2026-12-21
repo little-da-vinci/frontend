@@ -35,12 +35,18 @@ export function ends(plan: Plan, p: number): { vis: number; zoom: number } {
   return { vis, zoom };
 }
 
+/**
+ * From this progress the plane faces its pad. The turn takes about 340 ms (`TURN_RATE`): started later than
+ * that before the landing it is cut short and the plane snaps when it docks.
+ */
+export const FACE_SWITCH = 0.7;
+
 export function alongCurve(plan: Plan, curve: Curve, p: number, q: number, e: number): PlaneFrame {
   const to = plan.to;
   const pos = bez(curve, e);
   const d = bezD(curve, clamp(e, 0.02, 0.98));
   const moving: Face = curve[3].x >= curve[0].x ? 1 : -1;
-  const face: Face = q < 0.9 ? moving : (to?.face ?? moving);
+  const face: Face = q < FACE_SWITCH ? moving : (to?.face ?? moving);
   const taper = clamp(q / 0.15, 0, 1) * (1 - clamp((q - 0.8) / 0.2, 0, 1));
   const { vis, zoom } = ends(plan, p);
   return {
