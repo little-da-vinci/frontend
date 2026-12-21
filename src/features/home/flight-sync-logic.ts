@@ -11,8 +11,12 @@ export const SETTLE_MS = 100;
 /** A pointer that stays down longer than this no longer holds the page back. */
 export const POINTER_WAIT_MS = 3000;
 
-export const isBrowserMove = (written: number, now: number): boolean =>
-  Math.abs(now - written) > BROWSER_MOVE_PX;
+/**
+ * Is `now` a move by the browser? `max` is the end of the page as it is now: when a resize made the page
+ * shorter than `written`, the browser clamps the position to `max`, and that is the layout's doing, not a move.
+ */
+export const isBrowserMove = (written: number, now: number, max: number = Infinity): boolean =>
+  Math.abs(now - Math.min(written, Math.max(max, 0))) > BROWSER_MOVE_PX;
 
 /**
  * Where the page is after the director wrote `top`: the same, or the end of the page when `top` is past it.

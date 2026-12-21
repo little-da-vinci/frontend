@@ -27,6 +27,14 @@ await describe('FT-phongpx-v0.0.0.1-14 the browser moves the page (D-25)', async
     assert.equal(isBrowserMove(500, 520), true);
   });
 
+  await it('is not a move when a shorter page clamped the position to its end', () => {
+    assert.equal(isBrowserMove(5232, 4291, 4291), false);
+    assert.equal(isBrowserMove(5232, 4290.5, 4291), false);
+    assert.equal(isBrowserMove(5232, 4000, 4291), true);
+    assert.equal(isBrowserMove(5232, 5232, 6000), false);
+    assert.equal(isBrowserMove(5232, 4291, 6000), true);
+  });
+
   await it('chooses where the focus moved, then the last stop at the maximum scroll, then the middle', () => {
     assert.equal(chooseStop({ ...noMoves(), focus: 5, scrolled: true }, { ...view, atMax: true }), 5);
     assert.equal(chooseStop({ ...noMoves(), scrolled: true }, { ...view, atMax: true }), 8);

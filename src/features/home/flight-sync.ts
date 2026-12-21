@@ -73,6 +73,8 @@ export function bindFlightSync(rt: FlightRuntime, director: FlightDirector): Fli
     window.clearTimeout(timer);
   });
 
+  const pageMax = (): number => document.documentElement.scrollHeight - window.innerHeight;
+
   /** Where the browser moved the page while a flight was writing over it. */
   let foreign: number | null = null;
 
@@ -98,7 +100,8 @@ export function bindFlightSync(rt: FlightRuntime, director: FlightDirector): Fli
     // A scroll that the director has since written over (a resize) is not a move any more.
     const seen = foreign;
     foreign = null;
-    taken.scrolled = taken.scrolled && (seen !== null || isBrowserMove(rt.written, window.scrollY));
+    taken.scrolled =
+      taken.scrolled && (seen !== null || isBrowserMove(rt.written, window.scrollY, pageMax()));
     if (!hasMoves(taken)) return;
     rt.relayout();
     const sy = seen !== null && taken.focus === null ? seen : window.scrollY;
@@ -132,7 +135,7 @@ export function bindFlightSync(rt: FlightRuntime, director: FlightDirector): Fli
   window.addEventListener(
     'scroll',
     guard(() => {
-      if (isBrowserMove(rt.written, window.scrollY)) note({ scrolled: true });
+      if (isBrowserMove(rt.written, window.scrollY, pageMax())) note({ scrolled: true });
       else if (hasMoves(moves)) last = performance.now();
     }),
     { passive: true, signal },
