@@ -95,7 +95,8 @@ export function createDirector({ rt, runner, onFlightStart, onStop }: DirectorCo
     const current = stop();
     const el = scroller();
     const dir = command.kind === 'next' ? 1 : command.kind === 'previous' ? -1 : 0;
-    if (dir) {
+    // A button or link that names the next stage goes there; only a key or a gesture reads on (D-24 vs D-29).
+    if (dir && !command.focus) {
       if (!el) return false;
       const box = boxOf(el);
       if (atEdge(box, dir)) return false;

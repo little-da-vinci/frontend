@@ -11,7 +11,7 @@
 body[data-page='home'] {
   /* Screen measures (D-02). The header is 72px high plus 1px of border. */
   --chrome: calc(var(--header) + 1px);
-  --stage-h: calc(100svh - var(--chrome) - var(--bar));
+  --stage-h: calc(100svh - var(--chrome) - var(--bar, 0px));
 
   /* Plane and landing pad (D-04): at today's size on phones. */
   --plane-w: 84px;

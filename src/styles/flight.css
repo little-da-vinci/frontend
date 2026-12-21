@@ -40,7 +40,7 @@
     margin-top: var(--s5);
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     .stage {
       padding-block: var(--s7) var(--s8);
     }
@@ -145,7 +145,7 @@
     }
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     .hero__copy .eyebrow {
       max-width: calc(100% - 64px);
     }
@@ -386,7 +386,7 @@
     box-shadow: 0 0 0 8px rgba(202, 242, 0, 0.35);
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     .pad--left {
       top: -62px;
     }
@@ -485,7 +485,7 @@
     color: rgba(255, 255, 255, 0.55);
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     .stage--runway {
       padding-bottom: 112px;
     }
@@ -580,7 +580,7 @@
     }
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     .plane__body,
     .plane__shadow {
       width: 84px;

@@ -7,7 +7,7 @@
 @media screen {
   /* The contact bar, and the footer, take their room (D-02, D-20). */
   html.scroll-locked body[data-page='home'] {
-    padding-bottom: var(--bar);
+    padding-bottom: var(--bar, 0px);
   }
 
   html.scroll-locked .scene {
@@ -77,15 +77,15 @@
 
   /* On phones the content passes behind the header and above the contact bar, so a hidden header never
      uncovers a strip of the previous stage (D-23). */
-  @media (max-width: 767px) {
+  @media (max-width: 767.98px) {
     html.scroll-locked body[data-page='home'] main {
       margin-top: calc(-1 * var(--chrome));
     }
 
     html.scroll-locked .scene {
       height: 100svh;
-      padding: var(--chrome) 0 var(--bar);
-      scroll-padding: var(--chrome) 0 var(--bar);
+      padding: var(--chrome) 0 var(--bar, 0px);
+      scroll-padding: var(--chrome) 0 var(--bar, 0px);
     }
 
     html.scroll-locked .scene:first-child {
@@ -93,7 +93,7 @@
     }
 
     html.scroll-locked .scene.is-more::after {
-      bottom: var(--bar);
+      bottom: var(--bar, 0px);
     }
   }
 }

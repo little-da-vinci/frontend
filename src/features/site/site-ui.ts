@@ -18,10 +18,11 @@ export function initHeaderMenu(): void {
   if (!header || header.dataset.scrollBound === 'true') return;
   header.dataset.scrollBound = 'true';
 
-  const phone = window.matchMedia('(max-width: 767px)');
+  const phone = window.matchMedia('(max-width: 767.98px)');
   const lastOf = new WeakMap<object, number>();
   let raf = 0;
-  let pending: EventTarget | null = null;
+  /** Every scroller that moved since the last frame: a flight moves a scene and the page in the same frame. */
+  const pending = new Set<EventTarget>();
 
   // One rule for every scroller: the page, or a stage that scrolls inside the locked page (D-23).
   const apply = (y: number, last: number, hides: boolean) => {
@@ -37,10 +38,7 @@ export function initHeaderMenu(): void {
     }
   };
 
-  const updateHeader = () => {
-    raf = 0;
-    const target = pending;
-    pending = null;
+  const update = (target: EventTarget) => {
     const locked = document.documentElement.classList.contains('scroll-locked');
     if (target instanceof HTMLElement && target.hasAttribute('data-scroll-root')) {
       const y = Math.max(0, target.scrollTop);
@@ -58,11 +56,20 @@ export function initHeaderMenu(): void {
     apply(y, last, !locked);
   };
 
+  const updateHeader = () => {
+    raf = 0;
+    const targets = [...pending];
+    pending.clear();
+    // The page last: it is what a flight ends on, so a header hidden by reading a scene is shown again.
+    targets.sort((a, b) => Number(a === document || a === window) - Number(b === document || b === window));
+    targets.forEach(update);
+  };
+
   // `scroll` does not bubble: the capture phase hears the stages too.
   document.addEventListener(
     'scroll',
     (event) => {
-      pending = event.target;
+      if (event.target) pending.add(event.target);
       if (!raf) raf = requestAnimationFrame(updateHeader);
     },
     { passive: true, capture: true },
