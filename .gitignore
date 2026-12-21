@@ -34,3 +34,17 @@ key.txt
 
 # jetbrains setting folder
 .idea/
+
+# local agent files: skills, agents, settings, scratch
+.claude/
+.context/
+
+# local project docs (Vinci SDD); the other files in docs/ are tracked
+docs/README.md
+docs/adr/
+docs/agent-guide/
+docs/architecture/
+docs/constraints/
+docs/conventions/
+docs/plans/
+docs/test-cases/

@@ -1,0 +1,14 @@
+---
+// The wrapper of one stage (ADR-0001, D-23). Plain block with no styles until the page is locked; then it is
+// the scroller that reads a stage taller than the screen. `data-stage` and the id stay on the <section>.
+interface Props {
+  /** The colour of the stage, for the strips of the scene around it on phones. */
+  tone?: 'white' | 'paper' | 'soft' | 'navy';
+}
+
+const { tone = 'white' } = Astro.props;
+---
+
+<div class="scene" data-tone={tone} data-scroll-root>
+  <slot />
+</div>

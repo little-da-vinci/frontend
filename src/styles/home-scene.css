@@ -1,0 +1,99 @@
+/*
+ * Scenes: while the page is locked, each stage sits in a scroller of exactly one screen, so a stage taller
+ * than the screen is read by scrolling inside it (ADR-0001, D-23). Everything is under `html.scroll-locked`
+ * and `@media screen`: without the engine, or in print, a scene is a plain block (INV-007, D-14).
+ */
+
+@media screen {
+  /* The contact bar, and the footer, take their room (D-02, D-20). */
+  html.scroll-locked body[data-page='home'] {
+    padding-bottom: var(--bar, 0px);
+  }
+
+  html.scroll-locked .scene {
+    position: relative;
+    box-sizing: border-box;
+    height: var(--stage-h);
+    overflow: hidden auto;
+    /* Vertical only: the shorthand would block the swipe back (D-18). The first scene keeps pull to refresh. */
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    background: var(--white);
+  }
+
+  html.scroll-locked .scene::-webkit-scrollbar,
+  html.scroll-locked .site-footer::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.scroll-locked .scene:first-child {
+    /* 4px for the brand line above the header (D-02). */
+    height: calc(var(--stage-h) - 4px);
+    overscroll-behavior-y: auto;
+  }
+
+  html.scroll-locked .scene[data-tone='paper'] {
+    background: var(--paper);
+  }
+
+  html.scroll-locked .scene[data-tone='soft'] {
+    background: var(--violet-50);
+  }
+
+  html.scroll-locked .scene[data-tone='navy'] {
+    background: var(--navy);
+  }
+
+  html.scroll-locked .scene > .stage {
+    min-height: var(--stage-h);
+  }
+
+  html.scroll-locked .scene:first-child > .stage {
+    min-height: calc(var(--stage-h) - 4px);
+  }
+
+  /* The footer is capped at one screen and scrolls inside when it is taller (D-20). */
+  html.scroll-locked .site-footer {
+    box-sizing: border-box;
+    max-height: var(--stage-h);
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+
+  /* A soft shadow at the bottom edge shows that more follows; the engine sets `is-more` (D-23). */
+  html.scroll-locked .scene.is-more::after,
+  html.scroll-locked .site-footer.is-more::after {
+    content: '';
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    height: 24px;
+    margin-top: -24px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(23, 17, 45, 0), rgba(23, 17, 45, 0.16));
+  }
+
+  /* On phones the content passes behind the header and above the contact bar, so a hidden header never
+     uncovers a strip of the previous stage (D-23). */
+  @media (max-width: 767.98px) {
+    html.scroll-locked body[data-page='home'] main {
+      margin-top: calc(-1 * var(--chrome));
+    }
+
+    html.scroll-locked .scene {
+      height: 100svh;
+      padding: var(--chrome) 0 var(--bar, 0px);
+      scroll-padding: var(--chrome) 0 var(--bar, 0px);
+    }
+
+    html.scroll-locked .scene:first-child {
+      height: calc(100svh - 4px);
+    }
+
+    html.scroll-locked .scene.is-more::after {
+      bottom: var(--bar, 0px);
+    }
+  }
+}

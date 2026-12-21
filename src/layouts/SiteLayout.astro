@@ -13,7 +13,6 @@ interface Props {
   description: string;
   pageId: string;
   activeNav?: NavItem['id'];
-  snap?: boolean;
   showMobileCta?: boolean;
   withHtmx?: boolean;
   ogTitle?: string;
@@ -26,7 +25,6 @@ const {
   description,
   pageId,
   activeNav,
-  snap = false,
   showMobileCta = true,
   withHtmx = false,
   ogTitle,
@@ -39,7 +37,7 @@ const resolvedOgDescription = ogDescription ?? description;
 ---
 
 <!doctype html>
-<html lang="vi" class={snap ? 'snap' : undefined}>
+<html lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

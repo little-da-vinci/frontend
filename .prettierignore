@@ -1,6 +1,11 @@
 dist/
 .astro/
 .wrangler/
+.context/
+.vinci-run/
+.vinci-review/
+docs/plans/
+docs/test-cases/
 drizzle/
 pnpm-lock.yaml
 worker-configuration.d.ts

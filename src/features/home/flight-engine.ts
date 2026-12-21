@@ -1,11 +1,13 @@
-import { applyVeil } from './flight-dom';
-import { bindFlightInputListeners, findHashTarget } from './flight-input';
-import { parkOf, viewIndex } from './flight-math';
-import { createFlightNavigation } from './flight-navigation';
+import { createDirector } from './flight-director';
+import { createWheelGesture } from './flight-gesture';
+import { bindFlightInputListeners } from './flight-input';
+import { placeAtStart } from './flight-start';
+import { alignAfterResize } from './flight-resize-align';
 import { bindFlightObservers } from './flight-observers';
-import { stepFlightFrame } from './flight-phases';
-import { createFlightRuntime } from './flight-runtime';
-import { SETTLE_MS, type FlightEngineHandle, type FlightMode, type ParkKind } from './flight-types';
+import { bindFlightSync, type FlightSync } from './flight-sync';
+import { createFlightRunner } from './flight-runner';
+import { createFlightRuntime } from './flight-create';
+import type { FlightEngineHandle, FlightMode, ParkKind } from './flight-types';
 
 export type { FlightEngineHandle, FlightMode, ParkKind };
 
@@ -17,172 +19,93 @@ export function initFlightEngine(): FlightEngineHandle | null {
   if (!sections.length) return null;
   root.dataset.flightInit = 'true';
 
-  const rt = createFlightRuntime(sections);
-  const N = sections.length;
-
-  function tick(now: number): void {
-    rt.tickRaf = 0;
-    if (rt.destroyed) {
-      rt.loopOn = false;
-      return;
-    }
-    render(now);
-    if (rt.F.mode !== 'parked') rt.tickRaf = requestAnimationFrame(tick);
-    else rt.loopOn = false;
+  let rt: ReturnType<typeof createFlightRuntime>;
+  try {
+    rt = createFlightRuntime(sections);
+  } catch (error) {
+    delete root.dataset.flightInit;
+    throw error;
   }
+  try {
+    return buildEngine(rt, root, sections);
+  } catch (error) {
+    // Whatever went wrong, the page is released (INV-007).
+    rt.destroy();
+    throw error;
+  }
+}
 
-  const startLoop = () => {
-    if (rt.loopOn || rt.destroyed) return;
-    rt.loopOn = true;
-    rt.tickRaf = requestAnimationFrame(tick);
+function buildEngine(
+  rt: ReturnType<typeof createFlightRuntime>,
+  root: HTMLElement,
+  sections: HTMLElement[],
+): FlightEngineHandle {
+  let cleanupObservers: (() => void) | null = null;
+  rt.destroy = () => {
+    if (rt.destroyed) return;
+    try {
+      cleanupObservers?.();
+    } finally {
+      rt.destroyBase();
+    }
   };
 
-  const nav = createFlightNavigation({
-    F: rt.F,
-    dom: rt.dom,
-    root,
-    sections,
-    getGeometry: () => rt.G,
-    reduce: rt.reduce,
-    isDestroyed: () => rt.destroyed,
-    isZoomPhase: rt.isZoomPhase,
-    isLocked: rt.isLocked,
-    topOf: rt.topOf,
-    setActive: rt.setActive,
-    markInteractive: rt.markInteractive,
-    startLoop,
-    render: (now) => {
-      render(now);
+  const runner = createFlightRunner(rt, () => {
+    director.landed();
+  });
+  rt.finishFlight = runner.finish;
+  const wheel = createWheelGesture();
+  const director = createDirector({
+    rt,
+    runner,
+    onFlightStart: () => {
+      wheel.consume();
     },
-    clearWobble: () => {
-      window.clearTimeout(rt.wobbleTimer);
-    },
-    getScrollTimer: () => rt.scrollTimer,
-    setScrollTimer: (id) => {
-      rt.scrollTimer = id;
-    },
-    setBusyUntil: (v) => {
-      rt.busyUntil = v;
+    onStop: (stop) => {
+      sync?.record(stop);
     },
   });
-  rt.goToRef = nav.goTo;
-
-  function render(now?: number): void {
-    if (rt.destroyed) return;
-    const tNow = now || performance.now();
-    const sy = window.scrollY;
-    const view = viewIndex(rt.G, sy, N);
-    rt.setActive(view);
-
-    if (rt.F.mode === 'parked' && view !== rt.F.target) {
-      const touchCabin = parkOf(sections, view) === 'cabin' || parkOf(sections, rt.F.target) === 'cabin';
-      nav.fly(view, touchCabin ? undefined : { overshoot: true });
-    } else if (
-      !rt.isZoomPhase() &&
-      rt.F.mode !== 'parked' &&
-      view !== rt.F.target &&
-      tNow > rt.F.lockUntil &&
-      tNow - rt.lastScrollT > SETTLE_MS
-    ) {
-      rt.F.target = view;
-    }
-    rt.F.veil = 0;
-
-    stepFlightFrame(
-      {
-        F: rt.F,
-        getGeometry: () => rt.G,
-        sections,
-        root,
-        isDestroyed: () => rt.destroyed,
-        isInteractive: () => rt.interactive,
-        getLastScrollT: () => rt.lastScrollT,
-        getBusyUntil: () => rt.busyUntil,
-        setBusyUntil: (v) => {
-          rt.busyUntil = v;
-        },
-        getCabinArriveTimer: () => rt.cabinArriveTimer,
-        setCabinArriveTimer: (v) => {
-          rt.cabinArriveTimer = v;
-        },
-        jumpTo: rt.jumpTo,
-        setActive: rt.setActive,
-        landedOn: rt.landedOn,
-        scheduleWobble: rt.scheduleWobble,
-        draw: rt.draw,
-        hidePlane: rt.hidePlane,
-      },
-      tNow,
-      sy,
-      rt.G.vw < 768,
-    );
-
-    applyVeil(rt.dom, rt.F.veil);
-  }
+  let sync: FlightSync | null = null;
+  rt.goToRef = (i) => {
+    director.dispatch({ kind: 'goto', stop: i, focus: true });
+  };
 
   bindFlightInputListeners({
     sections,
     signal: rt.signal,
-    getGeometry: () => rt.G,
-    reduce: rt.reduce,
-    isLocked: rt.isLocked,
+    guard: rt.guard,
+    wheel,
+    dispatch: director.dispatch,
+    currentStop: director.stop,
+    serial: director.serial,
+    busy: director.busy,
+    route: director.route,
+    scroller: director.scroller,
     markInteractive: rt.markInteractive,
-    setBusyUntil: (v) => {
-      rt.busyUntil = v;
-    },
-    goTo: nav.goTo,
+    clearPending: director.clearPending,
   });
 
-  const cleanupObservers = bindFlightObservers({
+  cleanupObservers = bindFlightObservers({
     signal: rt.signal,
-    reduceMQ: rt.reduceMQ,
+    guard: rt.guard,
     isDestroyed: () => rt.destroyed,
-    onScrollTick: (t) => {
-      render(t);
-    },
     onRelayout: () => {
-      rt.relayout();
-      render();
+      alignAfterResize(rt);
     },
     markInteractive: rt.markInteractive,
-    setLastScrollT: (t) => {
-      rt.lastScrollT = t;
-    },
-    isLoopOn: () => rt.loopOn,
   });
 
-  let startIdx = viewIndex(rt.G, window.scrollY, N);
-  if (location.hash && window.scrollY < 4) {
-    const found = findHashTarget(sections, location.hash.slice(1));
-    if (found && found.idx > 0) {
-      rt.jumpTo(found.idx);
-      startIdx = found.idx;
-    }
-  }
-  rt.F.target = startIdx;
-  rt.setActive(startIdx);
-  if (!rt.reduce()) {
-    rt.F.mode = 'parked';
-    if (parkOf(sections, rt.F.target) === 'logo') {
-      rt.F.away = false;
-      rt.hidePlane();
-    } else if (parkOf(sections, rt.F.target) === 'cabin') {
-      rt.F.away = true;
-      rt.hidePlane();
-      rt.landedOn(-1);
-    } else {
-      rt.F.mode = 'wait';
-      rt.F.waitUntil = performance.now() + 450;
-      startLoop();
-    }
-  } else {
-    render();
-  }
+  sync = bindFlightSync(rt, director);
+  placeAtStart(rt, runner);
+  sync.record(director.stop());
 
+  root.dataset.fx = rt.fx.level();
   root.classList.add('flight-ready');
   if (import.meta.env.DEV) {
     window.__flight = {
-      goTo: nav.goTo,
+      goTo: (i, opts) => {
+        director.dispatch({ kind: 'goto', stop: i, focus: opts?.focus });
+      },
       F: rt.F,
       get G() {
         return rt.G;
@@ -192,9 +115,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
   return {
     destroy() {
-      if (rt.destroyed) return;
-      cleanupObservers();
-      rt.destroyBase();
+      rt.destroy();
     },
   };
 }
