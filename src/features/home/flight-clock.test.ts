@@ -95,7 +95,10 @@ await describe('review CR-15 the plane has turned to its pad before it docks', a
   await it('the turn that starts at FACE_SWITCH is over before the landing, at 60 Hz and at 30 Hz', () => {
     for (const total of [FLIGHT_MS, CABIN_MS]) {
       for (const frameMs of [16, 33]) {
-        assert.ok(turnSeconds(frameMs) * 1000 <= (1 - FACE_SWITCH) * total, `${String(total)} @ ${String(frameMs)}`);
+        assert.ok(
+          turnSeconds(frameMs) * 1000 <= (1 - FACE_SWITCH) * total,
+          `${String(total)} @ ${String(frameMs)}`,
+        );
       }
     }
   });
