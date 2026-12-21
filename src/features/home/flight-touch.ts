@@ -1,8 +1,7 @@
 import type { FlightTouchContext } from './flight-touch.types';
+import { swipeDirection } from './flight-gesture';
 import { isMenuOpen, isPinchZoomed } from './flight-native';
 
-/** A swipe must travel this far to give a command. */
-const SWIPE_PX = 30;
 /** The first move decides what the swipe is, once it travelled this far. */
 const DECIDE_PX = 6;
 
@@ -102,11 +101,9 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
     own = false;
     ignored = false;
     direct = null;
-    const sign = dir;
     dir = 0;
-    if (give && Math.abs(dy) > SWIPE_PX && sign !== 0) {
-      ctx.dispatch({ kind: sign > 0 ? 'next' : 'previous' });
-    }
+    const sign = give ? swipeDirection(dy) : 0;
+    if (sign !== 0) ctx.dispatch({ kind: sign > 0 ? 'next' : 'previous' });
   };
 
   window.addEventListener(

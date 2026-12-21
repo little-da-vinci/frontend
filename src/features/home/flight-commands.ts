@@ -14,6 +14,19 @@ export type FlightCommand =
    */
   | { kind: 'goto'; stop: number; focus?: boolean; reveal?: string; keep?: boolean };
 
+/**
+ * The hash of a link that goes to a place on this same page, or null (D-29). A link to `#main` stays native,
+ * and so does one whose query differs (`/?fx=lite#x`): taking it over would drop the query.
+ */
+export function samePageHashOf(
+  url: { origin: string; pathname: string; search: string; hash: string },
+  here: { origin: string; pathname: string; search: string },
+): string | null {
+  if (url.origin !== here.origin || url.pathname !== here.pathname || url.search !== here.search) return null;
+  if (!url.hash || url.hash === '#main') return null;
+  return url.hash.slice(1);
+}
+
 /** The stop a command leads to from `current`, among `stops` stops (0 to `stops - 1`). */
 export function stopFor(current: number, command: FlightCommand, stops: number): number {
   const lastStop = stops - 1;

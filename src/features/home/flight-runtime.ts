@@ -11,10 +11,35 @@ import { cssTimings } from './flight-timing';
 import { restoreAuto } from './flight-restoration';
 import { FACE_DIR } from './flight-types';
 
+/**
+ * Creates the runtime. If anything throws on the way, what was already set (listeners, timing variables, `--bar`,
+ * the plane, the veil and the rail) is taken off again before the error goes on: the page is left as it was (INV-007).
+ */
 export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
+  const ac = new AbortController();
+  try {
+    return buildFlightRuntime(sections, ac);
+  } catch (error) {
+    abandonRuntime(ac);
+    throw error;
+  }
+}
+
+function abandonRuntime(ac: AbortController): void {
+  const root = document.documentElement;
+  ac.abort();
+  Object.keys(cssTimings()).forEach((name) => {
+    root.style.removeProperty(name);
+  });
+  document.querySelectorAll('.plane, .zoomveil, .rail').forEach((el) => {
+    el.remove();
+  });
+  releaseScenes(root, { section: null, inner: 0 });
+}
+
+function buildFlightRuntime(sections: HTMLElement[], ac: AbortController): FlightRuntime {
   const root = document.documentElement;
   const header = document.querySelector<HTMLElement>('.site-header');
-  const ac = new AbortController();
   const { signal } = ac;
 
   let activeIndex = -1;

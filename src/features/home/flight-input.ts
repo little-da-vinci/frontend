@@ -1,5 +1,5 @@
 import { closeMenu } from '@/features/site';
-import { commandForKey } from './flight-commands';
+import { commandForKey, samePageHashOf } from './flight-commands';
 import { wheelPixels } from './flight-gesture';
 import type { GestureRoute } from './flight-scroll';
 import type { FlightInputContext } from './flight-input.types';
@@ -22,14 +22,11 @@ export function findHashTarget(
   return { id, target, idx: sections.findIndex((s) => s === target || s.contains(target)) };
 }
 
-/** The hash of a link to this same page, or null (D-29). Links to `#main` stay native. */
+/** The hash of a link to this same page, or null (D-29). */
 function samePageHash(a: HTMLAnchorElement): string | null {
   if (a.target && a.target !== '_self') return null;
   if (a.hasAttribute('download')) return null;
-  const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return null;
-  if (url.hash === '#main') return null;
-  return url.hash.slice(1);
+  return samePageHashOf(new URL(a.href, location.href), location);
 }
 
 /**

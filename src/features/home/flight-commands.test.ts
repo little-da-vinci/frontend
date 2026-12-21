@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   commandForKey,
+  samePageHashOf,
   createCommandQueue,
   stopFor,
   type FlightCommand,
@@ -115,5 +116,30 @@ await describe('FT-phongpx-v0.0.0.1-09 keys give commands (D-17)', async () => {
     assert.equal(commandForKey(key('PageDown'), { ...free, menuOpen: true }), null);
     assert.equal(commandForKey(key(' '), { ...free, onButton: true }), null);
     assert.deepEqual(commandForKey(key('ArrowDown'), { ...free, onButton: true }), next);
+  });
+});
+
+await describe('review CR-22 only a link to this page and this query is taken over', async () => {
+  const here = { origin: 'https://x.test', pathname: '/', search: '' };
+  const link = (over: Partial<{ origin: string; pathname: string; search: string; hash: string }>) => ({
+    ...here,
+    hash: '#tran-tro',
+    ...over,
+  });
+  await it('takes over a link to a target of this page', () => {
+    assert.equal(samePageHashOf(link({}), here), 'tran-tro');
+  });
+  await it('leaves a link with another query native', () => {
+    assert.equal(samePageHashOf(link({ search: '?fx=lite' }), here), null);
+    assert.equal(samePageHashOf(link({}), { ...here, search: '?fx=lite' }), null);
+  });
+  await it('takes over a link with the same query', () => {
+    const same = { ...here, search: '?fx=lite' };
+    assert.equal(samePageHashOf(link({ search: '?fx=lite' }), same), 'tran-tro');
+  });
+  await it('leaves #main, another page and a link with no hash native', () => {
+    assert.equal(samePageHashOf(link({ hash: '#main' }), here), null);
+    assert.equal(samePageHashOf(link({ pathname: '/other' }), here), null);
+    assert.equal(samePageHashOf(link({ hash: '' }), here), null);
   });
 });

@@ -5,6 +5,18 @@
 
 export type WheelDirection = 1 | -1;
 
+/** A swipe must travel this far to give a command. */
+export const SWIPE_PX = 30;
+
+/**
+ * The direction of a finished swipe, from where it ended, not from its first move: a small move up and then a
+ * long swipe down is a swipe down. `dy` is the start minus the end (positive: the finger went up).
+ */
+export function swipeDirection(dy: number): WheelDirection | 0 {
+  if (Math.abs(dy) <= SWIPE_PX) return 0;
+  return dy > 0 ? 1 : -1;
+}
+
 export interface WheelSample {
   /** Time of the event in ms. */
   time: number;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createWheelGesture, wheelPixels, type WheelDirection } from './flight-gesture.ts';
+import { createWheelGesture, swipeDirection, wheelPixels, type WheelDirection } from './flight-gesture.ts';
 
 /** Feeds `(time, deltaY)` pairs and returns the commands given, as directions. */
 function run(events: [number, number][], gesture = createWheelGesture()): WheelDirection[] {
@@ -153,5 +153,20 @@ await describe('FT-phongpx-v0.0.0.1-13 a gesture is routed once, when it starts'
     const gesture = createWheelGesture();
     gesture.feed({ time: 1000, deltaY: 0, deltaMode: 0 });
     assert.equal(gesture.started(), false);
+  });
+});
+
+await describe('review CR-19 a swipe goes where it ends', async () => {
+  await it('a swipe up is next and a swipe down is previous', () => {
+    assert.equal(swipeDirection(120), 1);
+    assert.equal(swipeDirection(-120), -1);
+  });
+  await it('a small move up that ends in a long swipe down is previous', () => {
+    // The net travel decides, not the first move.
+    assert.equal(swipeDirection(-90), -1);
+  });
+  await it('a short move gives nothing', () => {
+    assert.equal(swipeDirection(30), 0);
+    assert.equal(swipeDirection(-12), 0);
   });
 });

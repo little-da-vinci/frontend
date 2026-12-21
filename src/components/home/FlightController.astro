@@ -66,7 +66,12 @@
     }
 
     function bootFlight(): void {
-      if (!shouldBootFlight() || !gateAllowsEngine()) return;
+      if (!gateAllowsEngine()) return;
+      // Data Saver or reduced motion turned on after the gate locked the page: give it back now, not at the time-out.
+      if (!shouldBootFlight()) {
+        releaseGate();
+        return;
+      }
 
       void import('@/features/home/flight-engine')
         .then((m) => {
