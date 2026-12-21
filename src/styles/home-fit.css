@@ -355,3 +355,10 @@ html:has(body[data-page='home']) {
     margin-bottom: 3px;
   }
 }
+
+/* Print: a stage takes the room it needs, not a screen of its own (D-14). */
+@media print {
+  body[data-page='home'] .stage {
+    min-height: 0;
+  }
+}
