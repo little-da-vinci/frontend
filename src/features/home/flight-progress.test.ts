@@ -36,7 +36,10 @@ await describe('FT-phongpx-v0.0.0.1-12 a landing alone', async () => {
       now += 16;
       p = prog.advance(now);
     }
-    assert.ok(now - t0 <= FLIGHT_MS * (1 - LANDING_START) + 16);
+    const rest = FLIGHT_MS * (1 - LANDING_START);
+    assert.ok(now - t0 <= rest + 16, `${String(now - t0)} ms`);
+    // A landing that is too short would pass the upper bound alone.
+    assert.ok(now - t0 >= rest - 16, `${String(now - t0)} ms`);
   });
 });
 

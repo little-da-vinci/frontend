@@ -50,7 +50,7 @@ await describe('FT-phongpx-v0.0.0.1-12 the frame of a flight', async () => {
     assert.ok(mid > 900 && mid < 1800);
   });
 
-  await it('the page never moves backwards and the plane has landed when the page rests', () => {
+  await it('the page never moves backwards; it rests at 75% while the plane has not landed yet and lands at 100% (D-21)', () => {
     let last = 900;
     for (let p = 0; p <= 1; p += 0.01) {
       const page = frame({}, p).page;
@@ -60,6 +60,13 @@ await describe('FT-phongpx-v0.0.0.1-12 the frame of a flight', async () => {
     const at75 = frame({}, PAGE_END);
     const end = frame({}, 1);
     assert.equal(at75.page, end.page);
+    // The page is at rest at 75%; the plane is still in the air and docks on the pad only at the end.
+    assert.ok(at75.plane && end.plane);
+    assert.ok(at75.plane.alt > 0, 'still above its pad at 75%');
+    assert.ok(Math.hypot(at75.plane.x - padB.x, at75.plane.y - padB.y) > 1, 'not yet on the pad at 75%');
+    assert.equal(end.plane.alt, 0);
+    assert.equal(end.plane.x, padB.x);
+    assert.equal(end.plane.y, padB.y);
   });
 
   await it('the plane moves visibly within 100 ms', () => {
