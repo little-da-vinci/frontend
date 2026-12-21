@@ -36,7 +36,6 @@ key.txt
 .idea/
 
 # local agent files: skills, agents, settings, scratch
-# (.claude/vinci.yml is tracked on purpose: it maps the docs layout)
 .claude/
 .context/
 
