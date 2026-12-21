@@ -6,7 +6,7 @@ import { alignAfterResize } from './flight-resize-align';
 import { bindFlightObservers } from './flight-observers';
 import { bindFlightSync, type FlightSync } from './flight-sync';
 import { createFlightRunner } from './flight-runner';
-import { createFlightRuntime } from './flight-runtime';
+import { createFlightRuntime } from './flight-create';
 import type { FlightEngineHandle, FlightMode, ParkKind } from './flight-types';
 
 export type { FlightEngineHandle, FlightMode, ParkKind };
