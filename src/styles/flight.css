@@ -610,11 +610,14 @@
    * and the counter always fit between the header and the contact bar.
    */
   .rail {
-    --rail-dot: clamp(16px, calc((100svh - var(--chrome, 73px) - var(--bar, 0px) - 44px) / 8), 28px);
+    /* Room the gaps (8 x 6px), the counter (14px) and a margin take besides the dots. */
+    --rail-reserve: 74px;
+    --rail-dot: clamp(16px, calc((100svh - var(--chrome, 73px) - var(--bar, 0px) - var(--rail-reserve)) / 8), 28px);
 
     position: fixed;
     right: 20px;
-    top: 50%;
+    /* Centred on the screen, but never higher than the header allows: at a low window the header covered the first dot. */
+    top: max(50%, calc(var(--chrome, 73px) + (8 * var(--rail-dot) + 62px) / 2 + 6px));
     transform: translateY(-50%);
     z-index: 40;
     display: flex;
@@ -676,7 +679,9 @@
    */
   @media (max-width: 1279px) {
     .rail {
-      right: 0;
+      --rail-reserve: 44px;
+
+      right: env(safe-area-inset-right, 0px);
       top: calc((var(--chrome, 73px) + 100svh - var(--bar, 0px)) / 2);
       width: var(--gutter);
       gap: 2px;

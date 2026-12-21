@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createFlightClock, MAX_FRAME_MS, turnStep } from './flight-clock.ts';
+import { advanceElapsed, createFlightClock, MAX_FRAME_MS, turnStep } from './flight-clock.ts';
 import { createProgress } from './flight-timeline.ts';
 
 /** Seconds the plane needs to turn from left to right at a given frame time. */
@@ -73,5 +73,18 @@ await describe('FT-phongpx-v0.0.0.1-07 motion does not depend on the refresh rat
     clock.advance(16);
     clock.advance(1016);
     assert.ok(Math.abs(clock.takeDt() - 0.05) < 1e-9);
+  });
+});
+
+await describe('review CR-14 the end slide counts capped frame time', async () => {
+  await it('a stalled frame moves it by one capped frame, not by the stall', () => {
+    assert.equal(advanceElapsed(100, 5000, 700), 100 + MAX_FRAME_MS);
+  });
+  await it('normal frames add up and stop at the total', () => {
+    assert.equal(advanceElapsed(0, 16, 700), 16);
+    assert.equal(advanceElapsed(690, 40, 700), 700);
+  });
+  await it('a clock that went back adds nothing', () => {
+    assert.equal(advanceElapsed(100, -30, 700), 100);
   });
 });

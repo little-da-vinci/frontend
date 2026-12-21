@@ -39,6 +39,19 @@ export const hasMoves = (m: Moves): boolean =>
   m.focus !== null || m.hash !== null || m.history !== null || m.scrolled;
 
 /**
+ * A command started a flight after the first of these moves was noted (a mouse-down that focused a link, then
+ * the click that flew): the focus is the link's, not a place to go back to. History, hash and scroll moves are
+ * the browser's own and stay.
+ */
+export function withoutSuperseded(m: Moves, commandSince: boolean): Moves {
+  return commandSince ? { ...m, focus: null } : m;
+}
+
+/** Does `history.state` of the current entry lack stop `stop`? Each entry has its own state (D-26). */
+export const needsRecord = (state: unknown, stop: number, stops: number): boolean =>
+  storedStop(state, stops) !== stop;
+
+/**
  * The stop to adopt (D-25). A history move or a hash names it; else where the focus moved; else the last stop
  * when the page is at its maximum scroll; else the stage at the middle of the screen. `null`: nothing to adopt.
  */

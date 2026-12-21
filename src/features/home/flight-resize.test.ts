@@ -40,4 +40,14 @@ await describe('resizeAction', async () => {
   await it('ends any flight whose stop moved', () => {
     assert.equal(resizeAction('flying', true), 'finish');
   });
+  await it('review CR-04 aligns a plane parked at the end when the footer changed the maximum scroll', () => {
+    assert.equal(resizeAction('parked', false, { off: true }), 'align');
+  });
+  await it('review CR-04 leaves a resize during the end slide to the slide', () => {
+    assert.equal(resizeAction('parked', true, { sliding: true }), 'none');
+    assert.equal(resizeAction('parked', false, { sliding: true, off: true }), 'none');
+  });
+  await it('review CR-04 does not touch a flight because the end is off', () => {
+    assert.equal(resizeAction('flying', false, { off: true }), 'none');
+  });
 });

@@ -23,6 +23,8 @@ export interface FlightRuntime {
   wobbleTimer: number;
   /** The current stop is the end of the page, with the footer (stop 8, D-19). */
   atEnd: boolean;
+  /** The slide to the end of the page is running (D-20): a resize leaves the page to it. */
+  sliding: boolean;
   /** Where the director last wrote the page: a difference of more than 1 px is a move by the browser (D-25). */
   written: number;
   /** Called with where the browser moved the page, before the next write covers it (D-25). */

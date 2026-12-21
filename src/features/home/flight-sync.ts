@@ -7,11 +7,13 @@ import {
   chooseStop,
   hasMoves,
   isBrowserMove,
+  needsRecord,
   isSettled,
   noMoves,
   stageAtMiddle,
   storedStop,
   withStop,
+  withoutSuperseded,
   type Moves,
 } from './flight-sync-logic';
 
@@ -64,8 +66,8 @@ export function bindFlightSync(rt: FlightRuntime, director: FlightDirector): Fli
   let last = 0;
   let timer = 0;
   let pointerDown = false;
-  /** The stop already written to `history.state`; Safari allows 100 `replaceState` calls in 30 s. */
-  let recorded = -1;
+  /** Flights started by a command when the first move of the batch was noted. */
+  let serialAtFirst = 0;
 
   signal.addEventListener('abort', () => {
     window.clearTimeout(timer);
@@ -75,10 +77,10 @@ export function bindFlightSync(rt: FlightRuntime, director: FlightDirector): Fli
   let foreign: number | null = null;
 
   function record(stop: number): void {
-    if (rt.destroyed || stop === recorded) return;
+    // Asked of the entry itself: a new entry (`#main`) has no stop yet. Safari allows 100 calls in 30 s.
+    if (rt.destroyed || !needsRecord(history.state, stop, stops)) return;
     try {
       history.replaceState(withStop(history.state, stop), '');
-      recorded = stop;
     } catch {
       // Refused (rate limit, sandbox): Back then falls back on the hash.
     }
@@ -91,7 +93,7 @@ export function bindFlightSync(rt: FlightRuntime, director: FlightDirector): Fli
       timer = window.setTimeout(guard(resolve), 50);
       return;
     }
-    const taken: Moves = { ...moves };
+    const taken: Moves = withoutSuperseded({ ...moves }, director.serial() !== serialAtFirst);
     Object.assign(moves, noMoves());
     // A scroll that the director has since written over (a resize) is not a move any more.
     const seen = foreign;
@@ -113,7 +115,10 @@ export function bindFlightSync(rt: FlightRuntime, director: FlightDirector): Fli
   function note(patch: Partial<Moves>): void {
     if (rt.destroyed) return;
     const t = performance.now();
-    if (!hasMoves(moves)) first = t;
+    if (!hasMoves(moves)) {
+      first = t;
+      serialAtFirst = director.serial();
+    }
     Object.assign(moves, patch);
     last = t;
     if (!timer) timer = window.setTimeout(guard(resolve), 50);

@@ -19,7 +19,14 @@ export type ResizeAction = 'none' | 'align' | 'finish';
  * What the director does after a resize (D-28). It keeps its stop: a parked plane only needs the page
  * aligned again, a flight whose stop moved ends at once, any other flight goes on.
  */
-export function resizeAction(mode: FlightMode, moved: boolean): ResizeAction {
-  if (!moved) return 'none';
+export function resizeAction(
+  mode: FlightMode,
+  moved: boolean,
+  end: { sliding?: boolean; off?: boolean } = {},
+): ResizeAction {
+  // The slide to the end asks for its target at each frame: it follows the new layout by itself.
+  if (end.sliding) return 'none';
+  // At the end of the page the stop is the maximum scroll, which a footer that grew or shrank moves.
+  if (!moved) return mode === 'parked' && end.off ? 'align' : 'none';
   return mode === 'parked' ? 'align' : 'finish';
 }

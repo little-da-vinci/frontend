@@ -5,12 +5,14 @@ import {
   chooseStop,
   isBrowserMove,
   isSettled,
+  needsRecord,
   noMoves,
   railCounter,
   railLabel,
   shiftToSee,
   stageAtMiddle,
   storedStop,
+  withoutSuperseded,
   withStop,
   writtenTop,
 } from './flight-sync-logic.ts';
@@ -113,5 +115,32 @@ await describe('FT-phongpx-v0.0.0.1-14 arrival by a text fragment (D-26)', async
     assert.equal(arrivalStop([0, 0, 0, 0], 1500, tops, 600), 2);
     assert.equal(arrivalStop([0, 0, 0, 0], 0.5, tops, 600), null);
     assert.equal(arrivalStop([0, 1, 0, 0], 0, tops, 600), null);
+  });
+});
+
+await describe('review CR-01 a command that flew supersedes a focus noted before it', async () => {
+  await it('drops the focus move when a flight was started since', () => {
+    const m = { ...noMoves(), focus: 3, scrolled: true };
+    assert.deepEqual(withoutSuperseded(m, true), { ...noMoves(), focus: null, scrolled: true });
+  });
+  await it('keeps the focus move when no command ran', () => {
+    const m = { ...noMoves(), focus: 3 };
+    assert.deepEqual(withoutSuperseded(m, false), m);
+  });
+  await it('keeps the history and hash moves of the browser', () => {
+    const m = { ...noMoves(), history: 2, hash: 4, focus: 1 };
+    assert.deepEqual(withoutSuperseded(m, true), { ...m, focus: null });
+  });
+});
+
+await describe('review CR-20 each history entry records its own stop', async () => {
+  await it('asks for a record on a new entry that has no state', () => {
+    assert.equal(needsRecord(null, 7, 9), true);
+  });
+  await it('does not write again what the entry already holds', () => {
+    assert.equal(needsRecord({ ldvStop: 7 }, 7, 9), false);
+  });
+  await it('writes when the entry holds another stop', () => {
+    assert.equal(needsRecord({ ldvStop: 2 }, 7, 9), true);
   });
 });

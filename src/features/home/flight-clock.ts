@@ -44,6 +44,10 @@ export function createFlightClock(): FlightClock {
   };
 }
 
+/** Time spent in a motion of `total` ms after a frame of `dtMs`: a stalled frame counts for at most `MAX_FRAME_MS`. */
+export const advanceElapsed = (elapsed: number, dtMs: number, total: number): number =>
+  Math.min(total, elapsed + Math.min(Math.max(0, dtMs), MAX_FRAME_MS));
+
 /** One step of the turn of the plane towards `face` (-1 or 1), `dtSec` seconds long. */
 export function turnStep(faceS: number, face: number, dtSec: number): number {
   const next = faceS + (face - faceS) * (1 - Math.exp(-TURN_RATE * Math.min(dtSec, MAX_FRAME_MS / 1000)));

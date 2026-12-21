@@ -39,6 +39,7 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
     tickRaf: 0,
     wobbleTimer: 0,
     atEnd: false,
+    sliding: false,
     written: window.scrollY,
     onForeign: null,
     scrollPage: (top) => {

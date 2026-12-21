@@ -124,7 +124,7 @@ export function createFlightRunner(rt: FlightRuntime, onLanded: () => void): Fli
         fromTop: sy,
         toTop,
         from: endpointOf(rt, from, sy, landingOnly ? 0 : innerScrollOf(rt.sections[from])),
-        to: endpointOf(rt, to, toTop),
+        to: endpointOf(rt, to, toTop, innerScrollOf(rt.sections[to])),
         landingOnly,
       });
       window.clearTimeout(rt.wobbleTimer);

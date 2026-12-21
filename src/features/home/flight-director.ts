@@ -121,7 +121,7 @@ export function createDirector({ rt, runner, onFlightStart, onStop }: DirectorCo
   }
 
   const slider = createSlide(rt);
-  const slide = (top: number): void => {
+  const slide = (top: () => number): void => {
     slider.start(top, landed);
   };
 
@@ -149,12 +149,16 @@ export function createDirector({ rt, runner, onFlightStart, onStop }: DirectorCo
     if (to > last) {
       // The end of the page.
       rt.atEnd = true;
-      if (from === last) slide(rt.topOf(last));
-      else goTo(last);
+      if (from === last) {
+        slide(() => rt.topOf(last));
+        if (focus) focusHeading(last);
+      } else goTo(last);
     } else if (from > last) {
       rt.atEnd = false;
-      if (to === last) slide(rt.topOf(last));
-      else goTo(to);
+      if (to === last) {
+        slide(() => rt.topOf(last));
+        if (focus) focusHeading(last);
+      } else goTo(to);
     } else {
       goTo(to);
     }
