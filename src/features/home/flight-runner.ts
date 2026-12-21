@@ -1,4 +1,5 @@
 import { applyVeil } from './flight-dom';
+import { beginJudging } from './flight-judge';
 import { innerScrollOf, parkOf } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
 import {
@@ -129,7 +130,7 @@ export function createFlightRunner(rt: FlightRuntime, onLanded: () => void): Fli
       });
       window.clearTimeout(rt.wobbleTimer);
       rt.dom.plane.classList.remove('is-wobble');
-      if (!landingOnly) rt.meter.start();
+      beginJudging(rt.meter, landingOnly);
       rt.F.target = to;
       rt.F.mode = 'flying';
       rt.loopOn = true;

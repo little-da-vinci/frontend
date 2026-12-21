@@ -3,6 +3,7 @@ import type { FlightDom } from './flight-dom.types';
 import { createGuard } from './flight-guard';
 import { createFlightClock } from './flight-clock';
 import { createFxLevel, createTransitionMeter, sessionStore } from './flight-fx';
+import { endJudging, judgeFrame } from './flight-judge';
 import { parkOf } from './flight-math';
 import type { FlightRuntime } from './flight-runtime.types';
 import { bindSceneHints, layoutScenes, readPlace, releaseScenes } from './flight-scenes';
@@ -86,12 +87,11 @@ function buildFlightRuntime(sections: HTMLElement[], ac: AbortController): Fligh
     ),
     frameStart: (now) => {
       rt.clock.advance(now);
-      if (document.hidden) rt.meter.discard();
-      rt.meter.frame(now);
+      judgeFrame(rt.meter, document.hidden, now);
     },
     loopEnded: () => {
-      const frames = rt.meter.finish();
-      if (frames) root.dataset.fx = rt.fx.record(frames);
+      const level = endJudging(rt.meter, rt.fx);
+      if (level) root.dataset.fx = level;
     },
     syncInFlight: () => {
       const inFlight = rt.F.mode !== 'parked';
