@@ -30,11 +30,11 @@
   },
   "dependencies": {
     "@astrojs/alpinejs": "^1.0.0",
-    "@astrojs/cloudflare": "^14.4.0",
+    "@astrojs/cloudflare": "^14.4.11",
     "@casl/ability": "^7.1.4",
     "@tailwindcss/vite": "^4.3.3",
     "alpinejs": "^3.17.6",
-    "astro": "^7.4.1",
+    "astro": "^7.5.2",
     "better-auth": "^1.7.10",
     "drizzle-orm": "^0.45.4",
     "gsap": "^3.15.1",
@@ -55,6 +55,6 @@
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
-    "wrangler": "^4.151.1"
+    "wrangler": "^4.176.0"
   }
 }
