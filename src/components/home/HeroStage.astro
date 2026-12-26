@@ -13,13 +13,11 @@ import Icon from '../ui/Icon.astro';
           Học cách <span class="hl">khám phá</span> thế giới.
         </span>
       </h1>
-      <p class="lead">{HERO_DATA.lead}</p>
-
-      <ul class="chips chips--values" aria-label="Từ khóa nổi bật">
-        {HERO_DATA.values.map((value) => (
-          <li>{value}</li>
-        ))}
-      </ul>
+      <p class="lead">
+        <strong class="hero-kw">Đam mê</strong>, <strong class="hero-kw">tò mò</strong> và{' '}
+        <strong class="hero-kw">sự chủ động</strong>
+        {HERO_DATA.leadTail}
+      </p>
 
       <div class="actions">
         <a class="btn btn--primary" href="#tran-tro" data-next>

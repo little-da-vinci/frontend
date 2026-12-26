@@ -25,11 +25,13 @@ import Icon from '../ui/Icon.astro';
               <Icon name="mail" /> {SITE_CONTACT.email}
             </a>
           </li>
-          <li>
-            <span>
-              <Icon name="pin" /> {SITE_CONTACT.address}
-            </span>
-          </li>
+          {!SITE_CONTACT.address.startsWith('[') && (
+            <li>
+              <span>
+                <Icon name="pin" /> {SITE_CONTACT.address}
+              </span>
+            </li>
+          )}
         </ul>
       </div>
 

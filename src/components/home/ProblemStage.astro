@@ -2,43 +2,46 @@
 import { PROBLEM_DATA } from '../../data/home';
 import LandingPad from './LandingPad.astro';
 import MediaSlot from '../ui/MediaSlot.astro';
-import StepsGrid from '../ui/StepsGrid.astro';
 ---
 
 <section id="tran-tro" class="stage stage--soft" data-stage="Trăn trở" data-park="tr">
   <div class="ldv-container">
-    <LandingPad label="Điểm đáp 02" />
+    <LandingPad />
 
-    <div class="split">
-      <div>
+    {PROBLEM_DATA.showVideo ? (
+      <div class="split">
+        <div>
+          <p class="eyebrow">{PROBLEM_DATA.eyebrow}</p>
+          <h2>
+            Chúng ta mong trẻ trở thành người giỏi làm theo hướng dẫn, hay người dám đặt câu hỏi,{' '}
+            <span class="accent">tự khám phá</span> và <span class="accent">mở đường</span> cho những điều
+            chưa ai làm?
+          </h2>
+        </div>
+
+        <div class="story-v2">
+          <MediaSlot
+            ariaLabel="Câu chuyện thương hiệu: Vì sao chúng tôi bắt đầu?"
+            title={PROBLEM_DATA.videoLabel}
+            note={PROBLEM_DATA.videoNote}
+          />
+          <a class="link-more" href={PROBLEM_DATA.moreLink.href}>
+            {PROBLEM_DATA.moreLink.label} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    ) : (
+      <div class="problem-focus">
         <p class="eyebrow">{PROBLEM_DATA.eyebrow}</p>
         <h2>
-          Học để <span class="accent">hiểu</span>, hay chỉ học để làm đúng đáp án?
+          Chúng ta mong trẻ trở thành người giỏi làm theo hướng dẫn, hay người dám đặt câu hỏi,{' '}
+          <span class="accent">tự khám phá</span> và <span class="accent">mở đường</span> cho những điều chưa
+          ai làm?
         </h2>
-        <p class="lead mt-s5">{PROBLEM_DATA.intro}</p>
-        <ul class="chips chips--pains" aria-label="Những trăn trở">
-          {PROBLEM_DATA.pains.map((pain) => (
-            <li>{pain}</li>
-          ))}
-        </ul>
-        <p>{PROBLEM_DATA.closing}</p>
-      </div>
-
-      <div class="story-v2">
-        <MediaSlot
-          ariaLabel="Câu chuyện thương hiệu: Vì sao chúng tôi bắt đầu?"
-          title={PROBLEM_DATA.videoLabel}
-          note={PROBLEM_DATA.videoNote}
-        />
-        <a class="link-more" href={PROBLEM_DATA.moreLink.href}>
+        <a class="link-more mt-s6" href={PROBLEM_DATA.moreLink.href}>
           {PROBLEM_DATA.moreLink.label} <span aria-hidden="true">→</span>
         </a>
       </div>
-    </div>
-
-    <div class="origin-strip">
-      <h3 class="origin-strip__heading">{PROBLEM_DATA.originHeading}</h3>
-      <StepsGrid steps={PROBLEM_DATA.originSteps} columns={5} class="steps--5 origin-strip__steps" />
-    </div>
+    )}
   </div>
 </section>

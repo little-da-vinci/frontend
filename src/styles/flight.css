@@ -65,6 +65,13 @@
     color: var(--text);
   }
 
+  .hero-kw {
+    font-weight: 800;
+    color: var(--violet);
+    background: linear-gradient(transparent 66%, var(--lime) 66% 94%, transparent 94%);
+    padding-inline: 2px;
+  }
+
   .trust {
     list-style: none;
     padding: 0;
@@ -219,34 +226,12 @@
     }
   }
 
-  /* ---------- Stage 02 Origin Timeline & Pains ---------- */
-  .chips--pains {
-    margin: var(--s4) 0;
+  /* ---------- Stage 02 Focus Layout ---------- */
+  .problem-focus {
+    max-width: 820px;
   }
 
-  .origin-strip {
-    margin-top: var(--s6);
-    padding-top: var(--s5);
-    border-top: 1px solid var(--violet-100);
-  }
-
-  body[data-page] .origin-strip__heading {
-    font-size: var(--fs-18);
-    margin-bottom: var(--s4);
-  }
-
-  .origin-strip__steps > li {
-    padding: var(--s4);
-  }
-
-  .origin-strip__steps > li::before {
-    width: 34px;
-    height: 34px;
-    font-size: var(--fs-14);
-    margin-bottom: var(--s2);
-  }
-
-  /* ---------- Stage 03 Method Sub-labels ---------- */
+  /* ---------- Stage 03 Method Sub-labels & Value Triangle ---------- */
   body[data-page] .method-block__label {
     font-size: var(--fs-14);
     font-weight: 800;
@@ -254,6 +239,234 @@
     text-transform: uppercase;
     color: var(--violet);
     margin: 0;
+  }
+
+  .value-tri {
+    max-width: 980px;
+    margin-inline: auto;
+  }
+
+  .tri-diagram {
+    position: relative;
+    max-width: 540px;
+    height: 256px;
+    margin-inline: auto;
+  }
+
+  .tri-diagram__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--violet);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .tri-diagram__center {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    transform: translate(-50%, -50%);
+    padding: 6px 14px;
+    border-radius: var(--r-pill);
+    background: var(--violet-50);
+    border: 1px solid var(--violet-100);
+    font-size: var(--fs-12);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--violet);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .tri-node {
+    position: absolute;
+    z-index: 2;
+  }
+
+  .tri-node:hover,
+  .tri-node:focus-within,
+  .tri-node.is-open {
+    z-index: 12;
+  }
+
+  .tri-node--top {
+    left: 50%;
+    top: 6px;
+    transform: translateX(-50%);
+  }
+
+  .tri-node--left {
+    left: 12px;
+    bottom: 8px;
+  }
+
+  .tri-node--right {
+    right: 12px;
+    bottom: 8px;
+  }
+
+  .tri-node__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 136px;
+    padding: 12px 22px;
+    border-radius: var(--r-pill);
+    border: 2px solid var(--violet);
+    background: var(--white);
+    color: var(--violet);
+    font: 800 var(--fs-18) / 1.2 var(--font);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition:
+      background 0.18s ease,
+      color 0.18s ease,
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .tri-node__btn:hover,
+  .tri-node__btn:focus-visible,
+  .tri-node.is-open .tri-node__btn {
+    background: var(--violet);
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 4px var(--lime),
+      var(--shadow-md);
+  }
+
+  .tri-node__pop {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    position: absolute;
+    left: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 248px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--white);
+    border: 1px solid var(--violet-100);
+    border-top: 3px solid var(--violet);
+    box-shadow: var(--shadow-lg);
+    text-align: left;
+    transition: opacity 0.16s ease;
+  }
+
+  .tri-node--left .tri-node__pop {
+    left: auto;
+    right: calc(100% + 14px);
+  }
+
+  .tri-node__pop-title {
+    display: block;
+    font-size: var(--fs-14);
+    font-weight: 800;
+    color: var(--violet);
+    margin-bottom: 4px;
+  }
+
+  .tri-node__pop p {
+    margin: 0;
+    font-size: var(--fs-14);
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .tri-node:hover .tri-node__pop,
+  .tri-node:focus-within .tri-node__pop,
+  .tri-node.is-open .tri-node__pop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .tri-mobile-slot,
+  .tri-hint {
+    display: none;
+  }
+
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .tri-diagram {
+      margin-bottom: var(--s4);
+    }
+
+    .tri-node--left .tri-node__pop {
+      right: auto;
+      left: 0;
+      top: calc(100% + 10px);
+      transform: none;
+    }
+
+    .tri-node--right .tri-node__pop {
+      left: auto;
+      right: 0;
+      top: calc(100% + 10px);
+      transform: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .tri-diagram {
+      max-width: 340px;
+      height: 210px;
+    }
+
+    .tri-diagram__center {
+      font-size: 11px;
+      padding: 4px 10px;
+    }
+
+    .tri-node--left {
+      left: 0;
+    }
+
+    .tri-node--right {
+      right: 0;
+    }
+
+    .tri-node__btn {
+      min-width: 96px;
+      padding: 9px 14px;
+      font-size: var(--fs-14);
+    }
+
+    .tri-node__pop {
+      display: none;
+    }
+
+    .tri-mobile-slot {
+      display: block;
+    }
+
+    .tri-mobile-card {
+      margin-top: var(--s3);
+      padding: var(--s3) var(--s4);
+      border-radius: var(--r-md);
+      background: var(--white);
+      border: 1px solid var(--violet-100);
+      border-left: 4px solid var(--violet);
+      box-shadow: var(--shadow-sm);
+      font-size: var(--fs-14);
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .tri-mobile-card strong {
+      color: var(--violet);
+    }
+
+    .tri-hint {
+      display: block;
+      margin: var(--s2) 0 0;
+      text-align: center;
+      font-size: var(--fs-12);
+      color: var(--muted);
+    }
   }
 
   /* ---------- Stage 07 Community Pillars ---------- */
@@ -314,62 +527,18 @@
     flex-direction: row-reverse;
   }
 
-  .pad__label {
-    font-size: var(--fs-12);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--violet);
-    background: var(--white);
-    border: 1px solid var(--violet-100);
-    padding: 6px 12px;
-    border-radius: var(--r-pill);
-    box-shadow: var(--shadow-sm);
-  }
-
   .pad__ring {
-    --pad-c: var(--violet);
     width: 64px;
     height: 64px;
     border-radius: 50%;
     flex: none;
     position: relative;
-    border: 2px dashed var(--pad-c);
-    background:
-      radial-gradient(circle, var(--lime) 0 5px, transparent 6px),
-      radial-gradient(circle, transparent 0 17px, rgba(62, 30, 249, 0.16) 18px 19px, transparent 20px),
-      rgba(255, 255, 255, 0.7);
-    transition:
-      box-shadow 0.35s,
-      border-color 0.35s;
-  }
-
-  .on-dark .pad__ring {
-    --pad-c: var(--lime);
-    background:
-      radial-gradient(circle, var(--lime) 0 5px, transparent 6px),
-      radial-gradient(circle, transparent 0 17px, rgba(202, 242, 0, 0.3) 18px 19px, transparent 20px),
-      rgba(255, 255, 255, 0.08);
-  }
-
-  .on-dark .pad__label {
-    color: var(--navy);
-    background: var(--lime);
-    border-color: var(--lime);
-  }
-
-  .pad.is-landed .pad__ring {
-    border-style: solid;
-    box-shadow: 0 0 0 8px rgba(202, 242, 0, 0.35);
+    background: transparent;
   }
 
   @media (max-width: 767px) {
     .pad--left {
       top: -62px;
-    }
-
-    .pad__label {
-      display: none;
     }
 
     .pad__ring {
@@ -450,18 +619,6 @@
     }
   }
 
-  .runway__label {
-    position: absolute;
-    right: 24px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: var(--fs-12);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
-  }
-
   @media (max-width: 767px) {
     .stage--runway {
       padding-bottom: 112px;
@@ -474,10 +631,6 @@
 
     .runway::before {
       width: 44px;
-    }
-
-    .runway__label {
-      display: none;
     }
   }
 
@@ -759,23 +912,29 @@
 
   .seat {
     display: grid;
-    grid-template-columns: 124px minmax(0, 1fr);
+    grid-template-columns: 132px minmax(0, 1fr);
     gap: 22px;
     align-items: center;
     padding: 18px 26px;
     min-width: 0;
   }
 
+  .seat__media {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
   .port {
-    width: 124px;
-    aspect-ratio: 5 / 6;
-    border-radius: 46% / 40%;
-    padding: 8px;
+    width: 132px;
+    aspect-ratio: 1;
+    border-radius: 38% / 40%;
+    padding: 4px;
     flex: none;
-    background: linear-gradient(150deg, var(--white) 0%, var(--port-rim-mid) 45%, var(--port-rim-dark) 100%);
-    box-shadow:
-      0 6px 14px rgba(23, 17, 45, 0.22),
-      inset 0 0 0 1px rgba(23, 17, 45, 0.25);
+    background: var(--white);
+    border: 2px solid var(--navy);
+    box-shadow: 0 6px 14px rgba(23, 17, 45, 0.14);
   }
 
   .port__glass {
@@ -783,39 +942,27 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    border-radius: 46% / 40%;
-    background: linear-gradient(
-      180deg,
-      var(--port-sky-top) 0%,
-      var(--port-sky-mid) 58%,
-      var(--port-sky-warm) 100%
-    );
-    box-shadow:
-      inset 0 0 0 3px var(--navy),
-      inset 0 6px 10px rgba(23, 17, 45, 0.35);
+    border-radius: 35% / 37%;
+    background: linear-gradient(180deg, var(--port-sky-mid) 0%, var(--port-sky-warm) 100%);
   }
 
   .port img {
     position: absolute;
     left: 50%;
-    bottom: 7%;
-    width: 80%;
-    aspect-ratio: 1;
+    bottom: 0;
+    width: 90%;
+    height: 90%;
     object-fit: cover;
+    object-position: top center;
     transform: translateX(-50%);
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px var(--white);
+    border-radius: 50% 50% 0 0;
     z-index: 1;
   }
 
   .port .cloud {
-    width: 120px;
-    height: 48px;
-  }
-
-  .port .cloud--front {
-    z-index: 2;
-    opacity: 0.95;
+    width: 110px;
+    height: 44px;
+    opacity: 0.72;
   }
 
   .seat__tag {
@@ -827,7 +974,6 @@
     background: var(--lime);
     border-radius: 6px;
     padding: 2px 8px;
-    margin-bottom: 6px;
   }
 
   body[data-page] .seat h3 {
@@ -1052,14 +1198,14 @@
 
   @media (max-width: 1199px) {
     .seat {
-      grid-template-columns: 100px minmax(0, 1fr);
+      grid-template-columns: 108px minmax(0, 1fr);
       gap: 16px;
       padding: 16px 16px;
     }
 
     .port {
-      width: 100px;
-      padding: 6px;
+      width: 108px;
+      padding: 3px;
     }
   }
 
@@ -1109,7 +1255,7 @@
     }
 
     .seat {
-      grid-template-columns: 78px minmax(0, 1fr);
+      grid-template-columns: 84px minmax(0, 1fr);
       justify-items: start;
       text-align: left;
       gap: 14px;
@@ -1123,8 +1269,8 @@
     }
 
     .port {
-      width: 78px;
-      padding: 5px;
+      width: 84px;
+      padding: 3px;
     }
 
     body[data-page] .seat h3 {
@@ -1172,21 +1318,17 @@
 
     .seat {
       padding-block: 10px;
-      grid-template-columns: 92px minmax(0, 1fr);
+      grid-template-columns: 98px minmax(0, 1fr);
     }
 
     .port {
-      width: 92px;
-      padding: 6px;
+      width: 98px;
+      padding: 3px;
     }
 
     .seat__list {
       font-size: 13px;
       line-height: 1.35;
-    }
-
-    .seat__tag {
-      margin-bottom: 3px;
     }
   }
 

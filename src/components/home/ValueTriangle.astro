@@ -1,0 +1,110 @@
+---
+interface CycleItem {
+  word: string;
+  description: string;
+}
+
+interface Props {
+  items: readonly CycleItem[];
+  centerLabel: string;
+  loopCaption: string;
+  mobileHint: string;
+}
+
+const { items, centerLabel, loopCaption, mobileHint } = Astro.props;
+const positions = ['top', 'left', 'right'] as const;
+---
+
+<div
+  class="value-tri"
+  x-data="{ active: null }"
+  @keydown.escape.window="active = null"
+  @click.outside="active = null"
+>
+  <div class="tri-diagram">
+    <svg class="tri-diagram__svg" viewBox="0 0 560 270" aria-hidden="true">
+      <defs>
+        <marker
+          id="tri-arrow"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="currentColor"></path>
+        </marker>
+      </defs>
+      <path
+        d="M 225 58 Q 160 112 135 186"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        marker-end="url(#tri-arrow)"
+      ></path>
+      <path
+        d="M 192 222 Q 280 242 368 222"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        marker-end="url(#tri-arrow)"
+      ></path>
+      <path
+        d="M 425 186 Q 400 112 335 58"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        marker-end="url(#tri-arrow)"
+      ></path>
+    </svg>
+
+    <span class="tri-diagram__center">{centerLabel}</span>
+
+    {items.map((item, idx) => {
+      const pos = positions[idx] ?? 'top';
+      const popId = `tri-pop-${String(idx)}`;
+      return (
+        <div
+          class:list={['tri-node', `tri-node--${pos}`]}
+          :class={`{ 'is-open': active === ${String(idx)} }`}
+        >
+          <button
+            type="button"
+            class="tri-node__btn"
+            aria-expanded="false"
+            :aria-expanded={`String(active === ${String(idx)})`}
+            aria-controls={popId}
+            @click={`active = active === ${String(idx)} ? null : ${String(idx)}`}
+          >
+            {item.word}
+          </button>
+          <div id={popId} class="tri-node__pop" role="region" aria-label={item.word}>
+            <span class="tri-node__pop-title">{item.word}</span>
+            <p>{item.description}</p>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <div class="tri-mobile-slot" aria-live="polite">
+    {items.map((item, idx) => (
+      <div
+        class="tri-mobile-card"
+        x-show={`active === ${String(idx)}`}
+        x-cloak
+        role="region"
+        aria-label={item.word}
+      >
+        <strong>{item.word}:</strong> {item.description}
+      </div>
+    ))}
+  </div>
+
+  <p class="tri-hint">{mobileHint}</p>
+  <p class="cycle__loop">{loopCaption}</p>
+</div>

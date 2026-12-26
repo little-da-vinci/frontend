@@ -2,13 +2,13 @@
 import { METHOD_HOME_DATA } from '../../data/home';
 import LandingPad from './LandingPad.astro';
 import SectionHead from '../ui/SectionHead.astro';
-import ValueCycle from '../ui/ValueCycle.astro';
+import ValueTriangle from './ValueTriangle.astro';
 import InfoCard from '../ui/InfoCard.astro';
 ---
 
 <section id="phuong-phap" class="stage stage--paper stage--padleft" data-stage="Phương pháp" data-park="tl">
   <div class="ldv-container">
-    <LandingPad label="Điểm đáp 03" align="left" />
+    <LandingPad align="left" />
 
     <SectionHead eyebrow={METHOD_HOME_DATA.eyebrow}>
       Không dạy để trẻ chỉ biết làm theo. <span class="accent">Dạy để trẻ biết tự khám phá.</span>
@@ -26,7 +26,12 @@ import InfoCard from '../ui/InfoCard.astro';
     <div class="method-block mt-s6">
       <h3 class="method-block__label">{METHOD_HOME_DATA.valuesLabel}</h3>
       <p class="lead mt-s2 mb-s4">{METHOD_HOME_DATA.valuesLead}</p>
-      <ValueCycle items={METHOD_HOME_DATA.cycleItems} loopCaption={METHOD_HOME_DATA.loopCaption} />
+      <ValueTriangle
+        items={METHOD_HOME_DATA.cycleItems}
+        centerLabel={METHOD_HOME_DATA.loopCenter}
+        loopCaption={METHOD_HOME_DATA.loopCaption}
+        mobileHint={METHOD_HOME_DATA.mobileHint}
+      />
     </div>
 
     <a class="link-more" href={METHOD_HOME_DATA.moreLink.href}>
