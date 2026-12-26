@@ -32,9 +32,13 @@ export const REGISTER_CONTACTS = [
     href: SITE_CONTACT.zaloHref,
     external: true,
   },
-  {
-    icon: 'pin' as const,
-    label: 'Địa chỉ',
-    value: SITE_CONTACT.address,
-  },
+  ...(SITE_CONTACT.address.startsWith('[')
+    ? []
+    : [
+        {
+          icon: 'pin' as const,
+          label: 'Địa chỉ',
+          value: SITE_CONTACT.address,
+        },
+      ]),
 ];
