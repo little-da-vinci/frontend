@@ -38,8 +38,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: 'Phương pháp', href: '/phuong-phap' },
       { label: 'Lộ trình & khóa học', href: '/khoa-hoc' },
-      { label: 'Học phí & lịch học', href: '/hoc-phi' },
-      { label: 'Câu hỏi thường gặp', href: '/hoc-phi#faq' },
     ],
   },
   {
@@ -48,15 +46,13 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Về chúng tôi', href: '/ve-chung-toi' },
       { label: 'Đội ngũ', href: '/doi-ngu' },
       { label: 'Cảm nhận & sản phẩm', href: '/cam-nhan' },
-      { label: 'Hợp tác & đồng hành', href: '/hop-tac' },
     ],
   },
   {
     heading: 'Kết nối',
     links: [
+      { label: 'Hợp tác & đồng hành', href: '/hop-tac' },
       { label: 'Kết nối cùng chúng tôi', href: '/hop-tac#lien-he-hop-tac' },
-      { label: 'Phụ huynh: đăng ký học thử', href: '/dang-ky' },
-      { label: 'Facebook', href: SITE_CONTACT.facebookHref, external: true },
     ],
   },
 ];

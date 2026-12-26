@@ -123,6 +123,10 @@
   .on-dark :focus-visible {
     outline-color: var(--lime);
   }
+
+  [x-cloak] {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

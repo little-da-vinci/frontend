@@ -1,7 +1,7 @@
 export const HERO_DATA = {
   eyebrow: 'Little Da Vinci Tech Academy · Hành trình khám phá',
-  lead: 'Đam mê, tò mò và sự chủ động là gốc rễ của mọi hành trình học tập. Tại Little Da Vinci, ba giá trị ấy được nuôi dưỡng qua từng giờ học công nghệ.',
-  values: ['Tò mò', 'Tư duy logic', 'Chủ động'],
+  leadTail:
+    ' là gốc rễ của mọi hành trình học tập. Tại Little Da Vinci, ba giá trị ấy được nuôi dưỡng qua từng giờ học công nghệ.',
   primaryCtaLabel: 'Bắt đầu khám phá',
   secondaryCta: { label: 'Cùng đồng hành', href: '/hop-tac' },
   trust: [
@@ -21,43 +21,10 @@ export const HERO_DATA = {
 
 export const PROBLEM_DATA = {
   eyebrow: 'Câu chuyện bắt đầu từ chính trăn trở của chúng tôi',
-  intro:
-    'Khi quá chú trọng việc nhớ đúng và làm đúng mẫu, trẻ có thể thiếu cơ hội đặt câu hỏi, thử sai và hiểu bản chất của vấn đề.',
-  pains: [
-    'Chạy đua điểm số',
-    'Ráp công thức thay vì hiểu bản chất',
-    'Ít được thực nghiệm',
-    'Khác chuẩn là sai',
-    'Học để làm hài lòng người lớn',
-  ],
-  closing:
-    'Khi chia sẻ những trăn trở ấy, chúng tôi gặp những người có cùng mối bận tâm về giáo dục. Little Da Vinci ra đời từ mong muốn góp một phần nhỏ thay đổi cách trẻ đến với tri thức: học vì tò mò, vì đam mê, và vì chính mình.',
+  showVideo: false,
   videoLabel: 'Câu chuyện thương hiệu · Vì sao chúng tôi bắt đầu?',
   videoNote: 'Video hoặc chia sẻ từ nhà sáng lập đang được hoàn thiện.',
   moreLink: { label: 'Câu chuyện hình thành dự án', href: '/ve-chung-toi' },
-  originHeading: 'Từ một lớp học ở Anh đến hành trình ở Việt Nam',
-  originSteps: [
-    {
-      title: 'Anh Quốc',
-      description: 'người sáng lập bắt đầu dạy công nghệ cho trẻ và mở trung tâm đầu tiên.',
-    },
-    {
-      title: 'Lớn dần',
-      description: 'trung tâm mở rộng hoạt động, tích lũy kinh nghiệm qua từng lớp học.',
-    },
-    {
-      title: 'Về Việt Nam',
-      description: 'kết nối với các anh chị mentor và những bạn trẻ nhiệt huyết với giáo dục.',
-    },
-    {
-      title: 'Cùng xây dựng',
-      description: 'lộ trình 4 học kỳ, thể hiện giá trị giáo dục mà dự án theo đuổi.',
-    },
-    {
-      title: 'Hôm nay',
-      description: 'tìm kiếm những người đồng hành.',
-    },
-  ],
 };
 
 export const METHOD_HOME_DATA = {
@@ -87,29 +54,28 @@ export const METHOD_HOME_DATA = {
   ],
   valuesLabel: '3 giá trị cốt lõi',
   valuesLead: 'Ba giá trị này được lồng ghép vào chương trình và giáo án của mọi khóa học.',
+  loopCenter: 'Vòng tuần hoàn',
+  mobileHint: 'Chạm vào từng giá trị để xem giải thích.',
   cycleItems: [
     {
       word: 'Đam mê',
-      description:
-        'Động cơ bền vững nhất. Khi thật sự yêu thích điều mình học, trẻ tự bước tiếp mà không cần điểm số hay hình phạt thúc ép.',
+      description: 'Động cơ bền vững nhất, giúp trẻ tự bước tiếp mà không cần điểm số thúc ép.',
     },
     {
       word: 'Tò mò',
-      description:
-        'Dấu hiệu của sự quan tâm thật sự. Mỗi điều mới biết lại mở ra một thế giới rộng hơn để tìm hiểu.',
+      description: 'Mỗi điều mới biết lại mở ra một thế giới rộng hơn để tìm hiểu.',
     },
     {
       word: 'Chủ động',
-      description: 'Tự đặt giả thuyết, tự thử nghiệm và phản biện, thay vì chỉ tiếp nhận kiến thức có sẵn.',
+      description: 'Tự đặt giả thuyết, thử nghiệm và phản biện thay vì chỉ tiếp nhận.',
     },
   ],
   loopCaption:
-    '↺ Vòng tuần hoàn: Đam mê nuôi tò mò, tò mò thúc đẩy sự chủ động, và những điều tự khám phá được lại nuôi lớn đam mê.',
+    'Đam mê nuôi tò mò, tò mò thúc đẩy sự chủ động, và những điều tự khám phá lại nuôi lớn đam mê.',
   moreLink: { label: 'Tìm hiểu phương pháp', href: '/phuong-phap' },
 };
 
 export const CABIN_HOME_DATA = {
-  eyebrow: 'Những đầu tàu dẫn đường',
   lead: 'Từ Anh, Singapore, Hoa Kỳ đến Việt Nam, những nhân lực có chuyên môn về khoa học máy tính, lập trình, robotics và nghiên cứu ứng dụng đã ngồi lại cùng nhau.',
   footNote: 'Cùng những bạn trẻ nhiệt huyết với giáo dục đang đồng hành cùng dự án mỗi ngày.',
   teamLink: { label: 'Gặp gỡ đội ngũ', href: '/doi-ngu' },
@@ -134,7 +100,7 @@ export const VOICES_HOME_DATA = {
     height: 705,
     alt: 'Học sinh cùng mentor thực hành với bo mạch micro:bit',
   },
-  photoSlots: ['Ảnh thật từ lớp học đã tổ chức', 'Khoảnh khắc trình diễn sản phẩm'],
+  photoSlots: ['Giờ thực hành lập trình Micro:bit', 'Khoảnh khắc trình diễn sản phẩm'],
   partnerSlot: {
     title: 'Đối tác đồng hành',
     description: 'Cảm nhận và logo của các đơn vị hợp tác sẽ xuất hiện tại đây.',
@@ -146,9 +112,9 @@ export const COMMUNITY_HOME_DATA = {
   eyebrow: 'Nhiều hơn cả một lớp học',
   lead: 'Trong mỗi khóa học, các thầy cô luôn ghi nhận những bạn nhỏ có tố chất và niềm yêu thích công nghệ, để cùng các bạn xây dựng một cộng đồng. Tại đây, dưới sự dẫn dắt của các mentor, các bạn nhỏ được:',
   pillars: [
-    'Đề xuất ý tưởng công nghệ cho đời sống và cùng nhau hiện thực hóa',
-    'Xây dựng sản phẩm tham gia những cuộc thi mình yêu thích',
-    'Cùng giải những bài toán hóc búa',
+    'Đề xuất ý tưởng công nghệ cho đời sống và cùng nhau hiện thực hóa.',
+    'Xây dựng sản phẩm tham gia những cuộc thi mình yêu thích.',
+    'Cùng giải những bài toán hóc búa.',
   ],
   closing:
     'Những ý tưởng tiềm năng sẽ được hỗ trợ gây quỹ tài trợ một phần. Dự án cùng đồng hành với phụ huynh để các bạn nhỏ phát triển trọn vẹn.',
