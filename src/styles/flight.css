@@ -528,12 +528,33 @@
   }
 
   .pad__ring {
+    --pad-c: var(--violet);
     width: 64px;
     height: 64px;
     border-radius: 50%;
     flex: none;
     position: relative;
-    background: transparent;
+    border: 2px dashed var(--pad-c);
+    background:
+      radial-gradient(circle, var(--lime) 0 5px, transparent 6px),
+      radial-gradient(circle, transparent 0 17px, rgba(62, 30, 249, 0.16) 18px 19px, transparent 20px),
+      rgba(255, 255, 255, 0.7);
+    transition:
+      box-shadow 0.35s,
+      border-color 0.35s;
+  }
+
+  .on-dark .pad__ring {
+    --pad-c: var(--lime);
+    background:
+      radial-gradient(circle, var(--lime) 0 5px, transparent 6px),
+      radial-gradient(circle, transparent 0 17px, rgba(202, 242, 0, 0.3) 18px 19px, transparent 20px),
+      rgba(255, 255, 255, 0.08);
+  }
+
+  .pad.is-landed .pad__ring {
+    border-style: solid;
+    box-shadow: 0 0 0 8px rgba(202, 242, 0, 0.35);
   }
 
   @media (max-width: 767px) {
