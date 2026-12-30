@@ -260,12 +260,23 @@
 
   /* ---------- Stage 03 Method Sub-labels, Principles & Value Triangle ---------- */
   body[data-page] .method-block__label {
-    font-size: var(--fs-14);
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--fs-16);
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--violet);
+    color: var(--navy);
+    background: linear-gradient(90deg, rgba(202, 242, 0, 0.62) 0%, rgba(202, 242, 0, 0.25) 100%);
+    border-left: 4px solid var(--violet);
+    border-radius: 0 6px 6px 0;
+    padding: 4px 12px 4px 10px;
     margin: 0;
+  }
+
+  .values-lead {
+    text-align: center;
+    margin-inline: auto;
   }
 
   .principle {
@@ -277,7 +288,7 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 8px;
     width: 100%;
     font-size: var(--fs-18);
@@ -288,7 +299,8 @@
     margin-bottom: var(--s2);
   }
 
-  .principle__cue {
+  .principle__cue,
+  .principle__cue-spacer {
     display: none;
   }
 
@@ -320,13 +332,18 @@
 
     #phuong-phap .principle__trigger {
       margin: 0;
-      padding: 10px 14px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) 20px;
+      align-items: center;
+      gap: 6px;
       border-radius: var(--r-pill);
       border: 1.5px solid var(--violet-100);
       background: var(--white);
       box-shadow: var(--shadow-sm);
       font-size: var(--fs-14);
       line-height: 1.25;
+      text-align: center;
       cursor: pointer;
       transition:
         border-color 0.16s ease,
@@ -344,18 +361,39 @@
         var(--shadow-sm);
     }
 
+    #phuong-phap .principle__cue-spacer {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+
     #phuong-phap .principle__cue {
       display: inline-grid;
       place-items: center;
       flex: none;
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: var(--violet-50);
       border: 1px solid var(--violet-100);
       color: var(--violet);
-      font-size: 11px;
-      font-weight: 800;
+      transition:
+        transform 0.18s ease,
+        background 0.18s ease,
+        color 0.18s ease;
+    }
+
+    #phuong-phap .principle__cue svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    #phuong-phap .principle:hover .principle__cue,
+    #phuong-phap .principle:focus-within .principle__cue,
+    #phuong-phap .principle.is-open .principle__cue {
+      background: var(--violet);
+      color: var(--white);
+      transform: rotate(180deg);
     }
 
     #phuong-phap .principle__desc {
@@ -401,19 +439,8 @@
       margin-top: var(--s4);
     }
 
-    .method-block:has(.value-tri) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      column-gap: var(--s4);
-    }
-
-    .method-block:has(.value-tri) > .lead {
-      margin-block: 0 var(--s3);
-    }
-
-    .method-block:has(.value-tri) > .value-tri {
-      flex: 0 0 100%;
+    #phuong-phap .values-lead {
+      margin-block: var(--s2) var(--s3);
     }
 
     #phuong-phap .tri-diagram {
@@ -439,6 +466,10 @@
   .value-tri {
     max-width: 980px;
     margin-inline: auto;
+  }
+
+  .value-tri .cycle__loop {
+    font-size: var(--fs-18);
   }
 
   .tri-diagram {

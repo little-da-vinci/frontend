@@ -33,9 +33,19 @@ import ValueTriangle from './ValueTriangle.astro';
                 aria-controls={popId}
                 @click={`active = active === ${String(idx)} ? null : ${String(idx)}`}
               >
+                <span class="principle__cue-spacer" aria-hidden="true"></span>
                 <span class="principle__title">{item.title}</span>
                 <span class="principle__cue" aria-hidden="true">
-                  ?
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m4 6 4 4 4-4" />
+                  </svg>
                 </span>
               </button>
               <p id={popId} class="principle__desc">
@@ -49,7 +59,7 @@ import ValueTriangle from './ValueTriangle.astro';
 
     <div class="method-block mt-s6">
       <h3 class="method-block__label">{METHOD_HOME_DATA.valuesLabel}</h3>
-      <p class="lead mt-s2 mb-s4">{METHOD_HOME_DATA.valuesLead}</p>
+      <p class="lead values-lead mt-s2 mb-s4">{METHOD_HOME_DATA.valuesLead}</p>
       <ValueTriangle
         items={METHOD_HOME_DATA.cycleItems}
         centerLabel={METHOD_HOME_DATA.loopCenter}
