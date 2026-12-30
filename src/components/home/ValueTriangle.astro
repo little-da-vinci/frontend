@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { items, centerLabel, loopCaption, mobileHint } = Astro.props;
-const positions = ['top', 'left', 'right'] as const;
+const positions = ['top', 'right', 'left'] as const;
 ---
 
 <div
@@ -37,7 +37,7 @@ const positions = ['top', 'left', 'right'] as const;
         </marker>
       </defs>
       <path
-        d="M 225 58 Q 160 112 135 186"
+        d="M 335 58 Q 400 112 425 186"
         fill="none"
         stroke="currentColor"
         stroke-width="2.5"
@@ -45,7 +45,7 @@ const positions = ['top', 'left', 'right'] as const;
         marker-end="url(#tri-arrow)"
       ></path>
       <path
-        d="M 192 222 Q 280 242 368 222"
+        d="M 368 222 Q 280 242 192 222"
         fill="none"
         stroke="currentColor"
         stroke-width="2.5"
@@ -53,7 +53,7 @@ const positions = ['top', 'left', 'right'] as const;
         marker-end="url(#tri-arrow)"
       ></path>
       <path
-        d="M 425 186 Q 400 112 335 58"
+        d="M 135 186 Q 160 112 225 58"
         fill="none"
         stroke="currentColor"
         stroke-width="2.5"

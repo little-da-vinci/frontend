@@ -21,9 +21,9 @@ export const HERO_DATA = {
 
 export const PROBLEM_DATA = {
   eyebrow: 'Câu chuyện bắt đầu từ chính trăn trở của chúng tôi',
-  showVideo: false,
+  showVideo: true,
   videoLabel: 'Câu chuyện thương hiệu · Vì sao chúng tôi bắt đầu?',
-  videoNote: 'Video hoặc chia sẻ từ nhà sáng lập đang được hoàn thiện.',
+  videoNote: 'Không gian dành cho video chia sẻ từ nhà sáng lập (đang hoàn thiện).',
   moreLink: { label: 'Câu chuyện hình thành dự án', href: '/ve-chung-toi' },
 };
 
@@ -76,6 +76,7 @@ export const METHOD_HOME_DATA = {
 };
 
 export const CABIN_HOME_DATA = {
+  eyebrow: 'Đội ngũ đồng hành',
   lead: 'Từ Anh, Singapore, Hoa Kỳ đến Việt Nam, những nhân lực có chuyên môn về khoa học máy tính, lập trình, robotics và nghiên cứu ứng dụng đã ngồi lại cùng nhau.',
   footNote: 'Cùng những bạn trẻ nhiệt huyết với giáo dục đang đồng hành cùng dự án mỗi ngày.',
   teamLink: { label: 'Gặp gỡ đội ngũ', href: '/doi-ngu' },

@@ -24,17 +24,19 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
 
   <div class="cabin__scene">
     <div class="ldv-container cabin__head">
+      <p class="eyebrow">{CABIN_HOME_DATA.eyebrow}</p>
       <h2>
-        Đội ngũ <span class="accent">đồng hành</span>
+        Cùng ngồi lại với nhau, <span class="accent">chúng tôi xây dựng giá trị này.</span>
       </h2>
       <p class="lead">{CABIN_HOME_DATA.lead}</p>
     </div>
 
     <div class="hull">
-      <div class="hull__livery ldv-container" aria-hidden="true">
+      <div class="hull__livery" aria-hidden="true">
         <span class="hull__brand">
           <Icon name="plane" />
-          Little Da Vinci
+          <span>Little Da Vinci</span>
+          <span class="hull__route">UK · SG · US → VN</span>
         </span>
         <span class="hull__dash">
           <i></i>
@@ -44,7 +46,7 @@ import CabinMentorSeat from './CabinMentorSeat.astro';
         </span>
       </div>
 
-      <div class="ldv-container seats-viewport" data-seats>
+      <div class="seats-viewport" data-seats>
         <div class="seats-track">
           <ol class="seats" aria-label="Các cố vấn chương trình đào tạo">
             {ADVISORS.map((advisor) => (
