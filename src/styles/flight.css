@@ -1113,19 +1113,16 @@
 
   .seats::before {
     left: 50%;
-    top: 4px;
-    bottom: 4px;
-    width: 6px;
-    transform: translateX(-50%);
-    border-inline: 1.5px dashed var(--hull-seam);
-    background: linear-gradient(180deg, transparent, rgba(62, 30, 249, 0.05), transparent);
+    top: 6px;
+    bottom: 6px;
+    border-left: 2px dashed var(--hull-seam);
   }
 
   .seats::after {
     top: 50%;
-    left: 16px;
-    right: 16px;
-    border-top: 1.5px dashed var(--hull-seam);
+    left: 0;
+    right: 0;
+    border-top: 2px dashed var(--hull-seam);
   }
 
   .seat {
@@ -1147,14 +1144,12 @@
   .port {
     width: 132px;
     aspect-ratio: 1;
-    border-radius: 40% / 44%;
-    padding: 7px;
+    border-radius: 38% / 40%;
+    padding: 4px;
     flex: none;
-    background: linear-gradient(180deg, #ede9fb 0%, var(--white) 55%, #ded8f5 100%);
-    border: 2px solid #aba2da;
-    box-shadow:
-      inset 0 2px 5px rgba(23, 17, 45, 0.16),
-      0 6px 14px rgba(23, 17, 45, 0.14);
+    background: var(--white);
+    border: 2px solid var(--navy);
+    box-shadow: 0 6px 14px rgba(23, 17, 45, 0.14);
   }
 
   .port__glass {
@@ -1162,34 +1157,8 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    border-radius: 36% / 40%;
-    border: 2px solid var(--navy);
-    background: linear-gradient(
-      180deg,
-      var(--port-sky-top) 0%,
-      var(--port-sky-mid) 52%,
-      var(--port-sky-warm) 100%
-    );
-  }
-
-  .port__glass::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 15%;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(242, 239, 255, 0.35));
-    border-bottom: 1.5px solid rgba(23, 17, 45, 0.16);
-  }
-
-  .port__glass::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0 28%, transparent 45%);
+    border-radius: 35% / 37%;
+    background: linear-gradient(180deg, var(--port-sky-mid) 0%, var(--port-sky-warm) 100%);
   }
 
   .port img {
@@ -1270,41 +1239,34 @@
   .hull {
     position: relative;
     z-index: 1;
-    width: min(calc(var(--container) + 48px), calc(100% - 2 * max(12px, var(--gutter) * 0.45)));
-    margin: 4px auto 0;
+    margin-top: 4px;
     color: var(--text);
-    border: 3px solid var(--navy);
-    border-radius: 38px;
-    overflow: hidden;
+    border-block: 4px solid var(--navy);
     background:
       repeating-linear-gradient(
         90deg,
-        transparent 0 calc(25% - 1px),
-        rgba(23, 17, 45, 0.055) calc(25% - 1px) 25%
+        transparent 0 calc(25vw - 1px),
+        rgba(23, 17, 45, 0.07) calc(25vw - 1px) 25vw
       ),
       linear-gradient(
         180deg,
         var(--hull-top) 0%,
-        var(--hull-top-soft) 10%,
+        var(--hull-top-soft) 9%,
         var(--white) 22%,
-        var(--white) 76%,
-        var(--hull-bottom-soft) 89%,
+        var(--white) 74%,
+        var(--hull-bottom-soft) 88%,
         var(--hull-bottom) 100%
       );
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -3px 0 rgba(23, 17, 45, 0.08),
-      0 0 0 3px rgba(255, 255, 255, 0.2),
-      0 28px 56px rgba(6, 2, 30, 0.5);
-    padding: 0 0 32px;
+    box-shadow: 0 26px 50px rgba(6, 2, 30, 0.45);
+    padding: 0 0 34px;
   }
 
   .hull::before,
   .hull::after {
     content: '';
     position: absolute;
-    left: 24px;
-    right: 24px;
+    left: 0;
+    right: 0;
     height: 4px;
     pointer-events: none;
     background: radial-gradient(circle, rgba(23, 17, 45, 0.28) 0 1.4px, transparent 1.8px) 0 0 / 14px 4px
@@ -1316,16 +1278,15 @@
   }
 
   .hull::after {
-    bottom: 6px;
+    bottom: 7px;
   }
 
   .hull__livery {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 16px 28px 11px;
+    padding: 16px 26px 10px;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.14em;
@@ -1334,31 +1295,10 @@
     border-bottom: 1px solid var(--hull-divider);
   }
 
-  .hull__livery::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: linear-gradient(90deg, var(--violet) 0 35%, var(--lime) 70% 100%);
-    opacity: 0.45;
-  }
-
   .hull__brand {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .hull__route {
-    padding: 2px 8px;
-    border-radius: var(--r-pill);
-    background: var(--violet-50);
-    border: 1px solid var(--violet-100);
-    color: var(--violet);
-    font-size: 10px;
-    letter-spacing: 0.08em;
   }
 
   .hull__brand svg {
@@ -1480,13 +1420,12 @@
 
     .port {
       width: 108px;
-      padding: 6px;
+      padding: 3px;
     }
   }
 
   @media (max-width: 899px) {
     .hull {
-      border-radius: 26px;
       background: linear-gradient(
         180deg,
         var(--hull-top) 0%,
@@ -1535,7 +1474,7 @@
       justify-items: start;
       text-align: left;
       gap: 14px;
-      padding: 14px 16px;
+      padding: 14px 2px;
       border-top: 2px dashed var(--hull-seam);
       align-items: start;
     }
@@ -1546,20 +1485,7 @@
 
     .port {
       width: 84px;
-      padding: 5px;
-    }
-
-    .hull {
-      border-radius: 20px;
-    }
-
-    .hull__route,
-    .hull__livery {
-      font-size: 10px;
-    }
-
-    .hull__livery {
-      padding-inline: 16px;
+      padding: 3px;
     }
 
     body[data-page] .seat h3 {
@@ -1576,6 +1502,11 @@
 
     .seat__list li::before {
       display: block;
+    }
+
+    .hull__livery {
+      padding-inline: 2px;
+      font-size: 10px;
     }
   }
 
@@ -1601,33 +1532,23 @@
       font-size: var(--fs-14);
     }
 
-    .hull {
-      border-radius: 26px;
-      padding-bottom: 22px;
-    }
-
-    .hull__stripe {
-      bottom: 8px;
-    }
-
     .hull__livery {
-      padding-block: 8px 6px;
+      padding-block: 10px 6px;
     }
 
     .seat {
-      padding-block: 8px;
-      gap: 14px;
-      grid-template-columns: 82px minmax(0, 1fr);
+      padding-block: 10px;
+      grid-template-columns: 98px minmax(0, 1fr);
     }
 
     .port {
-      width: 82px;
-      padding: 5px;
+      width: 98px;
+      padding: 3px;
     }
 
     .seat__list {
       font-size: 13px;
-      line-height: 1.32;
+      line-height: 1.35;
     }
 
     .cabin__foot {
