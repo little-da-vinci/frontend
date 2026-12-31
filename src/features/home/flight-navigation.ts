@@ -89,7 +89,8 @@ export function createFlightNavigation(ctx: FlightNavContext) {
           ? { x: G.logo.x, y: G.logo.y, fixed: true, kind: 'logo' }
           : seenOrigin(0.5);
       F.sy0 = window.scrollY;
-      F.exitSide = EXIT_SIDE[next];
+      // Sweep across the viewport toward the opposite edge before entering the runway (like tl -> tr).
+      F.exitSide = next === 'runway' ? (prev === 'tr' ? 'left' : 'right') : EXIT_SIDE[next];
       F.mode = 'takeoff';
       F.t0 = now;
     }
