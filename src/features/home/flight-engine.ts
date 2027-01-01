@@ -4,7 +4,9 @@ import { parkOf, viewIndex } from './flight-math';
 import { createFlightNavigation } from './flight-navigation';
 import { bindFlightObservers } from './flight-observers';
 import { stepFlightFrame } from './flight-phases';
+import { lockRestoration } from './flight-restoration';
 import { createFlightRuntime } from './flight-runtime';
+import { bindSceneHints, layoutScenes, measureBar } from './flight-scenes';
 import { SETTLE_MS, type FlightEngineHandle, type FlightMode, type ParkKind } from './flight-types';
 
 export type { FlightEngineHandle, FlightMode, ParkKind };
@@ -19,6 +21,9 @@ export function initFlightEngine(): FlightEngineHandle | null {
 
   const rt = createFlightRuntime(sections);
   const N = sections.length;
+  lockRestoration();
+  measureBar(root);
+  bindSceneHints(rt.signal);
 
   function tick(now: number): void {
     rt.tickRaf = 0;
@@ -141,7 +146,7 @@ export function initFlightEngine(): FlightEngineHandle | null {
       render(t);
     },
     onRelayout: () => {
-      rt.relayout();
+      rt.G = layoutScenes(root, sections, rt.header);
       render();
     },
     markInteractive: rt.markInteractive,

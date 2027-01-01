@@ -1,0 +1,12 @@
+---
+// Wrapper of one stage: plain block until `html.scroll-locked` is active, then a 1-screen scroller for tall stages.
+interface Props {
+  tone?: 'white' | 'paper' | 'soft' | 'navy';
+}
+
+const { tone = 'white' } = Astro.props;
+---
+
+<div class="scene" data-tone={tone} data-scroll-root>
+  <slot />
+</div>

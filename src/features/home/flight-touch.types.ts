@@ -8,4 +8,5 @@ export interface FlightTouchContext {
   markInteractive: () => void;
   canScrollInside: (i: number, dir: number) => boolean;
   goTo: (i: number, opts?: GoToOptions) => void;
+  scrollFooter?: (dir: 1 | -1) => boolean;
 }

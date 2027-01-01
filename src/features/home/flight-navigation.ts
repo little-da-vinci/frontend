@@ -1,5 +1,6 @@
 import { clamp, homeTarget, parkOf } from './flight-math';
 import type { FlightNavContext } from './flight-navigation.types';
+import { markAllMore } from './flight-scenes';
 import {
   EXIT_SIDE,
   LANDING_MS,
@@ -100,8 +101,8 @@ export function createFlightNavigation(ctx: FlightNavContext) {
     }
     F.target = k;
     F.fromZoom = false;
-    F.waitUntil = now + 240;
-    F.lockUntil = now + 200;
+    F.waitUntil = now + 100;
+    F.lockUntil = now + 90;
     ctx.startLoop();
   }
 
@@ -115,6 +116,13 @@ export function createFlightNavigation(ctx: FlightNavContext) {
       ctx.setScrollTimer(0);
     }
     ctx.markInteractive();
+    if (i !== F.target) {
+      const scroller = sections[i].closest<HTMLElement>('.scene');
+      if (scroller && scroller.scrollTop > 0) {
+        scroller.scrollTop = 0;
+        markAllMore();
+      }
+    }
     const kindFrom = parkOf(sections, F.target);
     const kindTo = parkOf(sections, i);
     const focusIt = () => {
@@ -127,7 +135,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
     };
     if (smooth && i !== F.target && (kindTo === 'cabin' || kindFrom === 'cabin')) {
       ctx.setBusyUntil(
-        performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 300,
+        performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 150,
       );
       fly(i);
       focusIt();
@@ -160,7 +168,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
             : 0;
     const delay = i !== F.target ? lead : 0;
     ctx.setBusyUntil(
-      performance.now() + delay + Math.min(2200, 900 + Math.abs(top - window.scrollY) * 0.25) + LANDING_MS,
+      performance.now() + delay + Math.min(750, 350 + Math.abs(top - window.scrollY) * 0.12) + LANDING_MS,
     );
     fly(i);
     const go = () => {

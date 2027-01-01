@@ -98,11 +98,11 @@ export const FACE_DIR: Record<ParkKind, 1 | -1> = {
   cabin: 1,
 };
 
-export const TAKEOFF_MS = 1300;
-export const LANDING_MS = 1700;
-export const ZOOMIN_MS = 1200;
-export const REVEAL_MS = 850;
-export const ZOOMOUT_MS = 700;
-export const ZLAND_MS = 1600;
-export const SETTLE_MS = 140;
+export const TAKEOFF_MS = 560;
+export const LANDING_MS = 740;
+export const ZOOMIN_MS = 750;
+export const REVEAL_MS = 550;
+export const ZOOMOUT_MS = 450;
+export const ZLAND_MS = 900;
+export const SETTLE_MS = 60;
 export const ZOOM_MAX = 15;

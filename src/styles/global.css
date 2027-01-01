@@ -104,10 +104,6 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  html.snap {
-    scroll-snap-type: y mandatory;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

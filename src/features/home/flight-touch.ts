@@ -1,4 +1,6 @@
+import { swipeDirection } from './flight-gesture';
 import { currentIndex } from './flight-math';
+import { isMenuOpen, isPinchZoomed } from './flight-native';
 import type { FlightTouchContext } from './flight-touch.types';
 
 export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
@@ -6,7 +8,7 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
   const last = sections.length - 1;
   let tx: number | null = null;
   let ty: number | null = null;
-  let tDir = 0;
+  let tDir: 1 | -1 | 0 = 0;
   let tOwn = false;
   let tLocked = false;
 
@@ -14,7 +16,7 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
     'touchstart',
     (ev) => {
       ctx.markInteractive();
-      if (ev.touches.length !== 1) {
+      if (ev.touches.length !== 1 || isMenuOpen() || isPinchZoomed()) {
         ty = null;
         tLocked = false;
         return;
@@ -52,7 +54,8 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
         }
         const evTarget = ev.target as Element | null;
         if (
-          document.body.classList.contains('menu-open') ||
+          isMenuOpen() ||
+          isPinchZoomed() ||
           evTarget?.closest('[data-free-scroll], input, textarea, select')
         ) {
           ty = null;
@@ -61,11 +64,7 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
         tDir = dy > 0 ? 1 : -1;
         const G = ctx.getGeometry();
         const i = currentIndex(G, window.scrollY);
-        const native =
-          (tDir > 0 && i === last) ||
-          (tDir < 0 && i === 0) ||
-          (tDir < 0 && i === last && window.scrollY > G.tops[last] + 2) ||
-          ctx.canScrollInside(i, tDir);
+        const native = (tDir < 0 && i === 0) || ctx.canScrollInside(i, tDir);
         tOwn = !native && ev.cancelable;
       }
       if (tOwn) ev.preventDefault();
@@ -78,7 +77,16 @@ export function bindFlightTouchListeners(ctx: FlightTouchContext): void {
     (ev) => {
       if (!tLocked && !ctx.isLocked() && tOwn && ty != null) {
         const dy = ty - ev.changedTouches[0].clientY;
-        if (Math.abs(dy) > 30) ctx.goTo(currentIndex(ctx.getGeometry(), window.scrollY) + tDir);
+        const dir = swipeDirection(dy);
+        if (dir !== 0) {
+          const i = currentIndex(ctx.getGeometry(), window.scrollY);
+          const handledFooter = (dir > 0 && i === last) || (dir < 0 && i === last && window.scrollY > ctx.getGeometry().tops[last] + 2);
+          if (handledFooter && ctx.scrollFooter?.(dir)) {
+            // Footer scrolled.
+          } else {
+            ctx.goTo(i + dir);
+          }
+        }
       }
       ty = null;
       tOwn = false;
