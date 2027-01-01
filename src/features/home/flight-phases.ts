@@ -1,5 +1,6 @@
 import { stepLandingPhase } from './flight-landing';
 import type { PhaseStepContext } from './flight-landing.types';
+import { runwayTakeoffFrame } from './flight-runway-takeoff';
 import {
   bez,
   bezD,
@@ -29,16 +30,21 @@ export function stepFlightFrame(ctx: PhaseStepContext, tNow: number, sy: number,
   if (F.mode === 'takeoff' && F.from) {
     const t = clamp((tNow - F.t0) / TAKEOFF_MS, 0, 1);
     const S = F.from.fixed ? F.from : { x: F.from.x, y: F.from.y - (sy - F.sy0) };
-    const P = takeoffPath(G, S, F.exitSide);
-    const e = easeInOut(t);
-    const pos = bez(P, e);
-    const d = bezD(P, clamp(e, 0.02, 0.98));
-    const face = F.exitSide === 'right' ? 1 : -1;
-    const tilt = tiltOf(d) * clamp(t / 0.15, 0, 1);
-    const fromLogo = F.from.kind === 'logo';
-    const zoom = fromLogo ? lerp(0.25, 1, easeOut(clamp(t / 0.3, 0, 1))) : 1;
-    const vis = fromLogo ? clamp(t / 0.1, 0, 1) : F.from.kind === 'spot' ? clamp(t / 0.15, 0, 1) : 1;
-    ctx.draw(pos.x, pos.y, Math.min(1, t * 2), face, tilt, small, vis, zoom);
+    if (F.from.kind === 'runway') {
+      const f = runwayTakeoffFrame(G, S, t);
+      ctx.draw(f.x, f.y, f.alt, f.face, f.tilt, small, 1, 1);
+    } else {
+      const P = takeoffPath(G, S, F.exitSide);
+      const e = easeInOut(t);
+      const pos = bez(P, e);
+      const d = bezD(P, clamp(e, 0.02, 0.98));
+      const face = F.exitSide === 'right' ? 1 : -1;
+      const tilt = tiltOf(d) * clamp(t / 0.15, 0, 1);
+      const fromLogo = F.from.kind === 'logo';
+      const zoom = fromLogo ? lerp(0.25, 1, easeOut(clamp(t / 0.3, 0, 1))) : 1;
+      const vis = fromLogo ? clamp(t / 0.1, 0, 1) : F.from.kind === 'spot' ? clamp(t / 0.15, 0, 1) : 1;
+      ctx.draw(pos.x, pos.y, Math.min(1, t * 2), face, tilt, small, vis, zoom);
+    }
     ctx.landedOn(-1);
     if (t >= 1) {
       F.mode = 'wait';

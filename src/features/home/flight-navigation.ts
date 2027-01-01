@@ -84,13 +84,17 @@ export function createFlightNavigation(ctx: FlightNavContext) {
       F.away = false;
       F.mode = 'wait';
     } else if (F.mode === 'parked' || F.mode === 'landing') {
+      const origin = seenOrigin(0.5);
       F.from =
         F.mode === 'parked' && prev === 'logo'
           ? { x: G.logo.x, y: G.logo.y, fixed: true, kind: 'logo' }
-          : seenOrigin(0.5);
+          : prev === 'runway'
+            ? { ...origin, kind: 'runway' }
+            : origin;
       F.sy0 = window.scrollY;
-      // Sweep across the viewport toward the opposite edge before entering the runway (like tl -> tr).
-      F.exitSide = next === 'runway' ? (prev === 'tr' ? 'left' : 'right') : EXIT_SIDE[next];
+      // Sweep across the viewport toward the opposite edge when entering or exiting the runway.
+      F.exitSide =
+        prev === 'runway' ? 'left' : next === 'runway' ? (prev === 'tr' ? 'left' : 'right') : EXIT_SIDE[next];
       F.mode = 'takeoff';
       F.t0 = now;
     }

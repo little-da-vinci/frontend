@@ -47,7 +47,7 @@ export interface FromOrigin {
   x: number;
   y: number;
   fixed?: boolean;
-  kind?: 'logo' | 'seen' | 'spot';
+  kind?: 'logo' | 'seen' | 'spot' | 'runway';
 }
 
 export interface FlightState {
