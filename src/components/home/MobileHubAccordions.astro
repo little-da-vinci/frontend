@@ -1,0 +1,111 @@
+---
+import {
+  COMMUNITY_HOME_DATA,
+  METHOD_HOME_DATA,
+  PROBLEM_DATA,
+  RUNWAY_HOME_DATA,
+  RUNWAY_PATHS,
+} from '../../data/home';
+---
+
+<div x-data="{ openAcc: null }">
+  <p class="v3-section-label">Tìm hiểu thêm</p>
+  <div class="v3-accordions">
+    <div class="v3-acc-item">
+      <button
+        type="button"
+        class="v3-acc-trigger"
+        :aria-expanded="String(openAcc === 'principles')"
+        @click="openAcc = openAcc === 'principles' ? null : 'principles'"
+      >
+        <span>4 nguyên tắc khác biệt tại lớp học</span>
+        <span class="v3-acc-chevron" x-text="openAcc === 'principles' ? '−' : '+'">+</span>
+      </button>
+      <div class="v3-acc-body" x-show="openAcc === 'principles'" x-cloak>
+        <ul>
+          {METHOD_HOME_DATA.principles.map((p) => (
+            <li>
+              <strong>{p.title}:</strong> {p.description}
+            </li>
+          ))}
+        </ul>
+        <a class="v3-inline-link" href="/phuong-phap">Xem chi tiết phương pháp →</a>
+      </div>
+    </div>
+
+    <div class="v3-acc-item">
+      <button
+        type="button"
+        class="v3-acc-trigger"
+        :aria-expanded="String(openAcc === 'story')"
+        @click="openAcc = openAcc === 'story' ? null : 'story'"
+      >
+        <span>{PROBLEM_DATA.eyebrow}</span>
+        <span class="v3-acc-chevron" x-text="openAcc === 'story' ? '−' : '+'">+</span>
+      </button>
+      <div class="v3-acc-body" x-show="openAcc === 'story'" x-cloak>
+        <p>
+          Từ cảm hứng giáo dục công nghệ tại Anh Quốc đến hành trình xây dựng sân chơi khám phá cho trẻ em Việt Nam.
+        </p>
+        <a class="v3-inline-link" href={PROBLEM_DATA.moreLink.href}>
+          {PROBLEM_DATA.moreLink.label} →
+        </a>
+      </div>
+    </div>
+
+    <div class="v3-acc-item">
+      <button
+        type="button"
+        class="v3-acc-trigger"
+        :aria-expanded="String(openAcc === 'community')"
+        @click="openAcc = openAcc === 'community' ? null : 'community'"
+      >
+        <span>{COMMUNITY_HOME_DATA.eyebrow}</span>
+        <span class="v3-acc-chevron" x-text="openAcc === 'community' ? '−' : '+'">+</span>
+      </button>
+      <div class="v3-acc-body" x-show="openAcc === 'community'" x-cloak>
+        <p>{COMMUNITY_HOME_DATA.lead}</p>
+        <ul>
+          {COMMUNITY_HOME_DATA.pillars.map((pillar) => (
+            <li>{pillar}</li>
+          ))}
+        </ul>
+        <a class="v3-inline-link" href={COMMUNITY_HOME_DATA.cta.href}>
+          {COMMUNITY_HOME_DATA.cta.label} →
+        </a>
+      </div>
+    </div>
+
+    <div class="v3-acc-item">
+      <button
+        type="button"
+        class="v3-acc-trigger"
+        :aria-expanded="String(openAcc === 'paths')"
+        @click="openAcc = openAcc === 'paths' ? null : 'paths'"
+      >
+        <span>{RUNWAY_HOME_DATA.eyebrow}</span>
+        <span class="v3-acc-chevron" x-text="openAcc === 'paths' ? '−' : '+'">+</span>
+      </button>
+      <div class="v3-acc-body" x-show="openAcc === 'paths'" x-cloak>
+        <div class="v3-runway-mini">
+          {RUNWAY_PATHS.map((path) => (
+            <div class:list={['v3-runway-mini__card', path.variant === 'lime' && 'v3-runway-mini__card--lime']}>
+              <h4>{path.title}</h4>
+              <p>{path.description}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                {path.actions.map((act) => (
+                  <a
+                    class:list={['btn', 'btn--sm', act.variant === 'primary' ? 'btn--primary' : 'btn--outline']}
+                    href={act.href}
+                  >
+                    {act.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

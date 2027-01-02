@@ -1,0 +1,130 @@
+---
+import { TERM_SUMMARIES } from '../../data/courses';
+import {
+  CABIN_HOME_DATA,
+  METHOD_HOME_DATA,
+  ROADMAP_HOME_DATA,
+} from '../../data/home';
+import { ADVISORS } from '../../data/mentors';
+---
+
+<div class="v3-tabs-card" x-data="{ tab: 'roadmap', term: 1, val: 0 }">
+  <p class="v3-section-label">Khám phá theo chủ đề</p>
+  <div class="v3-segmented" role="tablist" aria-label="Chủ đề chính">
+    <button
+      type="button"
+      role="tab"
+      class="v3-segmented__btn"
+      :class="{ 'is-active': tab === 'roadmap' }"
+      :aria-selected="String(tab === 'roadmap')"
+      @click="tab = 'roadmap'"
+    >
+      Lộ trình
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="v3-segmented__btn"
+      :class="{ 'is-active': tab === 'method' }"
+      :aria-selected="String(tab === 'method')"
+      @click="tab = 'method'"
+    >
+      Phương pháp
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="v3-segmented__btn"
+      :class="{ 'is-active': tab === 'mentors' }"
+      :aria-selected="String(tab === 'mentors')"
+      @click="tab = 'mentors'"
+    >
+      Đội ngũ
+    </button>
+  </div>
+
+  <!-- Tab 1: Roadmap -->
+  <div x-show="tab === 'roadmap'" role="tabpanel">
+    <div class="v3-term-pills" role="group" aria-label="Chọn học kỳ">
+      {TERM_SUMMARIES.map((t) => (
+        <button
+          type="button"
+          class="v3-term-pill"
+          :class={`{ 'is-active': term === ${t.term} }`}
+          @click={`term = ${t.term}`}
+        >
+          Kỳ {t.term}
+        </button>
+      ))}
+    </div>
+
+    {TERM_SUMMARIES.map((t) => (
+      <div class="v3-term-panel" x-show={`term === ${t.term}`} x-cloak={t.term !== 1 ? true : undefined}>
+        <div class="v3-term-panel__head">
+          <h2 class="v3-term-panel__title">{t.label}</h2>
+          <span class="v3-term-panel__badge">{t.tools.length} khóa</span>
+        </div>
+        <p class="v3-term-panel__desc">{t.overviewDescription}</p>
+        <ul class="v3-tool-chips">
+          {t.tools.map((tool) => (
+            <li>{tool}</li>
+          ))}
+        </ul>
+        <ul class="v3-outcomes">
+          {t.suitcaseOutcomes.map((out) => (
+            <li>{out}</li>
+          ))}
+        </ul>
+        <a class="v3-inline-link" href={ROADMAP_HOME_DATA.moreLink.href}>
+          {ROADMAP_HOME_DATA.moreLink.label} →
+        </a>
+      </div>
+    ))}
+  </div>
+
+  <!-- Tab 2: Method -->
+  <div x-show="tab === 'method'" x-cloak role="tabpanel">
+    <div class="v3-value-pills" role="group" aria-label="3 giá trị cốt lõi">
+      {METHOD_HOME_DATA.cycleItems.map((item, idx) => (
+        <button
+          type="button"
+          class="v3-value-pill"
+          :class={`{ 'is-active': val === ${idx} }`}
+          @click={`val = ${idx}`}
+        >
+          {item.word}
+        </button>
+      ))}
+    </div>
+    {METHOD_HOME_DATA.cycleItems.map((item, idx) => (
+      <div class="v3-term-panel" x-show={`val === ${idx}`} x-cloak={idx !== 0 ? true : undefined}>
+        <h2 class="v3-term-panel__title">{item.word}</h2>
+        <p class="v3-term-panel__desc">{item.description}</p>
+        <p class="v3-term-panel__desc" style="font-size: 12px; color: var(--muted);">
+          ↺ {METHOD_HOME_DATA.loopCaption}
+        </p>
+        <a class="v3-inline-link" href={METHOD_HOME_DATA.moreLink.href}>
+          {METHOD_HOME_DATA.moreLink.label} →
+        </a>
+      </div>
+    ))}
+  </div>
+
+  <!-- Tab 3: Mentors -->
+  <div x-show="tab === 'mentors'" x-cloak role="tabpanel">
+    <div class="v3-mentor-list">
+      {ADVISORS.map((advisor) => (
+        <div class="v3-mentor-card">
+          <img src={advisor.image} alt={advisor.alt} width="48" height="48" loading="lazy" />
+          <div>
+            <p class="v3-mentor-card__name">{advisor.name}</p>
+            <p class="v3-mentor-card__meta">{advisor.cabinBullets[0]} · {advisor.cabinBullets[1]}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+    <a class="v3-inline-link" href={CABIN_HOME_DATA.teamLink.href}>
+      {CABIN_HOME_DATA.teamLink.label} →
+    </a>
+  </div>
+</div>
