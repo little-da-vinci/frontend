@@ -15,7 +15,7 @@
       }
     }
     try {
-      var desktop = window.matchMedia('(min-width: 1024px)').matches;
+      const desktop = window.matchMedia('(min-width: 1024px)').matches;
       const saveData = Boolean(navigator.connection && navigator.connection.saveData);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!desktop || saveData || reduce) return;
