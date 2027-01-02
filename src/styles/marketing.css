@@ -2351,6 +2351,33 @@
       display: none;
     }
   }
+
+  /* ---------- Mobile V1 Layout Safety & Drawer Polish (< 1024px) ---------- */
+  @media (max-width: 1023px) {
+    body[data-page] {
+      overflow-x: clip;
+    }
+
+    .table-scroll {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .nav.open {
+      max-height: calc(100dvh - var(--header));
+      overflow-y: auto;
+    }
+
+    .price--featured {
+      margin-top: var(--s3);
+    }
+
+    .mobile-cta {
+      backdrop-filter: saturate(1.4) blur(12px);
+      -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    }
+  }
 }
 
 @media print {

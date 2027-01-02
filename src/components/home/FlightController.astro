@@ -30,10 +30,11 @@
     }
 
     const root = document.documentElement;
+    const desktopMQ = window.matchMedia('(min-width: 1024px)');
     const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
     const shouldBootFlight = (): boolean => {
       const saveData = Boolean((navigator as ConnectionNavigator).connection?.saveData);
-      return !reduceMQ.matches && !saveData;
+      return desktopMQ.matches && !reduceMQ.matches && !saveData;
     };
 
     const gateAllowsEngine = (): boolean =>
@@ -95,6 +96,7 @@
       if (!shouldBootFlight()) destroyFlight();
     }
 
+    desktopMQ.addEventListener?.('change', syncEligibility);
     reduceMQ.addEventListener?.('change', syncEligibility);
     bootFlight();
   }

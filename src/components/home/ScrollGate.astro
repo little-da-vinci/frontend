@@ -15,9 +15,10 @@
       }
     }
     try {
+      var desktop = window.matchMedia('(min-width: 1024px)').matches;
       const saveData = Boolean(navigator.connection && navigator.connection.saveData);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (saveData || reduce) return;
+      if (!desktop || saveData || reduce) return;
       root.classList.add('scroll-locked');
       history.scrollRestoration = 'manual';
       window.setTimeout(function () {
