@@ -40,10 +40,12 @@ brew install sops age
 ### Windows
 
 ```powershell
-winget install Mozilla.sops
+winget install --id SecretsOPerationS.SOPS -e
 winget install FiloSottile.age
 # Or via Scoop: scoop install sops age
 ```
+
+Restart PowerShell or Git Bash after installing so the updated `PATH` takes effect.
 
 ---
 
@@ -147,3 +149,26 @@ rm -f /tmp/ci-prod-new.txt
 - **Production guardrails**: `src/pkg/sops/sops-cf-secrets.mjs` refuses to push/deploy `REPLACE_ME` placeholders or short `BETTER_AUTH_SECRET` values (`< 32` chars) to `prod`, skips legacy `DATABASE_URL` entries, and strips empty optional keys (`""`) so Cloudflare's API never rejects unset OAuth fields.
 - **Avoid stale `.dev.vars` or `.env` files**: Wrangler gives `.dev.vars` priority over `process.env`. Remove any `.dev.vars` file in the repo root so SOPS values are not shadowed.
 - **PR guardrail**: [`.github/workflows/secrets-check.yml`](../../.github/workflows/secrets-check.yml) runs `pnpm run secrets:verify` on every PR and push to block accidental plaintext commits.
+
+---
+
+## 7. Troubleshooting
+
+### `winget install Mozilla.sops` fails with "No package found" (or `command not found` after install)
+
+- SOPS moved from `Mozilla` to `getsops`, so the `winget` package ID is `SecretsOPerationS.SOPS`:
+  ```powershell
+  winget install --id SecretsOPerationS.SOPS -e
+  ```
+- If `sops` or `age-keygen` is still not found in Git Bash or PowerShell right after installation, **close and reopen the terminal** so it reloads the updated `PATH`.
+
+### `age-keygen` outputs a very long `age1pq1...` key (~1,959 characters)
+
+- `age` v1.4.0+ defaults to generating Post-Quantum hybrid keys (`age1pq1...`), which `sops` v3.10.x does not support (it expects standard 62-character X25519 `age1...` keys).
+- Regenerate your keypair with `-pq=false`:
+  ```bash
+  rm -f ~/.config/sops/age/keys.txt
+  age-keygen -pq=false -o ~/.config/sops/age/keys.txt
+  chmod 600 ~/.config/sops/age/keys.txt
+  age-keygen -y ~/.config/sops/age/keys.txt
+  ```
