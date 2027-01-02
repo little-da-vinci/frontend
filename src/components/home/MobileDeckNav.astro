@@ -1,0 +1,156 @@
+---
+const STAGES = [
+  { id: 'hero', num: '01', label: 'Khởi hành' },
+  { id: 'tran-tro', num: '02', label: 'Trăn trở' },
+  { id: 'phuong-phap', num: '03', label: 'Phương pháp' },
+  { id: 'doi-ngu', num: '04', label: 'Đội ngũ' },
+  { id: 'khoa-hoc', num: '05', label: 'Lộ trình' },
+  { id: 'cong-dong', num: '06', label: 'Cộng đồng' },
+  { id: 'cam-nhan', num: '07', label: 'Cảm nhận' },
+  { id: 'bai-dap', num: '08', label: 'Bãi đáp' },
+] as const;
+---
+
+<nav class="mobile-deck-nav" data-mobile-deck-nav aria-label="Các chặng hành trình">
+  <div class="mobile-deck-nav__row">
+    <button
+      type="button"
+      class="mobile-deck-nav__arrow"
+      data-deck-prev
+      aria-label="Chặng trước"
+      disabled
+    >
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M10 3 5 8l5 5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <div class="mobile-deck-nav__pills" data-deck-pills role="tablist">
+      {STAGES.map((stage, idx) => (
+        <button
+          type="button"
+          class="mobile-deck-nav__pill"
+          role="tab"
+          data-deck-target={stage.id}
+          data-deck-index={String(idx)}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+        >
+          <span class="mobile-deck-nav__num">{stage.num}</span>
+          <span>{stage.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <span class="mobile-deck-nav__count" data-deck-count aria-live="polite">1/8</span>
+
+    <button
+      type="button"
+      class="mobile-deck-nav__arrow"
+      data-deck-next
+      aria-label="Chặng tiếp theo"
+    >
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M6 3l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="mobile-deck-nav__track" aria-hidden="true">
+    <div class="mobile-deck-nav__fill" data-deck-fill></div>
+  </div>
+</nav>
+
+<script>
+  function initMobileDeckNav(): void {
+    const nav = document.querySelector<HTMLElement>('[data-mobile-deck-nav]');
+    const main = document.querySelector<HTMLElement>('body[data-page="home"] #main');
+    if (!nav || !main || nav.dataset.deckInit === 'true') return;
+    nav.dataset.deckInit = 'true';
+
+    const scenes = Array.from(main.querySelectorAll<HTMLElement>(':scope > .scene'));
+    const pills = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-deck-target]'));
+    const prevBtn = nav.querySelector<HTMLButtonElement>('[data-deck-prev]');
+    const nextBtn = nav.querySelector<HTMLButtonElement>('[data-deck-next]');
+    const countEl = nav.querySelector<HTMLElement>('[data-deck-count]');
+    const fillEl = nav.querySelector<HTMLElement>('[data-deck-fill]');
+    const mobileMQ = window.matchMedia('(max-width: 1023px)');
+
+    if (!scenes.length || !pills.length) return;
+
+    let activeIndex = 0;
+
+    function updateUI(index: number): void {
+      const clamped = Math.max(0, Math.min(scenes.length - 1, index));
+      activeIndex = clamped;
+
+      pills.forEach((pill, i) => {
+        const isCurrent = i === clamped;
+        pill.setAttribute('aria-selected', String(isCurrent));
+        pill.classList.toggle('is-active', isCurrent);
+        if (isCurrent) {
+          pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+
+      if (prevBtn) prevBtn.disabled = clamped === 0;
+      if (nextBtn) nextBtn.disabled = clamped === scenes.length - 1;
+      if (countEl) countEl.textContent = `${String(clamped + 1)}/${String(scenes.length)}`;
+      if (fillEl) {
+        const pct = ((clamped + 1) / scenes.length) * 100;
+        fillEl.style.width = `${String(pct)}%`;
+      }
+    }
+
+    function goToScene(index: number): void {
+      if (!mobileMQ.matches) return;
+      const clamped = Math.max(0, Math.min(scenes.length - 1, index));
+      const target = scenes[clamped];
+      if (!target || !main) return;
+      main.scrollTo({
+        left: target.offsetLeft,
+        behavior: 'smooth',
+      });
+      target.scrollTop = 0;
+      updateUI(clamped);
+    }
+
+    pills.forEach((pill, idx) => {
+      pill.addEventListener('click', () => goToScene(idx));
+    });
+
+    prevBtn?.addEventListener('click', () => goToScene(activeIndex - 1));
+    nextBtn?.addEventListener('click', () => goToScene(activeIndex + 1));
+
+    // Wire hero "Khám phá" button to advance to stage 2 on mobile
+    main.querySelectorAll<HTMLAnchorElement>('[data-next]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (!mobileMQ.matches) return;
+        e.preventDefault();
+        goToScene(1);
+      });
+    });
+
+    let rafId = 0;
+    main.addEventListener(
+      'scroll',
+      () => {
+        if (!mobileMQ.matches || rafId) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          const width = main.clientWidth || 1;
+          const idx = Math.round(main.scrollLeft / width);
+          if (idx !== activeIndex) updateUI(idx);
+        });
+      },
+      { passive: true },
+    );
+
+    updateUI(0);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileDeckNav, { once: true });
+  } else {
+    initMobileDeckNav();
+  }
+</script>

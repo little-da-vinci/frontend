@@ -1,0 +1,495 @@
+/*
+ * Mobile Prototype V2: Swipeable Card Deck / Snap-Stage Journey
+ * Strictly scoped to <= 1023px so desktop (>= 1024px) remains 100% identical to main.
+ */
+
+.mobile-deck-nav {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --deck-nav-h: 54px;
+    --mobile-cta-space: 0px;
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --mobile-cta-space: 84px;
+    }
+  }
+
+  /* ---------- Global Mobile Overflow Guard ---------- */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  main,
+  section,
+  .ldv-container {
+    min-width: 0;
+  }
+
+  /* ---------- Slide-Up Mobile Menu Sheet ---------- */
+  body.menu-open::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    background: rgba(23, 17, 45, 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .site-header {
+    z-index: 50;
+  }
+
+  .site-header .nav {
+    display: flex !important;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    z-index: 60;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    max-height: 82svh;
+    overflow-y: auto;
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+    padding: 14px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -18px 48px rgba(23, 17, 45, 0.22);
+    transform: translate3d(0, 105%, 0);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.28s;
+  }
+
+  .site-header .nav::before {
+    content: '';
+    align-self: center;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--input-border);
+    margin-bottom: 10px;
+    flex: none;
+  }
+
+  .site-header .nav.open {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .site-header .nav a {
+    font-size: var(--fs-16);
+    padding: 13px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-header .nav .nav__cta {
+    margin-top: 12px;
+    text-align: center;
+    justify-content: center;
+    border-bottom: 0;
+  }
+
+  /* ---------- Floating Pill Mobile CTA ---------- */
+  @media (max-width: 767px) {
+    .mobile-cta {
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      padding: 8px;
+      gap: 8px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(23, 17, 45, 0.16);
+    }
+
+    .mobile-cta .btn {
+      border-radius: var(--r-pill);
+      min-height: 44px;
+      font-size: var(--fs-14);
+    }
+  }
+
+  /* ---------- Top Flight Stage Pill Progress Bar ---------- */
+  .mobile-deck-nav {
+    display: block;
+    position: fixed;
+    top: var(--header);
+    left: 0;
+    right: 0;
+    z-index: 42;
+    height: var(--deck-nav-h);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mobile-deck-nav__row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: calc(var(--deck-nav-h) - 3px);
+    padding: 0 10px;
+  }
+
+  .mobile-deck-nav__arrow {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--navy);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .mobile-deck-nav__arrow svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .mobile-deck-nav__arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .mobile-deck-nav__pills {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 2px;
+  }
+
+  .mobile-deck-nav__pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-deck-nav__pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .mobile-deck-nav__pill.is-active {
+    background: var(--violet);
+    border-color: var(--violet);
+    color: var(--white);
+  }
+
+  .mobile-deck-nav__num {
+    font-weight: 800;
+    opacity: 0.75;
+  }
+
+  .mobile-deck-nav__pill.is-active .mobile-deck-nav__num {
+    color: var(--lime);
+    opacity: 1;
+  }
+
+  .mobile-deck-nav__count {
+    flex: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    padding-inline: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-deck-nav__track {
+    height: 3px;
+    width: 100%;
+    background: var(--violet-100);
+  }
+
+  .mobile-deck-nav__fill {
+    height: 100%;
+    width: 12.5%;
+    background: linear-gradient(90deg, var(--violet), var(--lime));
+    transition: width 0.25s ease;
+  }
+
+  /* ---------- Homepage Snap-Stage Horizontal Deck ---------- */
+  body[data-page='home'] {
+    --bar: var(--mobile-cta-space);
+    padding-bottom: var(--mobile-cta-space);
+  }
+
+  body[data-page='home'] .rail,
+  body[data-page='home'] .plane,
+  body[data-page='home'] .zoomveil,
+  body[data-page='home'] .pad--left,
+  body[data-page='home'] .pad--runway {
+    display: none !important;
+  }
+
+  body[data-page='home'] #main {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-top: var(--deck-nav-h);
+    width: 100%;
+  }
+
+  body[data-page='home'] #main::-webkit-scrollbar {
+    display: none;
+  }
+
+  body[data-page='home'] #main > .scene {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    height: calc(100svh - var(--header) - var(--deck-nav-h) - var(--mobile-cta-space));
+    min-height: 460px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background: var(--white);
+  }
+
+  body[data-page='home'] #main > .scene[data-tone='paper'] {
+    background: var(--paper);
+  }
+
+  body[data-page='home'] #main > .scene[data-tone='soft'] {
+    background: var(--violet-50);
+  }
+
+  body[data-page='home'] #main > .scene[data-tone='navy'] {
+    background: var(--navy);
+  }
+
+  body[data-page='home'] .stage {
+    min-height: 100%;
+    padding-block: 20px 32px;
+  }
+
+  body[data-page='home'] .stage.stage--padleft,
+  body[data-page='home'] .stage.stage--runway {
+    padding-top: 20px;
+    padding-bottom: 32px;
+  }
+
+  /* Hero Stage Mobile */
+  body[data-page='home'] .hero {
+    grid-template-columns: 1fr;
+    gap: var(--s5);
+  }
+
+  body[data-page='home'] .hero__copy .eyebrow {
+    max-width: none;
+  }
+
+  body[data-page='home'] .hero__title--v2 {
+    font-size: clamp(1.85rem, 7.2vw, 2.5rem);
+    line-height: 1.15;
+  }
+
+  body[data-page='home'] .hero__photo {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  /* ---------- Nested Swipeable Card Decks (Homepage) ---------- */
+  body[data-page='home'] .principles-grid,
+  body[data-page='home'] .seats,
+  body[data-page='home'] .cases,
+  body[data-page='home'] .community-pillars,
+  body[data-page='home'] .gallery--home,
+  body[data-page='home'] .quotes,
+  body[data-page='home'] .paths-2 {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+
+  body[data-page='home'] .principles-grid::-webkit-scrollbar,
+  body[data-page='home'] .seats::-webkit-scrollbar,
+  body[data-page='home'] .cases::-webkit-scrollbar,
+  body[data-page='home'] .community-pillars::-webkit-scrollbar,
+  body[data-page='home'] .gallery--home::-webkit-scrollbar,
+  body[data-page='home'] .quotes::-webkit-scrollbar,
+  body[data-page='home'] .paths-2::-webkit-scrollbar {
+    display: none;
+  }
+
+  body[data-page='home'] .principles-grid > *,
+  body[data-page='home'] .community-pillars > *,
+  body[data-page='home'] .gallery--home > *,
+  body[data-page='home'] .quotes > * {
+    flex: 0 0 82%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  body[data-page='home'] .seats > .seat,
+  body[data-page='home'] .cases > .case,
+  body[data-page='home'] .paths-2 > .path {
+    flex: 0 0 85%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Cabin Seats Card Deck Polish */
+  body[data-page='home'] .hull {
+    padding-bottom: 20px;
+    border-radius: 20px;
+  }
+
+  body[data-page='home'] .seats-viewport {
+    overflow: visible;
+  }
+
+  body[data-page='home'] .seats-track {
+    display: block;
+    transform: none !important;
+  }
+
+  body[data-page='home'] .seats::before,
+  body[data-page='home'] .seats::after {
+    display: none;
+  }
+
+  body[data-page='home'] .seats > .seat {
+    background: var(--white);
+    border: 1px solid var(--hull-seam);
+    border-radius: var(--r-md);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    text-align: left;
+    justify-items: start;
+  }
+
+  body[data-page='home'] .seats > .seat .port {
+    width: 76px;
+  }
+
+  /* Gallery & Voices Card Deck Polish */
+  body[data-page='home'] .gallery--home > figure,
+  body[data-page='home'] .gallery--home > .placeholder-slot {
+    height: 200px;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  body[data-page='home'] .gallery--home > figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Value Triangle Compact Mobile Polish */
+  body[data-page='home'] .tri-diagram {
+    max-width: 100%;
+  }
+
+  /* ---------- Sub-page & Shared Layout Mobile Polish ---------- */
+  .page-hero h1 {
+    font-size: clamp(1.85rem, 7vw, 2.5rem);
+  }
+
+  .mentors,
+  .showcase,
+  .gallery {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+
+  .mentors::-webkit-scrollbar,
+  .showcase::-webkit-scrollbar,
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mentors > *,
+  .showcase > *,
+  .gallery > * {
+    flex: 0 0 84%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .gallery > figure.wide {
+    grid-column: auto;
+  }
+
+  /* Footer Compact Mobile */
+  .footer__grid--v2 {
+    grid-template-columns: 1fr;
+    gap: var(--s5);
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

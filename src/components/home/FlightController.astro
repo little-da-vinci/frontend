@@ -4,18 +4,19 @@
   type ConnectionNavigator = Navigator & { connection?: { saveData?: boolean } };
 
   function startFlightController(): void {
+    const mobileMQ = window.matchMedia('(max-width: 1023px)');
     const seatsEl = document.querySelector<HTMLElement>('[data-seats]');
     let seatsLoaded = false;
     let seatsObserver: IntersectionObserver | null = null;
     const loadSeats = () => {
-      if (seatsLoaded || !seatsEl) return;
+      if (seatsLoaded || !seatsEl || mobileMQ.matches) return;
       seatsLoaded = true;
       seatsObserver?.disconnect();
       seatsObserver = null;
       void import('@/features/home/cabin-seats').then((m) => m.initCabinSeats());
     };
 
-    if (seatsEl) {
+    if (seatsEl && !mobileMQ.matches) {
       if ('IntersectionObserver' in window) {
         seatsObserver = new IntersectionObserver(
           (entries) => {
@@ -33,7 +34,7 @@
     const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
     const shouldBootFlight = (): boolean => {
       const saveData = Boolean((navigator as ConnectionNavigator).connection?.saveData);
-      return !reduceMQ.matches && !saveData;
+      return !reduceMQ.matches && !saveData && !mobileMQ.matches;
     };
 
     const gateAllowsEngine = (): boolean =>
@@ -96,6 +97,7 @@
     }
 
     reduceMQ.addEventListener?.('change', syncEligibility);
+    mobileMQ.addEventListener?.('change', syncEligibility);
     bootFlight();
   }
 
