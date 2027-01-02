@@ -1,0 +1,76 @@
+---
+import type { NavItem } from '../../data/site';
+import Icon, { type IconName } from '../ui/Icon.astro';
+
+interface Props {
+  activeNav?: NavItem['id'];
+  pageId: string;
+}
+
+const { activeNav, pageId } = Astro.props;
+
+interface TabItem {
+  id: string;
+  label: string;
+  href: string;
+  icon: IconName;
+  isActive: boolean;
+  isCta?: boolean;
+}
+
+const tabs: TabItem[] = [
+  {
+    id: 'home',
+    label: 'Trang chủ',
+    href: '/',
+    icon: 'plane',
+    isActive: pageId === 'home' || activeNav === 'trang-chu',
+  },
+  {
+    id: 'courses',
+    label: 'Khóa học',
+    href: '/khoa-hoc',
+    icon: 'gamepad',
+    isActive: activeNav === 'khoa-hoc' || pageId === 'khoa-hoc' || pageId === 'hoc-phi',
+  },
+  {
+    id: 'method',
+    label: 'Phương pháp',
+    href: '/phuong-phap',
+    icon: 'bulb',
+    isActive: activeNav === 'phuong-phap' || pageId === 'phuong-phap',
+  },
+  {
+    id: 'mentors',
+    label: 'Đội ngũ',
+    href: '/doi-ngu',
+    icon: 'team',
+    isActive: activeNav === 'doi-ngu' || pageId === 'doi-ngu',
+  },
+  {
+    id: 'register',
+    label: 'Đăng ký',
+    href: '/dang-ky',
+    icon: 'calendar',
+    isActive: pageId === 'dang-ky',
+    isCta: true,
+  },
+];
+---
+
+<nav class="v3-tabbar v3-mobile-only" aria-label="Điều hướng nhanh di động">
+  {tabs.map((tab) => (
+    <a
+      href={tab.href}
+      class:list={[
+        'v3-tabbar__item',
+        tab.isActive && 'is-active',
+        tab.isCta && 'v3-tabbar__item--cta',
+      ]}
+      aria-current={tab.isActive ? 'page' : undefined}
+    >
+      <Icon name={tab.icon} />
+      <span class="v3-tabbar__label">{tab.label}</span>
+    </a>
+  ))}
+</nav>
