@@ -10,12 +10,14 @@ import {
   easeOut,
   homeTarget,
   lerp,
+  parkOf,
   takeoffPath,
   tiltOf,
 } from './flight-math';
 import {
   LANDING_MS,
   REVEAL_MS,
+  RUNWAY_LANDING_MS,
   SETTLE_MS,
   TAKEOFF_MS,
   ZOOM_MAX,
@@ -57,7 +59,8 @@ export function stepFlightFrame(ctx: PhaseStepContext, tNow: number, sy: number,
       F.mode = 'landing';
       F.t0 = tNow;
       if (ctx.isInteractive()) {
-        ctx.setBusyUntil(Math.max(ctx.getBusyUntil(), tNow + LANDING_MS + 100));
+        const landMs = parkOf(ctx.sections, F.target) === 'runway' ? RUNWAY_LANDING_MS : LANDING_MS;
+        ctx.setBusyUntil(Math.max(ctx.getBusyUntil(), tNow + landMs + 100));
       }
     }
   } else if (F.mode === 'zoomin' && F.from) {
