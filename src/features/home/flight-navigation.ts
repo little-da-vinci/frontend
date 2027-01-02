@@ -1,9 +1,11 @@
 import { clamp, homeTarget, parkOf } from './flight-math';
 import type { FlightNavContext } from './flight-navigation.types';
+import { markAllMore } from './flight-scenes';
 import {
   EXIT_SIDE,
   LANDING_MS,
   REVEAL_MS,
+  RUNWAY_LANDING_MS,
   TAKEOFF_MS,
   ZLAND_MS,
   ZOOMIN_MS,
@@ -84,19 +86,24 @@ export function createFlightNavigation(ctx: FlightNavContext) {
       F.away = false;
       F.mode = 'wait';
     } else if (F.mode === 'parked' || F.mode === 'landing') {
+      const origin = seenOrigin(0.5);
       F.from =
         F.mode === 'parked' && prev === 'logo'
           ? { x: G.logo.x, y: G.logo.y, fixed: true, kind: 'logo' }
-          : seenOrigin(0.5);
+          : prev === 'runway'
+            ? { ...origin, kind: 'runway' }
+            : origin;
       F.sy0 = window.scrollY;
-      F.exitSide = EXIT_SIDE[next];
+      // Sweep across the viewport toward the opposite edge when entering or exiting the runway.
+      F.exitSide =
+        prev === 'runway' ? 'left' : next === 'runway' ? (prev === 'tr' ? 'left' : 'right') : EXIT_SIDE[next];
       F.mode = 'takeoff';
       F.t0 = now;
     }
     F.target = k;
     F.fromZoom = false;
-    F.waitUntil = now + 240;
-    F.lockUntil = now + 200;
+    F.waitUntil = now + 200;
+    F.lockUntil = now + 165;
     ctx.startLoop();
   }
 
@@ -110,6 +117,13 @@ export function createFlightNavigation(ctx: FlightNavContext) {
       ctx.setScrollTimer(0);
     }
     ctx.markInteractive();
+    if (i !== F.target) {
+      const scroller = sections[i].closest<HTMLElement>('.scene');
+      if (scroller && scroller.scrollTop > 0) {
+        scroller.scrollTop = 0;
+        markAllMore();
+      }
+    }
     const kindFrom = parkOf(sections, F.target);
     const kindTo = parkOf(sections, i);
     const focusIt = () => {
@@ -122,7 +136,7 @@ export function createFlightNavigation(ctx: FlightNavContext) {
     };
     if (smooth && i !== F.target && (kindTo === 'cabin' || kindFrom === 'cabin')) {
       ctx.setBusyUntil(
-        performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 300,
+        performance.now() + (kindTo === 'cabin' ? ZOOMIN_MS + REVEAL_MS : ZOOMOUT_MS + ZLAND_MS) + 250,
       );
       fly(i);
       focusIt();
@@ -154,8 +168,9 @@ export function createFlightNavigation(ctx: FlightNavContext) {
             ? Math.max(0, TAKEOFF_MS * 0.85 - (performance.now() - F.t0))
             : 0;
     const delay = i !== F.target ? lead : 0;
+    const landMs = kindTo === 'runway' ? RUNWAY_LANDING_MS : LANDING_MS;
     ctx.setBusyUntil(
-      performance.now() + delay + Math.min(2200, 900 + Math.abs(top - window.scrollY) * 0.25) + LANDING_MS,
+      performance.now() + delay + Math.min(1830, 750 + Math.abs(top - window.scrollY) * 0.21) + landMs,
     );
     fly(i);
     const go = () => {

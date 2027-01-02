@@ -2,13 +2,12 @@
 import { METHOD_HOME_DATA } from '../../data/home';
 import LandingPad from './LandingPad.astro';
 import SectionHead from '../ui/SectionHead.astro';
-import ValueCycle from '../ui/ValueCycle.astro';
-import InfoCard from '../ui/InfoCard.astro';
+import ValueTriangle from './ValueTriangle.astro';
 ---
 
 <section id="phuong-phap" class="stage stage--paper stage--padleft" data-stage="Phương pháp" data-park="tl">
   <div class="ldv-container">
-    <LandingPad label="Điểm đáp 03" align="left" />
+    <LandingPad align="left" />
 
     <SectionHead eyebrow={METHOD_HOME_DATA.eyebrow}>
       Không dạy để trẻ chỉ biết làm theo. <span class="accent">Dạy để trẻ biết tự khám phá.</span>
@@ -16,17 +15,57 @@ import InfoCard from '../ui/InfoCard.astro';
 
     <div class="method-block">
       <h3 class="method-block__label">{METHOD_HOME_DATA.principlesLabel}</h3>
-      <div class="grid-4 mt-s3">
-        {METHOD_HOME_DATA.principles.map((item) => (
-          <InfoCard title={item.title} description={item.description} flat />
-        ))}
+      <div
+        class="grid-4 principles-grid mt-s3"
+        x-data="{ active: null }"
+        @keydown.escape.window="active = null"
+        @click.outside="active = null"
+      >
+        {METHOD_HOME_DATA.principles.map((item, idx) => {
+          const popId = `principle-pop-${String(idx)}`;
+          return (
+            <article class="info info--flat principle" :class={`{ 'is-open': active === ${String(idx)} }`}>
+              <button
+                type="button"
+                class="principle__trigger"
+                aria-expanded="false"
+                :aria-expanded={`String(active === ${String(idx)})`}
+                aria-controls={popId}
+                @click={`active = active === ${String(idx)} ? null : ${String(idx)}`}
+              >
+                <span class="principle__cue-spacer" aria-hidden="true"></span>
+                <span class="principle__title">{item.title}</span>
+                <span class="principle__cue" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m4 6 4 4 4-4" />
+                  </svg>
+                </span>
+              </button>
+              <p id={popId} class="principle__desc">
+                {item.description}
+              </p>
+            </article>
+          );
+        })}
       </div>
     </div>
 
     <div class="method-block mt-s6">
       <h3 class="method-block__label">{METHOD_HOME_DATA.valuesLabel}</h3>
-      <p class="lead mt-s2 mb-s4">{METHOD_HOME_DATA.valuesLead}</p>
-      <ValueCycle items={METHOD_HOME_DATA.cycleItems} loopCaption={METHOD_HOME_DATA.loopCaption} />
+      <p class="lead values-lead mt-s2 mb-s4">{METHOD_HOME_DATA.valuesLead}</p>
+      <ValueTriangle
+        items={METHOD_HOME_DATA.cycleItems}
+        centerLabel={METHOD_HOME_DATA.loopCenter}
+        loopCaption={METHOD_HOME_DATA.loopCaption}
+        mobileHint={METHOD_HOME_DATA.mobileHint}
+      />
     </div>
 
     <a class="link-more" href={METHOD_HOME_DATA.moreLink.href}>

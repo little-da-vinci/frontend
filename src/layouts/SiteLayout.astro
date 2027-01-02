@@ -13,7 +13,6 @@ interface Props {
   description: string;
   pageId: string;
   activeNav?: NavItem['id'];
-  snap?: boolean;
   showMobileCta?: boolean;
   withHtmx?: boolean;
   ogTitle?: string;
@@ -26,7 +25,6 @@ const {
   description,
   pageId,
   activeNav,
-  snap = false,
   showMobileCta = true,
   withHtmx = false,
   ogTitle,
@@ -36,10 +34,12 @@ const {
 
 const resolvedOgTitle = ogTitle ?? title;
 const resolvedOgDescription = ogDescription ?? description;
+const resolvedOgImage =
+  ogImage && !ogImage.startsWith('http') && Astro.site ? new URL(ogImage, Astro.site).href : ogImage;
 ---
 
 <!doctype html>
-<html lang="vi" class={snap ? 'snap' : undefined}>
+<html lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -48,11 +48,11 @@ const resolvedOgDescription = ogDescription ?? description;
     <meta property="og:type" content="website" />
     <meta property="og:title" content={resolvedOgTitle} />
     <meta property="og:description" content={resolvedOgDescription} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+    <meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={resolvedOgTitle} />
     <meta name="twitter:description" content={resolvedOgDescription} />
-    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />

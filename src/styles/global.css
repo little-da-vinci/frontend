@@ -104,10 +104,6 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  html.snap {
-    scroll-snap-type: y mandatory;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
@@ -122,6 +118,10 @@
 
   .on-dark :focus-visible {
     outline-color: var(--lime);
+  }
+
+  [x-cloak] {
+    display: none !important;
   }
 }
 

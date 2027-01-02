@@ -1,7 +1,9 @@
 import { createFlightDom, drawPlane, hidePlaneElements } from './flight-dom';
 import type { FlightDom } from './flight-dom.types';
 import { computeGeometry } from './flight-math';
+import { restoreAuto } from './flight-restoration';
 import type { FlightRuntime } from './flight-runtime.types';
+import { readPlace, releaseScenes } from './flight-scenes';
 
 export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
   const root = document.documentElement;
@@ -98,6 +100,9 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       hidePlaneElements(rt.dom, rt.F);
     },
     destroyBase: () => {
+      const lastIdx = sections.length - 1;
+      const atEnd = window.scrollY > rt.G.tops[lastIdx] + 2;
+      const place = readPlace(sections[rt.F.target], atEnd);
       rt.destroyed = true;
       rt.loopOn = false;
       rt.busyUntil = 0;
@@ -116,7 +121,9 @@ export function createFlightRuntime(sections: HTMLElement[]): FlightRuntime {
       sections.forEach((s) => {
         s.classList.remove('is-current');
       });
-      root.classList.remove('flight-ready', 'flight-interactive', 'cabin-arrive', 'cabin-leave');
+      root.classList.remove('flight-ready', 'flight-interactive', 'cabin-arrive', 'cabin-leave', 'scroll-locked');
+      restoreAuto();
+      releaseScenes(root, place);
       delete root.dataset.flightInit;
       if (import.meta.env.DEV) delete window.__flight;
     },

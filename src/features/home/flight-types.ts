@@ -47,7 +47,7 @@ export interface FromOrigin {
   x: number;
   y: number;
   fixed?: boolean;
-  kind?: 'logo' | 'seen' | 'spot';
+  kind?: 'logo' | 'seen' | 'spot' | 'runway';
 }
 
 export interface FlightState {
@@ -98,11 +98,12 @@ export const FACE_DIR: Record<ParkKind, 1 | -1> = {
   cabin: 1,
 };
 
-export const TAKEOFF_MS = 1300;
-export const LANDING_MS = 1700;
-export const ZOOMIN_MS = 1200;
-export const REVEAL_MS = 850;
-export const ZOOMOUT_MS = 700;
-export const ZLAND_MS = 1600;
-export const SETTLE_MS = 140;
+export const TAKEOFF_MS = 1085;
+export const LANDING_MS = 1085;
+export const RUNWAY_LANDING_MS = 1415;
+export const ZOOMIN_MS = 1000;
+export const REVEAL_MS = 710;
+export const ZOOMOUT_MS = 585;
+export const ZLAND_MS = 1335;
+export const SETTLE_MS = 115;
 export const ZOOM_MAX = 15;

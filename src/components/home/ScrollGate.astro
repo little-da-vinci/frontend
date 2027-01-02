@@ -1,0 +1,31 @@
+---
+// Locks the page before first paint while the flight engine starts, with a 3s fail-safe release.
+---
+
+<script is:inline>
+  (function () {
+    const root = document.documentElement;
+    function release() {
+      root.classList.remove('scroll-locked');
+      root.setAttribute('data-flight-gate', 'expired');
+      try {
+        history.scrollRestoration = 'auto';
+      } catch {
+        // Nothing else to do.
+      }
+    }
+    try {
+      const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (saveData || reduce) return;
+      root.classList.add('scroll-locked');
+      history.scrollRestoration = 'manual';
+      window.setTimeout(function () {
+        if (root.classList.contains('flight-ready')) return;
+        release();
+      }, 3000);
+    } catch {
+      release();
+    }
+  })();
+</script>

@@ -1,13 +1,11 @@
 ---
 interface Props {
-  label: string;
   align?: 'right' | 'left';
 }
 
-const { label, align = 'right' } = Astro.props;
+const { align = 'right' } = Astro.props;
 ---
 
-<div class:list={['pad', align === 'left' && 'pad--left']} data-pad>
-  <span class="pad__label">{label}</span>
+<div class:list={['pad', align === 'left' && 'pad--left']} data-pad aria-hidden="true">
   <span class="pad__ring"></span>
 </div>

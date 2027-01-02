@@ -12,7 +12,7 @@ import {
   parkOf,
   tiltOf,
 } from './flight-math';
-import { ENTRY_SIDE, LANDING_MS, ZLAND_MS, type Point } from './flight-types';
+import { ENTRY_SIDE, LANDING_MS, RUNWAY_LANDING_MS, ZLAND_MS, type Point } from './flight-types';
 
 export function stepLandingPhase(ctx: PhaseStepContext, tNow: number, sy: number, small: boolean): void {
   const { F } = ctx;
@@ -27,7 +27,7 @@ export function stepLandingPhase(ctx: PhaseStepContext, tNow: number, sy: number
     return;
   }
 
-  const dur = F.fromZoom ? ZLAND_MS : LANDING_MS;
+  const dur = F.fromZoom ? ZLAND_MS : type === 'runway' ? RUNWAY_LANDING_MS : LANDING_MS;
   const t = clamp((tNow - F.t0) / dur, 0, 1);
   let pos: Point;
   let face: number;
